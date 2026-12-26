@@ -16,7 +16,6 @@
     history.scrollRestoration = 'manual';
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Zeyafix/itstep-pb@main/runtime/paper.css">
-  <script defer src="https://cdn.jsdelivr.net/gh/Zeyafix/itstep-pb@main/runtime/playback.js"></script>
   <script defer src="https://cdn.jsdelivr.net/gh/Zeyafix/itstep-pb@main/runtime/paper.js"></script>
   <style>
 .pictures.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 4px;text-align:center}
@@ -43,7 +42,9 @@
 .model-stage .tools:not(.model-actions) button:not(:nth-child(2)){font-size:22px;line-height:1}
 .scene label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;max-width:520px;margin:6px auto}
 .scene output,.memory output{font-weight:650;color:var(--pen)}
-.scene label input{grid-column:1/-1;min-width:0;cursor:pointer;height:26px;margin:0}
+.scene input{min-width:50px;cursor:pointer;height:26px;flex:1;margin:0}
+.scene label input{grid-column:1/-1}
+.scene .clock-controls{justify-content:flex-end;margin-bottom:6px}
 .memory .tools{justify-content:space-between}
 .memory-bar,.shelf{display:flex;align-items:stretch;min-height:80px;margin-block:16px;border:2px dashed var(--quiet);border-radius:5px;overflow:hidden}
 .memory-bar{background:repeating-linear-gradient(90deg,transparent 0 calc(var(--unit) - 1px),var(--line) calc(var(--unit) - 1px) var(--unit))}
@@ -125,6 +126,26 @@
 .scene canvas{filter:url(#graphite)}
 
 
+  </style>
+  <style id="clock-controls-style">
+.clock-controls,.clock-controls button{display:flex;align-items:center;gap:6px}
+.clock-controls button{
+  box-sizing:border-box;justify-content:center;min-width:36px;min-height:36px;padding:7px;
+  border:1px solid light-dark(#b1c4ba,#526872);border-radius:6px;
+  color:var(--ink);background:light-dark(#f8fbfa,#1c282e);transition:background .18s
+}
+.clock-controls button:hover{background:color-mix(in srgb,var(--pen) 12%,var(--paper))}
+.clock-controls .toggle{background:light-dark(#2558a8,#acccff);color:light-dark(white,#192f42)}
+.clock-controls .toggle:hover{background:light-dark(#1e488c,#c0d8ff)}
+.clock-controls button:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+.clock-controls svg.icon{
+  display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linejoin:round;stroke-linecap:round;border-radius:0;background:none
+}
+.clock-controls .toggle svg{grid-area:1/1;transition:opacity .16s ease}
+.clock-controls button.toggle{display:grid;place-items:center}
+.toggle.playing svg:first-child,.toggle:not(.playing) svg:last-child{opacity:0}
+@media(prefers-reduced-motion:reduce){.clock-controls button,.clock-controls .toggle svg{transition:none}}
   </style>
 </head>
 <body>
@@ -839,6 +860,8 @@
       <div class="line model-title">
       <strong>Средний балл <span id="average"></span></strong>
       <div class="clock-controls">
+      <button id="resetClock" aria-label="В начало" title="В начало" data-icon="restart"></button>
+      <button id="toggleClock"></button>
       <button id="singleTick" title="Выполнить следующий такт" aria-label="Выполнить следующий такт" data-icon="step"></button>
       </div>
       </div>
@@ -879,6 +902,10 @@
       <figure class="sheet">
       <div class="line model-title">
       <div id="routeSummary"><strong id="decision"></strong><span id="routeMath"></span></div>
+      <div class="clock-controls">
+      <button id="resetRoute" aria-label="Заново" title="Заново" data-icon="restart"></button>
+      <button id="toggleRoute"></button>
+      </div>
       </div>
       <svg id="terrain" viewBox="0 0 720 512" role="img" aria-label="Дороги между стартом и 15 точками">
       <defs>
@@ -956,12 +983,13 @@
       <circle id="ball" r="6"/>
       </svg>
       </div>
-      <div class="grid" id="sums" tabindex="0" role="group" aria-label="Шаги расчёта. Выберите столбец или используйте стрелки"></div>
+      <div class="grid" id="sums"></div>
       <div id="coreBlinks">
       <b id="coreCount"></b>
       <div id="coreScale">
       <div class="rail" aria-hidden="true"><div></div></div>
       <div id="coreMarks" aria-hidden="true"></div>
+      <input type="range" id="millis" min="0" aria-label="Время от начала расчёта">
       </div>
       </div>
       </figure>
@@ -3664,7 +3692,36 @@ for(const area of [ramBar,shelf]){
 capacity.onchange=updateMemory;
 updateMemory();
 
-// Loop time runs only while a 600 × 320 illustration is on screen.
+const icons={
+pulse:'M1 17h4V6h7v11h7V6h4',
+restart:'M4 4v6h6M4 10a8.5 8.5 0 1 1 .6 6',
+pause:'M7 5h2v14H7zM15 5h2v14h-2z',
+play:'M6 4l13 8-13 8z',step:'M4 5l11 7L4 19zM19 5v14',
+speed:'M3 18a10 10 0 1 1 18 0H3ZM12 14l5-6M6 12h1m5-6v1',
+chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+threads:'M3 6h5c6 0 2 12 8 12h5m-4-4 4 4-4 4M3 18h5c6 0 2-12 8-12h5m-4-4 4 4-4 4',
+fire:'M12 22C1 22 3 11 6 8l2 4C12 9 11 5 10 2c6 2 10 9 10 13a8 8 0 0 1-8 7ZM10 21q-3-4 2-8 5 6 2 8',
+timer:'M4 14a8 8 0 1 1 16 0 8 8 0 0 1-16 0M12 14V9M9 2h6M12 2v4M18 8l2-2',
+eye:'M1 12Q12-4 23 12Q12 28 1 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+bounce:'M2 18Q6-7 12 18Q16 5 21 18M2 21h20M14 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+sum:'M19 7V4H5l8 8-8 8h14v-3',
+temp:'M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0ZM12 10v8M18 5h3m-3 5h2',
+warn:'M12 2 1 21h22ZM12 9v5m0 3v.2'
+};
+const icon=k=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
+
+// The CPU experiments and looping illustrations use the same buttons.
+function playbackLabel(toggle,playing,finished=false){
+  if(!toggle.classList.contains('toggle')){
+    toggle.classList.add('toggle');
+    toggle.innerHTML=icon('play')+icon('pause');
+  }
+  toggle.classList.toggle('playing',playing);
+  toggle.title=playing?'Пауза':finished?'Повторить':'Запустить';
+  toggle.setAttribute('aria-label',toggle.title);
+}
+
+// Animated illustrations use the same 600 × 320 drawing surface and playback controls.
 {
 const {sin,cos,PI,floor,min,max}=Math;
 const tau=2*PI;
@@ -3678,7 +3735,12 @@ function illustration(figure){
   const canvas=figure.querySelector('canvas'),g=canvas.getContext('2d');
   const kind=figure.dataset.scene,duration=durations[kind];
   const knobs=[...figure.querySelectorAll('label input')];
-  let ink,paper,pen,line,elapsed=0;
+  const controls=document.createElement('div');
+  controls.className='clock-controls';
+  controls.innerHTML='<button type="button" aria-label="Заново" title="Заново">'+icon('restart')+'</button><button type="button"></button>';
+  const [restart,toggle]=controls.children;
+  figure.prepend(controls);
+  let ink,paper,pen,line,elapsed=0,last=0,visible=false,playing=!reduced.matches,frame=0;
   g.scale(2,2);
   g.lineCap='round';
   g.lineJoin='round';
@@ -4250,14 +4312,29 @@ function illustration(figure){
 
   const render={serial:workshop,parallel:workshop,threads,pixels,library,ddr:pendulums,air:cooling,water:liquid,read:disk,write:disk,magnet:disk,tracks:disk}[kind];
   function draw(){
+    const t=elapsed/duration;
     g.clearRect(0,0,600,320);
-    g.save();render(elapsed/duration);g.restore();
+    g.save();render(t);g.restore();
   }
   function palette(){
     const style=getComputedStyle(figure);
     [ink,paper,pen,line]=['--ink','--sheet','--pen','--line'].map(k=>style.getPropertyValue(k));
     draw();
   }
+  function tick(now){
+    if(last)elapsed=(elapsed+min(100,now-last)/1000)%duration;
+    last=now;draw();
+    frame=requestAnimationFrame(tick);
+  }
+  function refresh(){
+    cancelAnimationFrame(frame);
+    last=0;
+    playbackLabel(toggle,playing);
+    if(visible&&playing&&!document.hidden)frame=requestAnimationFrame(tick);
+    else draw();
+  }
+  toggle.onclick=()=>{playing=!playing;refresh()};
+  restart.onclick=()=>{playing=false;elapsed=fanOffset=pumpOffset=0;refresh()};
   knobs.forEach(knob=>knob.oninput=()=>{
     knob.previousElementSibling.value=knob.value+(kind==='water'?'%':'');
     if(knob===knobs.at(-1)){
@@ -4269,14 +4346,12 @@ function illustration(figure){
     }
     draw();
   });
+  reduced.addEventListener('change',()=>{playing=!reduced.matches;refresh()});
   new MutationObserver(palette).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  document.addEventListener('visibilitychange',refresh);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()}).observe(canvas);
   document.fonts.ready.then(draw);
-  palette();
-  createPaperPlayback(figure,{
-    duration:duration*1000,loop:true,
-    render(ms){elapsed=ms/1000;draw()},
-    onStop(){fanOffset=pumpOffset=0}
-  });
+  palette();refresh();
 }
 document.querySelectorAll('.scene').forEach(illustration);
 }
@@ -4320,9 +4395,7 @@ nav button,.inline,.key,.seg button{display:inline-flex;align-items:center;gap:7
 nav button{min-height:44px}
 .line{gap:10px;flex-wrap:wrap}
 .readout{margin-bottom:15px}
-.clock-controls,.clock-controls button{display:flex;align-items:center;gap:6px}
-.clock-controls button{padding:7px;min-width:36px;min-height:36px;justify-content:center;background:var(--paper);font-size:14px}
-.clock-controls button:hover{background:var(--tint)}
+${document.getElementById('clock-controls-style').textContent}
 #average{color:var(--green);margin-left:6px}
 #scores{position:relative;height:158px;margin-top:12px;font-size:15px;font-weight:600}
 #scores svg{display:block;width:100%;height:100%;fill:none}
@@ -4498,6 +4571,10 @@ nav button{min-height:44px}
 #coreMarks small{position:absolute;top:52px;left:var(--at);font-size:12px;transform:translateX(-50%);white-space:nowrap}
 #coreMarks small:first-child{left:0;transform:none}
 #coreMarks small:last-child{left:100%;transform:translateX(calc(-100% + 6px));color:var(--ink);font-weight:600}
+#coreBlinks #millis{position:absolute;top:calc(var(--bar) - 21px);left:-10px;width:calc(100% + 20px);height:42px;appearance:none;background:transparent;cursor:ew-resize}
+#millis::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border:3px solid var(--paper);border-radius:50%;background:var(--green);box-shadow:0 0 0 1px var(--green)}
+#millis::-moz-range-thumb{box-sizing:border-box;width:20px;height:20px;border:3px solid var(--paper);border-radius:50%;background:var(--green);box-shadow:0 0 0 1px var(--green)}
+#millis::-moz-range-track{background:none}
 @container (max-width:490px){
  #coreCount{font-size:12px}
  #coreMarks small{font-size:11px}
@@ -4615,20 +4692,6 @@ function choice(id,values,initial,change){
 }
 const coreCounts=[1,2,4,6,8,12,16];
 
-const icons={
-pulse:'M1 17h4V6h7v11h7V6h4',
-step:'M4 5l11 7L4 19zM19 5v14',
-speed:'M3 18a10 10 0 1 1 18 0H3ZM12 14l5-6M6 12h1m5-6v1',
-chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
-threads:'M3 6h5c6 0 2 12 8 12h5m-4-4 4 4-4 4M3 18h5c6 0 2-12 8-12h5m-4-4 4 4-4 4',
-fire:'M12 22C1 22 3 11 6 8l2 4C12 9 11 5 10 2c6 2 10 9 10 13a8 8 0 0 1-8 7ZM10 21q-3-4 2-8 5 6 2 8',
-timer:'M4 14a8 8 0 1 1 16 0 8 8 0 0 1-16 0M12 14V9M9 2h6M12 2v4M18 8l2-2',
-eye:'M1 12Q12-4 23 12Q12 28 1 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
-bounce:'M2 18Q6-7 12 18Q16 5 21 18M2 21h20M14 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
-sum:'M19 7V4H5l8 8-8 8h14v-3',
-temp:'M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0ZM12 10v8M18 5h3m-3 5h2',
-warn:'M12 2 1 21h22ZM12 9v5m0 3v.2'
-};
 // Each wait is the number of idle cells before the app's next instruction.
 const apps=[
 ['Чат','#199af3',[2,1,3],'M3 4h18v13H9l-6 4zM7 9h10M7 13h6'],
@@ -4665,14 +4728,59 @@ const apps=[
 ['Плеер','#de3468',[1,3,2],'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M10 7l7 5-7 5z']
 ].map(([name,color,waits,path])=>({name,color,waits,path}));
 apps.forEach((app,i)=>icons['app'+i]=app.path);
-const icon=k=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
 for(const panel of panels) panel.querySelectorAll('[data-icon]').forEach(node=>node.insertAdjacentHTML('afterbegin',icon(node.dataset.icon)));
 function blinkCount(t){
   const n=t/100;
   return num(n)+' '+(Number.isInteger(n)?unit(n,'моргание','моргания','морганий'):'моргания');
 }
-// These are finite experiments. Keep the result visible until the inputs change.
+// Each demonstration owns its position. Only the visible one can play.
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let activePlayer=null;
+function pausePlayback(){activePlayer?.pause()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pausePlayback()});
+motion.addEventListener('change',pausePlayback);
+new MutationObserver(() => {
+  if (document.getElementById('cpu').hidden) pausePlayback();
+}).observe(document.getElementById('cpu'), {attributes:true,attributeFilter:['hidden']});
+function playback(toggle,reset,duration,render){
+  let elapsed=0,start=0,deadline=0,frame=0,timer=0;
+  function label(playing){
+    playbackLabel(toggle,playing,elapsed>=duration());
+  }
+  function seek(ms){
+    if(activePlayer===player){
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      activePlayer=null;
+    }
+    elapsed=ms;
+    render(elapsed);
+    label(false);
+  }
+  function pause(){seek(Math.min(deadline,performance.now()-start))}
+  function advance(){
+    elapsed=Math.min(deadline,performance.now()-start);
+    if(elapsed>=deadline){seek(deadline);return}
+    render(elapsed);
+    frame=requestAnimationFrame(advance);
+  }
+  function play(step){
+    pausePlayback();
+    if(elapsed>=duration())seek(0);
+    deadline=step?Math.min(duration(),(Math.floor(elapsed/step)+1)*step):duration();
+    if(motion.matches){seek(deadline);return}
+    activePlayer=player;
+    label(true);
+    start=performance.now()-elapsed;
+    timer=setTimeout(()=>seek(deadline),Math.ceil(deadline-elapsed));
+    frame=requestAnimationFrame(advance);
+  }
+  const player={seek,play,pause};
+  reset.onclick=()=>seek(0);
+  toggle.onclick=()=>activePlayer===player?pause():play();
+  return player;
+}
+
 // Illustrative schedule. Only independent sums share a cycle.
 const scores=[7,9,6,8,10,6,9,9,7,8,8,9];
 // Each sum connects the same two inputs on the diagram and in the program.
@@ -4767,9 +4875,10 @@ function renderClock(ms){
     el('operations').children[i].style.setProperty('--fill',fill);
   });
 }
-const clockPlayer=createPaperPlayback(el('scores').closest('figure'),{duration:count*tickMs,render:renderClock});
+const clockPlayer=playback(el('toggleClock'),el('resetClock'),()=>count*tickMs,renderClock);
 tickButtons.forEach((button,i)=>button.onclick=()=>clockPlayer.seek((i+1)*tickMs));
-el('singleTick').onclick=()=>clockPlayer.step(tickMs);
+el('singleTick').onclick=()=>clockPlayer.play(tickMs);
+clockPlayer.seek(0);
 
 // The car is a separate vertex. Each road can be travelled in both directions.
 const start=12;
@@ -4915,7 +5024,7 @@ function renderRoute(ms){
   entries.forEach((item,i)=>item.style.setProperty('--fill',Math.min(1,Math.max(0,fraction*routes.length-i))*100+'%'));
   el('routeElapsed').style.width=fraction*100+'%';
 }
-let routePlayer;
+const routePlayer=playback(el('toggleRoute'),el('resetRoute'),()=>programMs,renderRoute);
 function frequencyChanged(){
   const frequency=+el('freq').value;
   programMs=programCycles/(frequency*1e6);
@@ -4926,8 +5035,7 @@ function frequencyChanged(){
   el('blinkMark').setAttribute('aria-label',blinkCount(programMs));
   el('runTime').style.setProperty('--end',programMs/axisMs*100+'%');
   el('freq').setAttribute('aria-valuetext',num(frequency)+' ГГц');
-  if(routePlayer)routePlayer.setDuration(programMs);
-  else routePlayer=createPaperPlayback(el('terrain').closest('figure'),{duration:programMs,render:renderRoute});
+  routePlayer.seek(0);
 }
 el('freq').oninput=frequencyChanged;
 frequencyChanged();
@@ -4935,7 +5043,7 @@ let cores=4,bounce=false,columns=[];
 // The sequential simulation takes the same time as summing on one core.
 const additionMs=100/reduction(16).length;
 function columnMs(){return bounce?620/flight.length:additionMs}
-let selectedColumn=1;
+function selectedStep(){return Math.round(+el('millis').value/columnMs())}
 function rowHeight(n){return (n<=4?33:n<=8?28:22)+'px'}
 function reduction(count){
   let remaining=Array.from({length:32},(_,i)=>i+1);
@@ -4976,7 +5084,7 @@ function alignFlight(){
   flight.forEach(([step],i)=>points.push([first+i*pitch,80-1.55*step.height]));
   el('flight').setAttribute('points',points.join(' '));
   diagram.querySelector('.surface').setAttribute('d','M'+(first-pitch)+' 86H'+width);
-  showBall(selectedColumn);
+  showBall(selectedStep());
 }
 new ResizeObserver(alignFlight).observe(el('game'));
 function showBall(step){
@@ -5002,11 +5110,11 @@ function setCoreScale(total){
   el('coreMarks').innerHTML=marks+'<small>'+total+' мс</small>';
 }
 function selectTime(){
-  const step=selectedColumn,ms=step*columnMs(),total=columns.length*columnMs();
+  const slider=el('millis'),ms=+slider.value,step=selectedStep();
   if(bounce&&points.length)showBall(step);
-  el('sums').setAttribute('aria-label','Шаг '+step+' из '+columns.length+', '+num(ms,3)+' мс. Выберите столбец или используйте стрелки');
-  el('coreScale').style.setProperty('--progress',ms/total*100+'%');
-  el('coreMarks').querySelectorAll('span').forEach((mark,i)=>mark.classList.toggle('passed',ms>=Math.min(total,(i+1)*100)));
+  slider.setAttribute('aria-valuetext',num(ms,3)+' мс');
+  el('coreScale').style.setProperty('--progress',ms/slider.max*100+'%');
+  el('coreMarks').querySelectorAll('span').forEach((mark,i)=>mark.classList.toggle('passed',ms>=Math.min(slider.max,(i+1)*100)));
   for(const item of el('sums').querySelectorAll('[data-col]')){
     const current=+item.dataset.col===step;
     item.classList.toggle('group',current);
@@ -5017,9 +5125,12 @@ function sums(reset=false){
   el('game').hidden=!bounce;
   const n=columns.length,grid=el('sums');
   put('task',bounce?'32 шага симуляции':'1 + 2 + … + 32 = '+columns[n-1][0].value);
-  const step=columnMs();
-  setCoreScale(n*step);
-  selectedColumn=reset?1:Math.min(n,selectedColumn);
+  const step=columnMs(),total=n*step,slider=el('millis');
+  setCoreScale(total);
+  const value=reset?step:Math.min(total,+slider.value);
+  slider.max=total;
+  slider.step=step;
+  slider.value=value;
   grid.style.setProperty('--n',n);
   grid.style.setProperty('--h',rowHeight(cores));
   grid.classList.toggle('dense',n>12);
@@ -5032,16 +5143,10 @@ function sums(reset=false){
   if(bounce)alignFlight();
   selectTime();
 }
-el('sums').onkeydown=e=>{
-  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
-  e.preventDefault();
-  selectedColumn=e.key==='Home'?1:e.key==='End'?columns.length:
-    Math.max(1,Math.min(columns.length,selectedColumn+(e.key==='ArrowLeft'?-1:1)));
-  selectTime();
-};
+el('millis').oninput=selectTime;
 el('sums').onclick=e=>{
   const item=e.target.closest('[data-col]');if(!item)return;
-  selectedColumn=+item.dataset.col;
+  el('millis').value=item.dataset.col*columnMs();
   selectTime();
 };
 choice('cases',[false,true],bounce,v=>{bounce=v;sums(true)});
