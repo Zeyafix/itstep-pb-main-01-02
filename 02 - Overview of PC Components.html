@@ -60,37 +60,7 @@
 .memory .dragging{opacity:.45}
 @media(prefers-reduced-motion:reduce){:is(.model,.scene,.memory) *{transition:none}}
 
-
-.image-open{display:block;width:100%;margin:auto;cursor:zoom-in}
-.image-viewer{
-  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
-  border:0;margin:0;padding:0;background:transparent;color:white;
-  overscroll-behavior:contain;overflow:hidden
-}
-.image-viewer::backdrop{background:transparent}
-.image-shade{
-  position:absolute;inset:0;pointer-events:none;
-  background:rgb(9 13 21 / 82%);backdrop-filter:blur(4px)
-}
-.image-close{
-  position:absolute;top:6px;right:10px;display:grid;place-items:center;
-  width:44px;height:44px;border-radius:50%;background:#313743;transition:background-color .18s
-}
-.image-close:hover{background:#4c5566}
-.image-viewer button:focus-visible{outline:2px solid white;outline-offset:-3px}
-.image-stage{
-  position:absolute;inset:56px 0;display:flex;overflow:visible;
-  overscroll-behavior:contain;scrollbar-width:thin
-}
-.image-stage:has(.image-detail[aria-pressed=true]){overflow:auto}
-.image-detail{
-  flex:none;margin:auto;cursor:zoom-in;background:var(--sheet);
-  width:min(96vw,calc((100dvh - 112px) * var(--ratio)));
-}
-.image-detail[aria-pressed=true]{
-  cursor:zoom-out;width:min(240vw,calc((100dvh - 112px) * var(--ratio) * 2.5))
-}
-.image-open{max-width:600px}
+.drawing{--image-width:600px}
 .drawing :is(.image-open,.image-detail)>svg{
   width:100%;max-width:none;height:auto;fill:initial;stroke:initial;stroke-width:initial;
   stroke-linecap:initial;stroke-linejoin:initial
@@ -486,8 +456,8 @@
       <aside class="note definition" id="show-computer-definition">
         <h3><span>Определение</span></h3>
         <p><strong>Компьютер</strong> — это программируемое электронное устройство, которое умеет получать, хранить, автоматически обрабатывать и возвращать информацию.</p>
-        <figure class="drawing">
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Ввод информации, обработка, обмен с памятью и вывод"><svg viewBox="0 0 560 264" role="img" aria-label="Ввод информации, обработка, обмен с памятью и вывод">
+        <figure class="drawing" data-viewer>
+        <svg viewBox="0 0 560 264" role="img" aria-label="Ввод информации, обработка, обмен с памятью и вывод">
           <g filter="url(#graphite)">
           <path d="M26 61Q59 23 89 53Q103 64 124 39" fill="none" stroke="#35444d" stroke-width="1.7"/>
           <rect x="12" y="61" width="108" height="36" rx="4" fill="#6a7781" stroke="#35444d" stroke-width="1.3"/>
@@ -565,7 +535,7 @@
           <text x="495" y="127" style="font-size:22px">Вывод</text>
           <text x="280" y="249" style="font-size:22px">Хранение</text>
           </g>
-        </svg></button>
+        </svg>
       </figure>
 
       </aside>
@@ -583,11 +553,9 @@
       <aside class="note definition" id="show-computer-personal">
         <h3><span>Определение</span></h3>
         <p><strong>Персональный компьютер</strong> (ПК, Personal Computer, PC) — это компьютер общего назначения, предназначенный преимущественно для индивидуального использования.</p>
-        <div class="pending-visual" data-placeholder="pc">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 17l6-7 4 4 3-3 5 5M16 8h.01"/></svg>
-          <span>Персональный компьютер<small>Схема в разработке</small></span>
-        </div>
-
+        <figure data-viewer>
+          <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/pc-blueprint.png" width="1672" height="941" alt="Персональный компьютер в три четверти. Видны верхняя крышка, передняя панель и открытая боковая сторона корпуса. В открытом системном блоке видны материнская плата, кулер, оперативная память, видеокарта и блок питания. Справа расположены монитор, клавиатура и мышь.">
+        </figure>
       </aside>
       <p>Разберём каждый компонент отдельно.</p>
       <div class="checkpoint-note" id="computer-finish" data-checkpoint>
@@ -1581,8 +1549,8 @@
       </ul>
       <p>У SSD <strong>нет движущихся механических частей</strong>. SSD считывает данные электронным способом, поэтому время доступа к ним меньше, чем у HDD.</p>
       <p>В современных компьютерах чаще всего встречаются два варианта исполнения SSD — <strong>2,5″ SATA SSD</strong> и <strong>M.2 NVMe SSD</strong>.</p>
-      <figure class="drawing">
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Кабели питания и данных SATA и установка накопителя в слот M.2"><svg viewBox="0 0 560 225" role="img" aria-label="Кабели питания и данных SATA и установка накопителя в слот M.2">
+      <figure class="drawing" data-viewer>
+        <svg viewBox="0 0 560 225" role="img" aria-label="Кабели питания и данных SATA и установка накопителя в слот M.2">
           <g filter="url(#graphite)">
           <rect x="55" y="13" width="111" height="147" rx="6" fill="#344551" stroke="#263844" stroke-width="1"/>
           <rect x="59" y="17" width="103" height="137" rx="4" fill="url(#steel-wash)" stroke="#263844" stroke-width="1"/>
@@ -1686,7 +1654,7 @@
           <text x="110" y="218" style="font-size:20px">2,5″ SATA SSD</text>
           <text x="402" y="218" style="font-size:20px">M.2 NVMe SSD</text>
           </g>
-        </svg></button>
+        </svg>
       </figure>
 
       <p>Первый обычно подключается с помощью кабелей, а второй устанавливается непосредственно в разъём на материнской плате и обеспечивает более высокую скорость передачи данных.</p>
@@ -1960,8 +1928,8 @@
         <p>Также необходимо убедиться, что корпус компьютера поддерживает выбранный форм-фактор материнской платы.</p>
       </aside>
       <p>На материнской плате может располагаться несколько слотов для установки оперативной памяти. На большинстве современных материнских плат для персональных компьютеров эти слоты распределены между двумя каналами.</p>
-      <figure class="drawing">
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Слоты A1 и A2 относятся к каналу A, B1 и B2 к каналу B"><svg viewBox="0 0 550 265" role="img" aria-label="Слоты A1 и A2 относятся к каналу A, B1 и B2 к каналу B">
+      <figure class="drawing" data-viewer>
+        <svg viewBox="0 0 550 265" role="img" aria-label="Слоты A1 и A2 относятся к каналу A, B1 и B2 к каналу B">
           <g filter="url(#graphite)">
           <rect x="19" y="39" width="512" height="215" rx="5" fill="#394a50" stroke="#263844" stroke-width="1"/>
           <rect x="19" y="39" width="512" height="215" rx="2" fill="url(#hatching)" stroke="#263844" stroke-width="1"/>
@@ -2272,7 +2240,7 @@
           <path d="M367 49V33h60v16" fill="none" stroke="#cd9027" stroke-width="3" stroke-linejoin="round"/>
           <text x="397" y="23" style="font-size:20px">Канал B</text>
           </g>
-        </svg></button>
+        </svg>
       </figure>
 
       <p>Например, если на материнской плате расположены четыре слота DIMM, то обычно они имеют следующие обозначения:</p>
@@ -2358,7 +2326,7 @@
     </div>
   </template>
   <div class="toast" role="status"></div>
-<dialog class="image-viewer" aria-label="Просмотр изображения">
+<dialog id="image-viewer" class="image-viewer" aria-label="Просмотр изображения">
   <div class="image-shade" aria-hidden="true"></div>
   <button class="image-close" type="button" aria-label="Закрыть просмотр" autofocus>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg>
@@ -2367,106 +2335,6 @@
     <button class="image-detail" type="button" aria-pressed="false" aria-label="Увеличить изображение"></button>
   </div>
 </dialog>
-<script>
-(() => {
-  const viewer = document.querySelector('.image-viewer');
-  const stage = viewer.querySelector('.image-stage');
-  const detail = viewer.querySelector('.image-detail');
-  const shade = viewer.querySelector('.image-shade');
-  const close = viewer.querySelector('.image-close');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const timing = {duration:240, easing:'cubic-bezier(.22,.7,.25,1)'};
-  let trigger, closing = false;
-
-  // Only the backdrop and close control fade. Keep the picture fully opaque.
-  function transition(opening) {
-    for (const layer of [shade, close]) {
-      const from = opening ? 0 : Number(getComputedStyle(layer).opacity);
-      layer.getAnimations().forEach(animation => animation.cancel());
-      layer.animate({opacity:[from, opening ? 1 : 0]}, {...timing, fill:'forwards'});
-    }
-
-    // Preserve the notebook's clipping when only part of the picture is visible.
-    const page = trigger.closest('section').getBoundingClientRect();
-    const area = stage.getBoundingClientRect();
-    const edges = [page.top - area.top, area.right - page.right,
-                   area.bottom - page.bottom, page.left - area.left];
-    const sheet = 'inset(' + edges.map(edge => edge + 'px').join(' ') + ')';
-    const screen = 'inset(-56px 0px)';
-    const current = getComputedStyle(stage).clipPath;
-    stage.getAnimations().forEach(animation => animation.cancel());
-    const start = opening ? sheet : current === 'none' ? screen : current;
-    stage.animate({clipPath:[start, opening ? screen : sheet]}, {...timing, fill:opening ? 'none' : 'forwards'});
-  }
-
-  function move(from, destination) {
-    detail.getAnimations().forEach(animation => animation.cancel());
-    const base = detail.getBoundingClientRect();
-    function transform(rect) {
-      const x = rect.left + rect.width / 2 - base.left - base.width / 2;
-      const y = rect.top + rect.height / 2 - base.top - base.height / 2;
-      return `translate(${x}px,${y}px) scale(${rect.width / base.width})`;
-    }
-    return detail.animate([
-      {transform:transform(from)},
-      {transform:transform(destination || base)}
-    ], {...timing, fill:destination ? 'forwards' : 'none'});
-  }
-
-  for (const button of document.querySelectorAll('.image-open')) {
-    button.onclick = () => {
-      trigger = button;
-      const image = button.firstElementChild;
-      const bounds = image.getBoundingClientRect();
-      // Reserve the original space while moving the actual image into the dialog.
-      button.style.aspectRatio = bounds.width / bounds.height;
-      detail.style.setProperty('--ratio', bounds.width / bounds.height);
-      detail.setAttribute('aria-pressed', 'false');
-      viewer.setAttribute('aria-label', image.alt || image.getAttribute('aria-label'));
-      detail.replaceChildren(image);
-      viewer.showModal();
-      if (!reduced.matches) {
-        transition(true);
-        move(bounds);
-      }
-    };
-  }
-
-  // A second tap magnifies the selected area. The stage scrolls at full zoom.
-  detail.onclick = event => {
-    if (closing) return;
-    const before = detail.getBoundingClientRect();
-    const zoom = detail.getAttribute('aria-pressed') !== 'true';
-    detail.setAttribute('aria-pressed', String(zoom));
-    const x = event.detail ? (event.clientX - before.left) / before.width : .5;
-    const y = event.detail ? (event.clientY - before.top) / before.height : .5;
-    stage.scrollLeft = x * detail.offsetWidth - stage.clientWidth / 2;
-    stage.scrollTop = y * detail.offsetHeight - stage.clientHeight / 2;
-    if (!reduced.matches) move(before);
-  };
-
-  async function dismiss() {
-    if (closing) return;
-    closing = true;
-    if (!reduced.matches) {
-      const current = detail.getBoundingClientRect();
-      detail.setAttribute('aria-pressed', 'false');
-      transition(false);
-      await move(current, trigger.getBoundingClientRect()).finished;
-    }
-    trigger.append(detail.firstElementChild);
-    trigger.style.removeProperty('aspect-ratio');
-    viewer.close();
-    viewer.getAnimations({subtree:true}).forEach(animation => animation.cancel());
-    trigger.focus({preventScroll:true});
-    closing = false;
-  }
-  viewer.oncancel = event => { event.preventDefault(); dismiss(); };
-  viewer.onclick = event => {
-    if (event.target === viewer || event.target === stage || event.target.closest('.image-close')) dismiss();
-  };
-})();
-</script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
 </script>
