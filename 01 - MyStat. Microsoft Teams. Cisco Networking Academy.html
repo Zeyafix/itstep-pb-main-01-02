@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01 - MyStat. Microsoft Teams. Cisco Networking Academy</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="https://cdn.jsdelivr.net/gh/Zeyafix/itstep-pb@main/runtime/favicon.svg">
+  <script>
+    const root = document.documentElement;
+    const favorite = matchMedia('(prefers-color-scheme: dark)');
+    let theme = new URLSearchParams(location.search).get('theme');
+    if (!['light', 'dark'].includes(theme)) {
+      try { theme = localStorage.getItem('paper-theme') } catch {}
+    }
+    root.dataset.theme = theme || (favorite.matches ? 'dark' : 'light');
+    history.scrollRestoration = 'manual';
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Zeyafix/itstep-pb@main/runtime/paper.css">
+  <script defer src="https://cdn.jsdelivr.net/gh/Zeyafix/itstep-pb@main/runtime/paper.js"></script>
+  <style>
+#requirements li>.note{margin-block:20px}
+.sim{container-type:inline-size;font-size:16px;font-variant-numeric:tabular-nums;accent-color:var(--pen)}
+.sim :is(output,b){color:var(--pen);font-weight:650}
+.sim label:has(input[type=range]){display:block;margin:14px 0 0}
+.sim label output{float:right}
+.sim input[type=range]{display:block;width:100%;margin:4px 0;height:34px;cursor:pointer}
+.meeting{display:grid;align-items:center;grid-template-columns: minmax(160px,42%) 1fr;gap:6%}
+.meeting svg{display:block;width:100%;max-width:285px;margin:auto}
+.meeting text{font:700 19px var(--hand)}
+.meeting .dial-face{filter:url(#pencil)}
+.periods>div{border-left:5px solid var(--tone);padding:5px 8px;margin-bottom:6px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.grade-scale,.days{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:8px}
+.grade-scale span,.days button{background:color-mix(in srgb,var(--tone,var(--pen)) 14%,var(--sheet));border-radius:4px;line-height:42px;text-align:center;transition:background .2s,color .2s}
+.grade-scale .active,.days [aria-pressed=true]{background:var(--tone,var(--pen));color:white;font-weight:bold}
+.days{grid-template-columns:repeat(7,1fr);margin-bottom:12px;--tone:#23528c}
+.days .due{box-shadow:inset 0 0 0 2px var(--positive);color:var(--positive);background:color-mix(in srgb,var(--positive) 13%,var(--sheet));font-weight:700}
+#week output{display:block;text-align:center}
+.available,.total,.metrics,.gems,.reward{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.available{justify-content:space-evenly;padding:8px 0}
+.available>span,.student label,.student .points,.student .total>span{display:flex;gap:6px;align-items:center}
+.sim svg.token{height:21px;width:21px;stroke:none;fill:none;vertical-align:middle}
+.student{border-top:1px dashed var(--line);padding:14px 0 8px}
+.student .metrics{justify-content:space-between;gap:8px 14px;margin:0 4px 10px}
+.total{justify-content:flex-end;font-weight:650}
+.sim select{color:var(--ink);background:var(--paper);border:1px solid var(--pencil);font:inherit;min-height:34px;border-radius:5px}
+.student input{width:19px;height:19px;margin:0;cursor:pointer}
+.student input:disabled{cursor:default}
+.sim .gems{flex-wrap:nowrap;gap:0}
+.gems button{display:grid;place-items:center;width:34px;height:36px;transition:opacity .2s,transform .2s}
+.gems button:disabled{opacity:.32}
+.gems button:not(.lit) svg,.available .used{filter:grayscale(1);opacity:.46}
+.gems button:enabled:hover{transform:translateY(-2px)}
+.sim .gems .token{width:27px;height:27px}
+.lineup{display:grid;gap:5px;align-items:center;justify-items:center;font-size:14px}
+.lineup>span{color:var(--quiet);text-align:center}
+#rating .lineup{grid-template-columns:1fr 1.1fr 1fr 1.4fr}
+#crystals .lineup{grid-template-columns:1fr 1fr 1fr}
+.work{grid-area:2/4/4;display:grid;justify-items:center;gap:7px}
+.lineup .points{min-height:36px}
+#rating .lineup>label{min-width:62px;justify-content:space-between}
+@container(max-width:510px){
+ .meeting{grid-template-columns:1fr;gap:0}.meeting svg{max-width:224px}
+ .sim .lineup{font-size:13px}
+ .grade-scale{gap:1px;font-size:14px}
+ .gems button{width:29px}
+ #rating .lineup{grid-template-columns:1fr 1fr 1fr}
+ #rating .lineup>span:nth-child(4){grid-row:4;grid-column:1/4;margin-top:8px}
+ .work{grid-area:5/1/6/4;display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+ #crystals .lineup{grid-template-columns:94px 1fr 1fr}
+ .available{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.sim *{transition:none}}
+
+
+.image-open{display:block;width:100%;margin:auto;cursor:zoom-in}
+.image-viewer{
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  border:0;margin:0;padding:0;background:transparent;color:white;
+  overscroll-behavior:contain;overflow:hidden
+}
+.image-viewer::backdrop{background:transparent}
+.image-shade{
+  position:absolute;inset:0;pointer-events:none;
+  background:rgb(9 13 21 / 82%);backdrop-filter:blur(4px)
+}
+.image-close{
+  position:absolute;top:6px;right:10px;display:grid;place-items:center;
+  width:44px;height:44px;border-radius:50%;background:#313743;transition:background-color .18s
+}
+.image-close:hover{background:#4c5566}
+.image-viewer button:focus-visible{outline:2px solid white;outline-offset:-3px}
+.image-stage{
+  position:absolute;inset:56px 0;display:flex;overflow:visible;
+  overscroll-behavior:contain;scrollbar-width:thin
+}
+.image-stage:has(.image-detail[aria-pressed=true]){overflow:auto}
+.image-detail{
+  flex:none;margin:auto;cursor:zoom-in;background:var(--sheet);
+  width:min(96vw,calc((100dvh - 112px) * var(--ratio)));
+}
+.image-detail[aria-pressed=true]{
+  cursor:zoom-out;width:min(240vw,calc((100dvh - 112px) * var(--ratio) * 2.5))
+}
+.image-detail>img{display:block;width:100%;height:auto}
+  </style>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="moon" viewBox="0 0 24 24"><path d="M10 2a10 10 0 1 0 12 12A9.5 9.5 0 0 1 10 2Z"/></symbol>
+      <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 13Q10 11 21 12M14 5Q17 9 22 12L14 19"/></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><path d="M5 17 2 16 4 2 16 3 16 5M8 8 20 7 21 21 9 22 8 8ZM11 12 17 11.5M12 16 17 15.5"/></symbol>
+      <filter id="paper-bend" x="-15%" y="-25%" width="130%" height="150%" color-interpolation-filters="sRGB">
+        <feImage id="bend-map" preserveAspectRatio="none" result="curve"/>
+        <feDisplacementMap id="bend-depth" in="SourceGraphic" in2="curve" scale="0"
+                           xChannelSelector="R" yChannelSelector="G" result="sheet"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+        <feOffset dx="5" dy="9"/>
+        <feComponentTransfer>
+          <feFuncA id="bend-shadow" type="linear" slope="0"/>
+        </feComponentTransfer>
+        <feMerge><feMergeNode/><feMergeNode in="sheet"/></feMerge>
+      </filter>
+      <filter id="pencil" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence baseFrequency=".077" numOctaves="3" seed="22" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <g id="strokes">
+        <path d="M1 -1 0 29M6 -1 8 29M9 0l2 28m2-29 1 29M16-1v30" stroke="currentColor" stroke-width="1.6" opacity=".59"/>
+      </g>
+      <pattern id="blue" width="18" height="27" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+        <use href="#strokes" class="blue"/>
+      </pattern>
+      <pattern id="green" width="18" height="27" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+        <use href="#strokes" class="green"/>
+      </pattern>
+      <pattern id="red" width="18" height="27" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+        <use href="#strokes" class="red"/>
+      </pattern>
+    </defs>
+  </svg>
+  <a href="#lesson" class="skip">Перейти к материалу</a>
+  <header>
+    <div class="sr" role="status" id="announcement"></div>
+    <h1 class="sr">01 - MyStat. Microsoft Teams. Cisco Networking Academy</h1>
+    <nav id="route" aria-label="Ход урока"></nav>
+    <button class="icon" id="reset-progress" title="Сбросить прогресс урока" aria-label="Сбросить прогресс урока" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 .7 6"/></svg>
+    </button>
+    <button class="icon" id="theme" aria-label="Сменить тему">
+      <svg aria-hidden="true"><use href="#moon"/></svg>
+    </button>
+  </header>
+  <button id="open-menu" class="icon" aria-label="Открыть меню урока" aria-haspopup="dialog" aria-controls="lesson-menu" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h1m4 0 13-1M3 12h1m4 0h13M3 19h1m4 0 13 1"/></svg>
+  </button>
+  <dialog id="lesson-menu" aria-labelledby="menu-title">
+    <div class="menu-heading">
+      <h2 id="menu-title">Разделы урока</h2>
+      <button id="close-menu" class="icon" aria-label="Закрыть меню" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4 19 20M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <div class="menu-actions"></div>
+  </dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <h2 id="reset-title">Сбросить прогресс урока?</h2>
+    <p id="reset-description">Все ответы и пройденные контрольные точки будут удалены. Урок начнётся с первого раздела.</p>
+    <div>
+      <button class="secondary" id="cancel-reset" autofocus>Отмена</button>
+      <button class="primary" id="confirm-reset">Сбросить</button>
+    </div>
+  </dialog>
+  <div class="notebook">
+    <div class="left-leaf" aria-hidden="true"></div>
+    <div class="page-bend" aria-hidden="true">
+      <svg viewBox="0 0 76 32" preserveAspectRatio="none">
+        <path fill="var(--edge)" d="M0 0H76V26C50 26 0 34 0 0"/>
+        <path fill="var(--spine)" d="M7 0H76V19C47 20 7 26 7 0"/>
+        <path fill="var(--cover)" d="M15 0H76V16C45 15 15 24 15 0"/>
+        <path fill="none" stroke="var(--paper)" stroke-width="1.5" d="M2 0Q3 27 44 24L76 23M5 0Q6 23 45 21L76 20M10 0Q18 10 76 5M6 0Q21 8 76 2"/>
+        <path fill="none" stroke="#1a0907" stroke-width="2" d="M17 0Q19 15 45 12L76 11"/>
+      </svg>
+    </div>
+    <div class="stationery" aria-hidden="true">
+      <span class="sharpener"></span>
+      <span class="binder"></span>
+      <span class="desk-pencil"></span>
+      <span class="eraser"></span>
+      <span class="paperclip"></span>
+    </div>
+    <nav class="tabs" aria-label="Разделы урока">
+      <button id="expand" aria-expanded="false" aria-controls="titles" aria-label="Названия разделов"><svg><use href="#arrow"/></svg></button>
+      <div id="titles"></div>
+    </nav>
+    <main id="lesson" tabindex="-1">
+    <section id="syllabus">
+      <h2>Что будем изучать</h2>
+      <div class="table-wrap">
+        <table aria-label="Что будем изучать — Номер пары">
+          <thead><tr><th scope="col">Номер пары</th><th scope="col">Тема</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">01</th><td>MyStat. Microsoft Teams. Cisco Networking Academy</td></tr>
+            <tr><th scope="row">02</th><td>Overview of PC Components</td></tr>
+            <tr><th scope="row">03-04</th><td>Overview of Windows OS</td></tr>
+            <tr><th scope="row">05</th><td>General Information about Networks</td></tr>
+            <tr><th scope="row">06</th><td>Understanding Web Services</td></tr>
+            <tr><th scope="row">07</th><td>Introduction to Programming</td></tr>
+            <tr><th scope="row">08</th><td>Preparing for Programming</td></tr>
+            <tr><th scope="row">09</th><td>Data Types</td></tr>
+            <tr><th scope="row">10</th><td>Mathematical Operators</td></tr>
+            <tr><th scope="row">11-12</th><td>Conditions and Operators</td></tr>
+            <tr><th scope="row">13-14</th><td>Conditional Statements if...elif...else...</td></tr>
+            <tr><th scope="row">15-16</th><td>while Loop</td></tr>
+            <tr><th scope="row">17-18</th><td>for Loop</td></tr>
+            <tr><th scope="row">19-20</th><td>str Collection</td></tr>
+            <tr><th scope="row">21-22</th><td>list Collection</td></tr>
+            <tr><th scope="row">23-24</th><td>Nested lists</td></tr>
+            <tr><th scope="row">25-26</th><td><strong>Project 1</strong> - First Console Application</td></tr>
+            <tr><th scope="row">27</th><td><strong>Assessment 1</strong> - Theory</td></tr>
+            <tr><th scope="row">28</th><td><strong>Assessment 1</strong> - Practice</td></tr>
+            <tr><th scope="row">29-30</th><td>tuple, set, frozenset, dict Collections</td></tr>
+            <tr><th scope="row">31-32</th><td>Practice with Collections</td></tr>
+            <tr><th scope="row">33-34</th><td>Functions</td></tr>
+            <tr><th scope="row">35-36</th><td>Parameters and Scopes</td></tr>
+            <tr><th scope="row">37-38</th><td>Modules and Packages</td></tr>
+            <tr><th scope="row">39-40</th><td>Exceptions and <strong>Project 2</strong> - Student Management</td></tr>
+            <tr><th scope="row">41-42</th><td>Files</td></tr>
+            <tr><th scope="row">43-44</th><td>JSON and CSV Files</td></tr>
+            <tr><th scope="row">45-46</th><td>Project Structure</td></tr>
+            <tr><th scope="row">47-48</th><td>Git and GitHub</td></tr>
+            <tr><th scope="row">49-50</th><td><strong>Project 3</strong> - Expense Tracker</td></tr>
+            <tr><th scope="row">51</th><td><strong>Assessment 2</strong> - Theory</td></tr>
+            <tr><th scope="row">52</th><td><strong>Assessment 2</strong> - Practice</td></tr>
+            <tr><th scope="row">53-54</th><td>OOP - Abstraction and Encapsulation</td></tr>
+            <tr><th scope="row">55</th><td>Stack and Queue</td></tr>
+            <tr><th scope="row">56</th><td><strong>Final Project Kickoff</strong></td></tr>
+            <tr><th scope="row">57-60</th><td><strong>Project 4</strong> - Library Management System</td></tr>
+            <tr><th scope="row">61</th><td>AI Applications &amp; APIs</td></tr>
+            <tr><th scope="row">62</th><td>AI Text Application</td></tr>
+            <tr><th scope="row">63</th><td>AI Document Analyzer</td></tr>
+            <tr><th scope="row">64</th><td>Multimodal AI Applications</td></tr>
+            <tr><th scope="row">65-66</th><td><strong>Project 5</strong> - AI Mini Project</td></tr>
+            <tr><th scope="row">67-68</th><td><strong>Final Project Defense</strong></td></tr>
+            <tr><th scope="row">69-70</th><td><strong>Exam</strong></td></tr>
+            <tr><th scope="row">71-72</th><td><strong>Cisco Exam</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="checkpoint-note" id="syllabus-finish" data-checkpoint>
+        <button type="button" class="complete"><span>Завершить раздел <svg><use href="#arrow"/></svg></span></button>
+      </div>
+    </section>
+
+    <section id="schedule">
+      <h2>Как будут проходить занятия</h2>
+      <p>Каждую неделю у Вас будет <strong>3 встречи</strong>. Каждая встреча состоит из двух пар по <strong>1 часу 20 минут</strong>. Перерыв между парами длится <strong>10 минут</strong>.</p>
+      <figure class="sim" id="clock">
+      <div class="meeting">
+        <svg viewBox="0 0 240 240" role="img" aria-label="Часы с двумя парами и перерывом"></svg>
+        <div><div class="periods"></div><label for="meeting-time">Начало встречи <output></output>
+          <input id="meeting-time" type="range" min="0" max="1435" step="5" value="540" aria-label="Начало встречи"></label></div>
+      </div>
+      </figure>
+      <p>Таким образом, одна встреча длится <strong>2 часа 50 минут</strong>. Точные дни и время занятий можно узнать в MyStat в разделе <strong>«Расписание»</strong>.</p>
+      <p>На занятиях Вы будете получать оценки за выполнение практических заданий. Шкала оценок — <strong>от 1 до 12 баллов</strong> включительно. Один балл означает «очень плохо», 7 — «удовлетворительно», а 12 — «очень хорошо». За оценки <strong>от 7 баллов</strong> Вы будете получать <strong>коины</strong> — внутреннюю валюту MyStat.</p>
+      <figure class="sim" id="grade">
+      <div class="grade-scale" aria-hidden="true"></div>
+      <label for="grade-value">Оценка <output></output><input id="grade-value" type="range" min="1" max="12" value="7" aria-label="Оценка"></label>
+      </figure>
+      <p>Свою оценку Вы можете узнать на главной странице MyStat.</p>
+      <p>За активность на занятиях Вы можете дополнительно получить <strong>до 3 кристаллов за пару</strong>. Система также начисляет кристаллы за посещение занятий, своевременное выполнение домашних заданий и другие действия.</p>
+      <figure class="sim" id="crystals">
+      <div class="available"></div>
+      <div class="students"></div>
+      </figure>
+      <p>На каждой встрече Вы будете получать <strong>одно домашнее задание</strong>. Оно может состоять из нескольких задач. Срок выполнения обычно составляет <strong>4 дня</strong>.</p>
+      <figure class="sim" id="week">
+      <div class="days"></div>
+      <output aria-live="polite"></output>
+      </figure>
+      <p>За домашние задания, как и за практические, можно получить от 1 до 12 баллов включительно. Домашнее задание считается выполненным, только если Вы получили <strong>7 баллов или выше</strong>. За невыполненное или просроченное задание система ставит <strong>1 балл</strong>. На следующих парах Вы узнаете, как скачивать задания и отправлять решения.</p>
+      <p>Если Вы получили за практическое или домашнее задание 7 баллов или больше, Вам начислят коины. За <strong>каждый балл сверх 8</strong> Вы получите ещё один коин.</p>
+      <p>Сумма заработанных коинов и кристаллов определяет количество <strong>звёзд</strong>. По звёздам можно узнать свой рейтинг в группе и среди студентов параллельных групп.</p>
+      <figure class="sim" id="rating">
+      <div class="available"></div>
+      <div class="students"></div>
+      </figure>
+      <div class="checkpoint-note" id="schedule-finish" data-checkpoint>
+        <button type="button" class="complete"><span>Завершить раздел <svg><use href="#arrow"/></svg></span></button>
+      </div>
+    </section>
+
+    <section id="mystat">
+      <h2>MyStat — Главная</h2>
+      <p><a href="https://mystat.itstep.org" target="_blank" rel="noopener noreferrer">MyStat</a> — это Ваш <strong>личный кабинет</strong>. Здесь можно следить за успеваемостью, скачивать домашние и практические задания, отправлять решения, скачивать учебные материалы, смотреть расписание и читать новости.</p>
+      <p>Чтобы войти в личный кабинет, используйте данные, которые Вам прислали на почту при зачислении на курс.</p>
+      <figure>
+        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Экран входа в MyStat"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-login.png" width="1914" height="904" alt="Экран входа в MyStat"></button>
+        <figcaption>Рис. 1. Экран входа в MyStat</figcaption>
+      </figure>
+      <p>В верхнее поле введите <strong>адрес электронной почты</strong>, например «логин@itstep.edu.az», а в нижнее — <strong>пароль</strong>. Чтобы сменить язык сайта, нажмите кнопку в верхней части экрана.</p>
+      <p>После успешного входа откроется раздел <strong>«Главная»</strong>.</p>
+      <figure>
+        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — MyStat — Главная"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-main.png" width="2535" height="1264" alt="MyStat — Главная"></button>
+        <figcaption>Рис. 2. MyStat — Главная</figcaption>
+      </figure>
+      <p>Здесь можно увидеть следующее:</p>
+      <ul>
+        <li><strong>Задание к выполнению</strong> — задания, которые ещё нужно выполнить.</li>
+        <li><strong>Задание просрочено</strong> — задания, срок сдачи которых уже истёк.</li>
+        <li><strong>Средний балл</strong> — средние оценки за практические и домашние задания, а также за контрольные работы. На графике видно, как менялись оценки.</li>
+        <li><strong>Оценки</strong> — все выставленные оценки.</li>
+        <li><strong>Начисление</strong> — сколько бейджиков, коинов и кристаллов Вы заработали и за что. Бейджики система выдаёт за достижения.</li>
+        <li><strong>Посещаемость</strong> — доли посещений, пропусков и опозданий в процентах.</li>
+        <li><strong>Таблица лидеров</strong> — Ваш рейтинг в группе. В правом верхнем углу можно переключиться на рейтинг по всему потоку. Рейтинг определяется суммой заработанных кристаллов и коинов.</li>
+        <li><strong>Отзывы</strong> — комментарии преподавателя о Вашей успеваемости.</li>
+      </ul>
+      <p>Чтобы открыть <strong>меню профиля</strong>, нажмите на круглую кнопку в правом верхнем углу.</p>
+      <figure>
+        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — MyStat — Меню профиля"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-profile-menu.png" width="1057" height="854" alt="MyStat — Меню профиля"></button>
+        <figcaption>Рис. 3. MyStat — Меню профиля</figcaption>
+      </figure>
+      <p>Чтобы перейти в свой профиль, нажмите <strong>«Профиль и доступы»</strong>. В этом же меню можно сменить язык.</p>
+      <p>В профиле указаны Ваши личные данные. Также в этом разделе можно сменить свою фотографию.</p>
+      <figure>
+        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — MyStat — Профиль"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-profile.png" width="1055" height="1196" alt="MyStat — Профиль"></button>
+        <figcaption>Рис. 4. MyStat — Профиль</figcaption>
+      </figure>
+      <p>Когда Вы впервые установите фотографию профиля, Вам начислят кристаллы.</p>
+      <p>При нажатии на кнопку в левом верхнем углу открывается <strong>боковая панель</strong>, с помощью которой можно перемещаться по разделам.</p>
+      <figure>
+        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Главная — Боковая панель"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-main-menu.png" width="814" height="768" alt="Главная — Боковая панель"></button>
+        <figcaption>Рис. 5. Главная — Боковая панель</figcaption>
+      </figure>
+      <p>Кратко о некоторых разделах:</p>
+      <ul>
+        <li><strong>Расписание</strong> — календарь с датами встреч. В нём также видно, в какие дни были выставлены оценки.</li>
+        <li><strong>Отзывы</strong> — подробные отзывы преподавателя.</li>
+        <li><strong>Новости</strong> — новости для студентов, в том числе оповещения о рабочих и нерабочих днях.</li>
+        <li><strong>Учебные материалы</strong> — карточки с материалами, которые можно скачать.</li>
+      </ul>
+      <div class="checkpoint-note" id="mystat-finish" data-checkpoint>
+        <button type="button" class="complete"><span>Завершить раздел <svg><use href="#arrow"/></svg></span></button>
+      </div>
+    </section>
+
+    <section id="homework">
+      <h2>MyStat — Домашние задания</h2>
+      <p>В разделе <strong>«Домашние задания»</strong> можно скачивать задания, отправлять решения, пересдавать работы, а также просматривать оценки и комментарии преподавателя.</p>
+      <p>В разделе три вкладки. Изначально открыта вкладка <strong>«К выполнению»</strong>.</p>
+      <figure>
+        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Домашние задания — К выполнению"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/hw-implement.png" width="2549" height="1263" alt="Домашние задания — К выполнению"></button>
+        <figcaption>Рис. 6. Домашние задания — К выполнению</figcaption>
+      </figure>
+      <p>Здесь отображаются карточки всех домашних заданий, которые нужно выполнить. Нажмите на карточку, чтобы справа увидеть описание задания и <strong>срок сдачи</strong>. Там же можно скачать задание или отправить решение.</p>
+      <p>После отправки решения карточка задания переходит на вкладку <strong>«На проверке»</strong>.</p>
+      <figure>
+        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Домашние задания — На проверке"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/hw-check.png" width="2545" height="1263" alt="Домашние задания — На проверке"></button>
+        <figcaption>Рис. 7. Домашние задания — На проверке</figcaption>
+      </figure>
+      <p>Нажмите на карточку, чтобы справа появилась информация о задании. Здесь можно <strong>удалить отправленное решение</strong>. После удаления карточка возвращается на вкладку «К выполнению».</p>
+      <p>Когда преподаватель оценит решение, карточка задания переместится со вкладки «На проверке» на вкладку <strong>«Выполнены»</strong>. На карточке появится оценка.</p>
+      <figure>
+        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Домашние задания — Выполнены"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/hw-completed.png" width="2530" height="1267" alt="Домашние задания — Выполнены"></button>
+        <figcaption>Рис. 8. Домашние задания — Выполнены</figcaption>
+      </figure>
+      <p>Нажмите на карточку, чтобы справа увидеть комментарий преподавателя. Чтобы <strong>пересдать задание</strong>, нажмите соответствующую кнопку и отправьте своё решение ещё раз.</p>
+      <div class="checkpoint-note" id="homework-finish" data-checkpoint>
+        <button type="button" class="complete"><span>Завершить раздел <svg><use href="#arrow"/></svg></span></button>
+      </div>
+    </section>
+
+    <section id="shop">
+      <h2>MyStat — Магазин</h2>
+      <p>В разделе <strong>«Магазин»</strong> можно посмотреть, какие товары доступны для покупки и сколько кристаллов и коинов у Вас на балансе.</p>
+      <figure>
+        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Магазин"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/shop.png" width="2531" height="1263" alt="Магазин"></button>
+        <figcaption>Рис. 9. Магазин</figcaption>
+      </figure>
+      <p>Чтобы купить товар, нажмите на его карточку и добавьте товар в корзину. Убедитесь, что на балансе достаточно средств, и подтвердите оплату на вкладке <strong>«Мои заказы»</strong>.</p>
+      <aside class="note hint">
+        <h3><span>Траты не влияют на рейтинг</span></h3>
+        <p>Рейтинг зависит от суммы заработанных кристаллов и коинов. Можно предположить, что после покупки товара Вы опуститесь в рейтинге. Это не так.</p>
+        <p><strong>Рейтинг</strong> показывает Вашу успеваемость среди других студентов. <strong>Баланс</strong> используется только для оплаты покупок. Заработанные кристаллы и коины учитываются и в рейтинге, и на балансе. При покупке уменьшается только баланс.</p>
+      </aside>
+      <div class="checkpoint-note" id="shop-finish" data-checkpoint>
+        <button type="button" class="complete"><span>Завершить раздел <svg><use href="#arrow"/></svg></span></button>
+      </div>
+    </section>
+
+    <section id="teams">
+      <h2>Microsoft Teams</h2>
+      <p>Если Вы не сможете присутствовать на занятии, можно подключиться онлайн или посмотреть запись урока в Microsoft Teams. Вы можете <a href="https://www.microsoft.com/en-us/microsoft-teams/download-app" target="_blank" rel="noopener noreferrer">скачать и установить программу</a> либо <a href="https://www.microsoft.com/en/microsoft-teams/log-in" target="_blank" rel="noopener noreferrer">войти через браузер</a>. Для входа используйте адрес электронной почты и пароль, которые Вам выдали при зачислении на курс. Формат адреса — <strong>логин@itstep.edu.az</strong>.</p>
+      <p>После входа откройте вкладку <strong>Teams</strong>. На ней Вы увидите доступные Вам классы. Нажмите на карточку с названием Вашей группы. Слева выберите раздел <strong>General</strong>, чтобы увидеть все публикации в группе.</p>
+      <p>Чтобы посмотреть записи уроков или открыть отправленные файлы, выберите на верхней панели вкладку <strong>Shared</strong>.</p>
+      <figure>
+        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Microsoft Teams — Shared"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/teams-shared.png" width="1253" height="977" alt="Microsoft Teams — Shared"></button>
+        <figcaption>Рис. 10. Microsoft Teams — Shared</figcaption>
+      </figure>
+      <p>Записи уроков находятся в папке <strong>Recordings</strong>.</p>
+      <aside class="note important">
+        <h3><span>Записи доступны 3 месяца</span></h3>
+        <p>Обычно запись урока доступна <strong>3 месяца со дня публикации</strong>. В течение этого времени её можно скачать.</p>
+      </aside>
+      <div class="checkpoint-note" id="teams-finish" data-checkpoint>
+        <button type="button" class="complete"><span>Завершить раздел <svg><use href="#arrow"/></svg></span></button>
+      </div>
+    </section>
+
+    <section id="netacad">
+      <h2>Cisco Networking Academy</h2>
+      <p><a href="https://www.netacad.com/" target="_blank" rel="noopener noreferrer">Cisco Networking Academy</a> предлагает онлайн-курс, который Вы можете проходить самостоятельно, параллельно с основным курсом. Для регистрации отправьте преподавателю <strong>ФИО на английском языке</strong>, как в паспорте, и <strong>адрес электронной почты Gmail</strong>. После того как преподаватель зарегистрирует Вас, на этот адрес придёт письмо с подтверждением регистрации.</p>
+      <figure>
+        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Cisco Networking Academy"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/netacad-main.png" width="2560" height="1274" alt="Cisco Networking Academy"></button>
+        <figcaption>Рис. 11. Cisco Networking Academy</figcaption>
+      </figure>
+      <p>После регистрации Вы можете войти через аккаунт Google либо выбрать <strong>«Setup or Reset Password»</strong> и указать адрес электронной почты, который использовали при регистрации.</p>
+      <p>После входа нажмите на карточку <strong>«Python Essentials 1»</strong>. Откроется страница со списком модулей. Чтобы открыть модуль, нажмите на него.</p>
+      <figure>
+        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Python Essentials 1"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/netacad-python.png" width="2560" height="1274" alt="Python Essentials 1"></button>
+        <figcaption>Рис. 12. Python Essentials 1</figcaption>
+      </figure>
+      <p>Материалы модуля Вы можете изучать самостоятельно. Последний модуль <strong>«Final Test»</strong> Вы будете сдавать в Академии.</p>
+      <p>Для допуска к экзамену по Cisco Вам нужно <strong>успешно сдать устный экзамен</strong> и <strong>самостоятельно сдать тесты</strong> во всех модулях, кроме «Final Test».</p>
+      <aside class="note important">
+        <h3><span>Курс на английском языке</span></h3>
+        <p>Материалы и тесты курса Python Essentials 1 составлены на английском языке. Если Вы плохо знаете английский язык, можно пользоваться <strong>переводчиком даже на экзамене</strong>.</p>
+      </aside>
+      <div class="checkpoint-note" id="netacad-finish" data-checkpoint>
+        <button type="button" class="complete"><span>Завершить раздел <svg><use href="#arrow"/></svg></span></button>
+      </div>
+    </section>
+
+    <section id="requirements">
+      <h2>Требования к студенту</h2>
+      <ol>
+        <li>Студент обязан выполнять практические и домашние задания <strong>самостоятельно</strong>, без посторонней помощи.
+      <aside class="note wrong">
+        <h3><span>Запрещено</span></h3>
+        <ul>
+          <li>Отправлять нейросети описание задания, чтобы она предоставила готовое решение.</li>
+          <li>Просить нейросеть разъяснить задание.</li>
+          <li>Списывать решения заданий у других студентов.</li>
+        </ul>
+      </aside>
+      <aside class="note right">
+        <h3><span>Разрешено</span></h3>
+        <ul>
+          <li>Отправлять нейросети описание задания, чтобы она предоставила тестовые данные для проверки правильности работы программы.</li>
+          <li>Просить преподавателя объяснить задание.</li>
+          <li>Просить нейросеть разъяснить теорию в формате интервью.</li>
+          <li>Просить нейросеть придумывать задания и отправлять ей решения этих заданий для самопроверки.</li>
+          <li>Просить других студентов объяснить тему или рассказать, как они решили задачу, а затем решать её самостоятельно.</li>
+        </ul>
+      </aside></li>
+        <li>Студент должен выполнить <strong>не менее 75 % домашних заданий</strong>.</li>
+        <li>Студент должен сдать <strong>все 5 проектов и финальный проект</strong>.</li>
+        <li>Студент обязан посещать занятия <strong>очно</strong>, за исключением случаев, согласованных с учебной частью.</li>
+        <li>Студент обязан <strong>заранее предупредить учебную часть</strong>, если не сможет прийти на занятие.</li>
+      </ol>
+      <p>В случае невыполнения требований студента могут <strong>не допустить к экзаменам</strong>.</p>
+      <div class="checkpoint-note" id="requirements-finish" data-checkpoint>
+        <button type="button" class="complete"><span>Завершить раздел <svg><use href="#arrow"/></svg></span></button>
+      </div>
+    </section>
+
+    <section id="recommendations">
+      <h2>Рекомендации</h2>
+      <ol>
+        <li>Делайте теоретические и практические заметки.</li>
+        <li>Если Вы получили низкую оценку за домашнее задание, <strong>пересдайте его</strong>.</li>
+        <li>Выполняйте домашние задания <strong>в срок</strong>. Чем раньше Вы их выполните, тем быстрее закрепите пройденный материал. Преподаватель также учтёт это на экзамене.</li>
+        <li>Проявляйте активность на занятиях. Так Вы показываете свои знания, и это может помочь Вам на экзаменах.</li>
+        <li>Если при выполнении основных функций программа завершается с критической ошибкой, работа оценивается в <strong>3 балла</strong>. Поэтому всегда проверяйте свои работы перед отправкой.</li>
+        <li>Пустые решения и решения не по теме оцениваются в <strong>1 балл</strong>. После отправки скачайте файл и убедитесь, что отправили нужное решение.</li>
+        <li>Если что-то непонятно, обращайтесь напрямую к преподавателю.</li>
+        <li>Если Вы пропустили занятие и считаете, что не сможете самостоятельно догнать группу, попросите учебную часть организовать для Вас <strong>платный индивидуальный урок</strong>.</li>
+        <li>Если Вам предстоит длительное отсутствие и Вы считаете, что не сможете самостоятельно догнать группу, можно обратиться в учебную часть за <strong>академическим отпуском</strong>. Взять его можно <strong>не позднее начала третьего месяца обучения</strong>.</li>
+      </ol>
+    </section>
+    </main>
+  </div>
+  <footer class="credit">
+    <span aria-hidden="true">©</span> <span class="sr">Автор материала — </span>Zeyafix
+    <span class="sr">Год ревизии — </span><time>2026</time>
+  </footer>
+  <p class="sr" id="drag-help">Пробел поднимает карточку. Выберите место стрелками, затем нажмите пробел, чтобы отпустить. Escape отменяет перенос.</p>
+  <template id="oval">
+    <svg aria-hidden="true" viewBox="0 0 110 52" preserveAspectRatio="none">
+      <path pathLength="1" d="M85 7C48 -3 2 10 4 29S68 54 96 40C121 24 94 0 46 6"/>
+    </svg>
+  </template>
+  <template id="lock">
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M5 10Q12 9 19 10L19.5 20Q13 21.5 5 21L4.5 10.5Z"/>
+      <path d="M12 15v2m-.6-2.5q.7-1 1.2 0l-.6.7Z"/>
+      <path class="shackle" d="M8 10Q7 3 12 3Q17 2.5 16 10"/>
+    </svg>
+  </template>
+  <template id="steps">
+    <div class="controls">
+      <button type="button" class="secondary back"><svg class="prev"><use href="#arrow"/></svg>Назад</button>
+      <span class="sr" role="status"></span>
+      <button type="button" class="primary next">Далее<svg><use href="#arrow"/></svg></button>
+    </div>
+  </template>
+  <template id="code-steps">
+    <div class="editor-actions">
+      <button type="button" class="primary back" aria-label="Назад" title="Назад"><svg class="prev"><use href="#arrow"/></svg></button>
+      <span class="sr" role="status"></span>
+      <button type="button" class="primary next" aria-label="Далее" title="Далее"><svg><use href="#arrow"/></svg></button>
+    </div>
+  </template>
+  <div class="toast" role="status"></div>
+<dialog class="image-viewer" aria-label="Просмотр изображения">
+  <div class="image-shade" aria-hidden="true"></div>
+  <button class="image-close" type="button" aria-label="Закрыть просмотр" autofocus>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg>
+  </button>
+  <div class="image-stage">
+    <button class="image-detail" type="button" aria-pressed="false" aria-label="Увеличить изображение"></button>
+  </div>
+</dialog>
+<script>
+(() => {
+  const viewer = document.querySelector('.image-viewer');
+  const stage = viewer.querySelector('.image-stage');
+  const detail = viewer.querySelector('.image-detail');
+  const shade = viewer.querySelector('.image-shade');
+  const close = viewer.querySelector('.image-close');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const timing = {duration:240, easing:'cubic-bezier(.22,.7,.25,1)'};
+  let trigger, closing = false;
+
+  // Only the backdrop and close control fade. Keep the picture fully opaque.
+  function transition(opening) {
+    for (const layer of [shade, close]) {
+      const from = opening ? 0 : Number(getComputedStyle(layer).opacity);
+      layer.getAnimations().forEach(animation => animation.cancel());
+      layer.animate({opacity:[from, opening ? 1 : 0]}, {...timing, fill:'forwards'});
+    }
+
+    // Preserve the notebook's clipping when only part of the picture is visible.
+    const page = trigger.closest('section').getBoundingClientRect();
+    const area = stage.getBoundingClientRect();
+    const edges = [page.top - area.top, area.right - page.right,
+                   area.bottom - page.bottom, page.left - area.left];
+    const sheet = 'inset(' + edges.map(edge => edge + 'px').join(' ') + ')';
+    const screen = 'inset(-56px 0px)';
+    const current = getComputedStyle(stage).clipPath;
+    stage.getAnimations().forEach(animation => animation.cancel());
+    const start = opening ? sheet : current === 'none' ? screen : current;
+    stage.animate({clipPath:[start, opening ? screen : sheet]}, {...timing, fill:opening ? 'none' : 'forwards'});
+  }
+
+  function move(from, destination) {
+    detail.getAnimations().forEach(animation => animation.cancel());
+    const base = detail.getBoundingClientRect();
+    function transform(rect) {
+      const x = rect.left + rect.width / 2 - base.left - base.width / 2;
+      const y = rect.top + rect.height / 2 - base.top - base.height / 2;
+      return `translate(${x}px,${y}px) scale(${rect.width / base.width})`;
+    }
+    return detail.animate([
+      {transform:transform(from)},
+      {transform:transform(destination || base)}
+    ], {...timing, fill:destination ? 'forwards' : 'none'});
+  }
+
+  for (const button of document.querySelectorAll('.image-open')) {
+    button.onclick = () => {
+      trigger = button;
+      const image = button.firstElementChild;
+      const bounds = image.getBoundingClientRect();
+      // Reserve the original space while moving the actual image into the dialog.
+      button.style.aspectRatio = bounds.width / bounds.height;
+      detail.style.setProperty('--ratio', bounds.width / bounds.height);
+      detail.setAttribute('aria-pressed', 'false');
+      viewer.setAttribute('aria-label', image.alt || image.getAttribute('aria-label'));
+      detail.replaceChildren(image);
+      viewer.showModal();
+      if (!reduced.matches) {
+        transition(true);
+        move(bounds);
+      }
+    };
+  }
+
+  // A second tap magnifies the selected area. The stage scrolls at full zoom.
+  detail.onclick = event => {
+    if (closing) return;
+    const before = detail.getBoundingClientRect();
+    const zoom = detail.getAttribute('aria-pressed') !== 'true';
+    detail.setAttribute('aria-pressed', String(zoom));
+    const x = event.detail ? (event.clientX - before.left) / before.width : .5;
+    const y = event.detail ? (event.clientY - before.top) / before.height : .5;
+    stage.scrollLeft = x * detail.offsetWidth - stage.clientWidth / 2;
+    stage.scrollTop = y * detail.offsetHeight - stage.clientHeight / 2;
+    if (!reduced.matches) move(before);
+  };
+
+  async function dismiss() {
+    if (closing) return;
+    closing = true;
+    if (!reduced.matches) {
+      const current = detail.getBoundingClientRect();
+      detail.setAttribute('aria-pressed', 'false');
+      transition(false);
+      await move(current, trigger.getBoundingClientRect()).finished;
+    }
+    trigger.append(detail.firstElementChild);
+    trigger.style.removeProperty('aspect-ratio');
+    viewer.close();
+    viewer.getAnimations({subtree:true}).forEach(animation => animation.cancel());
+    trigger.focus({preventScroll:true});
+    closing = false;
+  }
+  viewer.oncancel = event => { event.preventDefault(); dismiss(); };
+  viewer.onclick = event => {
+    if (event.target === viewer || event.target === stage || event.target.closest('.image-close')) dismiss();
+  };
+})();
+</script>
+<script type="module">
+const $ = selector => document.querySelector(selector);
+const repeat = (count, draw) => Array.from({length:count}, (_,i) => draw(i)).join('');
+function clockTime(minutes) {
+  const pad = n => String(n).padStart(2,'0');
+  return pad(Math.floor(minutes / 60) % 24) + ':' + pad(minutes % 60);
+}
+const start = $('#clock input');
+function meeting() {
+  const minutes=+start.value;
+  const angle=t=>t/2-90;
+  const pos=(degrees,r)=>[120+r*Math.cos(degrees*Math.PI/180),120+r*Math.sin(degrees*Math.PI/180)];
+  let arcs='', items='';
+  const ticks=repeat(60,i=>{
+    const [x,y]=pos(i*6,104),[a,b]=pos(i*6,i%5 ? 102:98);
+    return `<path d="M${x} ${y}L${a} ${b}" stroke="currentColor"/>`;
+  });
+  const digits=repeat(12,i=>{
+    const [x,y]=pos(i*30-90,83);
+    return `<text x="${x}" y="${y+5}" text-anchor="middle" fill="currentColor" font-size="15">${i||12}</text>`;
+  });
+  for(const [from,to,name,tone] of [[0,80,'Первая пара','#3475b8'],[80,90,'Перерыв','#e69830'],[90,170,'Вторая пара','#219477']]){
+    const a=pos(angle(from+minutes),111),b=pos(angle(to+minutes),111);
+    arcs+=`<path d="M${a}A111 111 0 0 1 ${b}" stroke="${tone}" stroke-width="12" fill="none"/>`;
+    items+=`<div style="--tone:${tone}"><span>${name}</span><b>${clockTime(minutes+from)} – ${clockTime(minutes+to)}</b></div>`;
+  }
+  $('#clock svg').innerHTML=`<defs>
+    <pattern id="dial-shade" width="5" height="6" patternUnits="userSpaceOnUse">
+      <path d="M-1 2L2-1M-1 7L6 0M4 7L6 5" stroke="currentColor" stroke-opacity=".32" stroke-width=".7"/>
+    </pattern>
+    </defs>
+    <g class="dial-face">
+      <circle cx="120" cy="120" r="111" stroke="var(--line)" stroke-width="12" fill="var(--paper)"/>
+      ${ticks}${arcs}
+      <circle cx="120" cy="120" r="111" stroke="url(#dial-shade)" stroke-width="12" fill="none"/>
+      <circle cx="120" cy="120" r="117" stroke="currentColor" fill="none"/>
+      <circle cx="120" cy="120" r="105" stroke="currentColor" fill="none"/>
+    </g>${digits}
+    <path d="M120 120L${pos(angle(minutes),52)}" stroke="var(--pen)" stroke-linecap="round" stroke-width="6"/>
+    <path d="M120 120L${pos(minutes*6-90,72)}" stroke="var(--ink)" stroke-linecap="round" stroke-width="3"/>
+    <circle cx="120" cy="120" r="5" fill="currentColor"/>`;
+  $('.periods').innerHTML=items;
+  $('#clock output').value=clockTime(minutes);
+  start.setAttribute('aria-valuetext',clockTime(minutes));
+}
+start.oninput=meeting;
+meeting();
+
+const grades=[[3,'очень плохо','#b33840'],[6,'плохо','#a24d19'],[7,'удовлетворительно','#79621b'],[8,'достаточно хорошо','#79621b'],[10,'хорошо','#21629a'],[12,'отлично','#177352']];
+const band=n=>grades.find(([max])=>n<=max);
+$('.grade-scale').innerHTML=repeat(12,i=>`<span style="--tone:${band(i+1)[2]}">${i+1}</span>`);
+const grade=$('#grade input');
+grade.oninput=()=>{
+  const n=+grade.value;
+  const text=n+' — '+band(n)[1];
+  $('#grade output').value=text;
+  grade.setAttribute('aria-valuetext',text);
+  Array.from($('.grade-scale').children).forEach((cell,i)=>cell.classList.toggle('active',n===i+1));
+};
+grade.oninput();
+
+const days=['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'];
+$('.days').innerHTML=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((day,i)=>`<button type="button" aria-label="${days[i]}">${day}</button>`).join('');
+const dayButtons=[...$('.days').children];
+dayButtons.forEach((btn,i)=>btn.onclick=()=>{
+  const due=(i+4)%7;
+  dayButtons.forEach((b,k)=>{
+    b.setAttribute('aria-pressed',k===i);
+    b.classList.toggle('due',k===due);
+  });
+  $('#week output').value=days[i]+' + 4 дня → '+days[due];
+});
+dayButtons[0].click();
+
+const shapes={
+  'Кристаллы':'<path fill="#1c64af" d="M2 9 7 3H19L24 9 13 24Z"/><path fill="#69d1f0" d="M2 9 7 3H19L24 9Z"/><path fill="#d4f9ff" d="M7 3 10 9 16 9 19 3Z"/><path fill="#52a7ee" d="M10 9H16L13 24Z"/>',
+  'Коины':'<circle cx="13" cy="13" r="11" fill="#eaa228"/><circle cx="13" cy="13" r="8" fill="#ffd762" stroke="#a8610d"/><path d="M15 7 10 14H14L11 20 18 11H14Z" fill="#ae5b0b"/>',
+  'Звёзды':'<path d="m13 2 3.5 7 8 1-6 5.5 1.6 8-7.1-4-7.1 4 1.6-8-6-5.5 8-1Z" fill="#ffcc47" stroke="#ab6517"/>'
+};
+function token(i,used=false){
+  const key=Object.keys(shapes)[i];
+  return `<svg class="token${used?' used':''}" viewBox="0 0 26 26" role="img" aria-label="${key}">${shapes[key]}</svg>`;
+}
+const coins=n=>n<7 ? 0 : 1+Math.max(0,n-8);
+const select=(name,hw=false)=>`<select aria-label="${name}">${hw?'<option value="0">-</option>':''}${repeat(12,i=>`<option>${i+1}</option>`)}</select>`;
+function register(panel,full){
+  const count=full ? 2:1;
+  const students=panel.querySelector('.students');
+  students.innerHTML=repeat(3,i=>{
+    const name='Студент '+(i+1);
+    const titles=full?['Присутствие','Активность','Практика','Домашнее задание']:['Активность','Отмечен на паре','Выполнил Домашнее Задание'];
+    const rows=repeat(count,j=>{
+      const desc=`${name}, пара ${j+1}`;
+      const gems=`<div class="gems" data-row="${j}" data-given="0">${repeat(3,k=>`<button type="button" title="${k+1} из 3" aria-label="${desc}, кристаллов за активность — ${k+1}">${token(0)}</button>`)}</div>`;
+      const attendance=`<label>${full?(j+1)+'-я':''}<input class="attend" type="checkbox" aria-label="${desc}, отмечен на паре"></label>`;
+      return full ? attendance+gems+`<div class="points">${select(desc+', практика')}<span></span></div>`:
+        gems+attendance+`<input class="home" type="checkbox" aria-label="${name}, выполнил Домашнее Задание">`;
+    });
+    return `<div class="student" role="group" aria-label="${name}">
+      <div class="metrics"><strong>${name}</strong><output class="total"></output></div>
+      <div class="lineup">${titles.map(s=>'<span>'+s+'</span>').join('')}${rows}
+        ${full?`<div class="work">${select(name+', домашнее задание',true)}<label><input type="checkbox" class="home">Вовремя</label><span class="reward"></span></div>`:''}
+      </div></div>`;
+  });
+  const groups=[...students.querySelectorAll('.gems')];
+  for(const group of groups){
+    [...group.children].forEach((btn,i)=>btn.onclick=()=>{
+      group.dataset.given=+group.dataset.given===i+1?0:i+1;
+      update();
+    });
+  }
+  function update(){
+    const remaining=Array(count).fill(5);
+    for(const group of groups){
+      const row=+group.dataset.row;
+      const attended=group.parentElement.querySelectorAll('.attend')[row].checked;
+      if(full&&!attended) group.dataset.given=0;
+      remaining[row]-=+group.dataset.given;
+    }
+    panel.querySelector('.available').innerHTML=remaining.map((n,i)=>`<span>${full?'Пара '+(i+1):'Доступно'} · ${n}/5 ${repeat(5,k=>token(0,k>=n))}</span>`).join('');
+    for(const person of students.children){
+      let gems=0,money=0;
+      person.querySelectorAll('.gems').forEach((group,j)=>{
+        const attended=person.querySelectorAll('.attend')[j].checked;
+        const given=+group.dataset.given;
+        gems+=given+Number(attended);
+        [...group.children].forEach((b,k)=>{
+          b.disabled=(full&&!attended)||k+1>given+remaining[j];
+          b.classList.toggle('lit',k<given);
+          b.setAttribute('aria-pressed',k+1===given);
+        });
+        if(full){
+          const practice=person.querySelectorAll('.points')[j];
+          const mark=practice.querySelector('select');
+          mark.disabled=!attended;
+          const earned=attended?coins(+mark.value):0;
+          money+=earned;
+          practice.lastElementChild.innerHTML=earned+token(1);
+        }
+      });
+      const home=person.querySelector('.home');
+      if(full){
+        const value=+person.querySelector('.work select').value;
+        home.disabled=!value;
+        if(!value)home.checked=false;
+        money+=coins(value||1);
+        person.querySelector('.reward').innerHTML=coins(value||1)+token(1)+Number(home.checked)+token(0);
+      }
+      gems+=Number(home.checked);
+      person.querySelector('.total').innerHTML=`<span>${gems} ${token(0)}</span>`+(full ? ` + <span>${money} ${token(1)}</span> = <span>${money+gems} ${token(2)}</span>`:'');
+    }
+  }
+  students.onchange=update;
+  update();
+}
+register($('#crystals'),false);
+register($('#rating'),true);
+
+</script>
+</body>
+</html>
