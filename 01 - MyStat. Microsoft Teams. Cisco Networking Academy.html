@@ -70,38 +70,6 @@
  .available{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){.sim *{transition:none}}
-
-
-.image-open{display:block;width:100%;margin:auto;cursor:zoom-in}
-.image-viewer{
-  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
-  border:0;margin:0;padding:0;background:transparent;color:white;
-  overscroll-behavior:contain;overflow:hidden
-}
-.image-viewer::backdrop{background:transparent}
-.image-shade{
-  position:absolute;inset:0;pointer-events:none;
-  background:rgb(9 13 21 / 82%);backdrop-filter:blur(4px)
-}
-.image-close{
-  position:absolute;top:6px;right:10px;display:grid;place-items:center;
-  width:44px;height:44px;border-radius:50%;background:#313743;transition:background-color .18s
-}
-.image-close:hover{background:#4c5566}
-.image-viewer button:focus-visible{outline:2px solid white;outline-offset:-3px}
-.image-stage{
-  position:absolute;inset:56px 0;display:flex;overflow:visible;
-  overscroll-behavior:contain;scrollbar-width:thin
-}
-.image-stage:has(.image-detail[aria-pressed=true]){overflow:auto}
-.image-detail{
-  flex:none;margin:auto;cursor:zoom-in;background:var(--sheet);
-  width:min(96vw,calc((100dvh - 112px) * var(--ratio)));
-}
-.image-detail[aria-pressed=true]{
-  cursor:zoom-out;width:min(240vw,calc((100dvh - 112px) * var(--ratio) * 2.5))
-}
-.image-detail>img{display:block;width:100%;height:auto}
   </style>
 </head>
 <body>
@@ -296,14 +264,14 @@
       <h2>MyStat — Главная</h2>
       <p><a href="https://mystat.itstep.org" target="_blank" rel="noopener noreferrer">MyStat</a> — это Ваш <strong>личный кабинет</strong>. Здесь можно следить за успеваемостью, скачивать домашние и практические задания, отправлять решения, скачивать учебные материалы, смотреть расписание и читать новости.</p>
       <p>Чтобы войти в личный кабинет, используйте данные, которые Вам прислали на почту при зачислении на курс.</p>
-      <figure>
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Экран входа в MyStat"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-login.png" width="1914" height="904" alt="Экран входа в MyStat"></button>
+      <figure data-viewer>
+        <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-login.png" width="1914" height="904" alt="Экран входа в MyStat">
         <figcaption>Рис. 1. Экран входа в MyStat</figcaption>
       </figure>
       <p>В верхнее поле введите <strong>адрес электронной почты</strong>, например «логин@itstep.edu.az», а в нижнее — <strong>пароль</strong>. Чтобы сменить язык сайта, нажмите кнопку в верхней части экрана.</p>
       <p>После успешного входа откроется раздел <strong>«Главная»</strong>.</p>
-      <figure>
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — MyStat — Главная"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-main.png" width="2535" height="1264" alt="MyStat — Главная"></button>
+      <figure data-viewer>
+        <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-main.png" width="2535" height="1264" alt="MyStat — Главная">
         <figcaption>Рис. 2. MyStat — Главная</figcaption>
       </figure>
       <p>Здесь можно увидеть следующее:</p>
@@ -318,20 +286,20 @@
         <li><strong>Отзывы</strong> — комментарии преподавателя о Вашей успеваемости.</li>
       </ul>
       <p>Чтобы открыть <strong>меню профиля</strong>, нажмите на круглую кнопку в правом верхнем углу.</p>
-      <figure>
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — MyStat — Меню профиля"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-profile-menu.png" width="1057" height="854" alt="MyStat — Меню профиля"></button>
+      <figure data-viewer>
+        <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-profile-menu.png" width="1057" height="854" alt="MyStat — Меню профиля">
         <figcaption>Рис. 3. MyStat — Меню профиля</figcaption>
       </figure>
       <p>Чтобы перейти в свой профиль, нажмите <strong>«Профиль и доступы»</strong>. В этом же меню можно сменить язык.</p>
       <p>В профиле указаны Ваши личные данные. Также в этом разделе можно сменить свою фотографию.</p>
-      <figure>
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — MyStat — Профиль"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-profile.png" width="1055" height="1196" alt="MyStat — Профиль"></button>
+      <figure data-viewer>
+        <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-profile.png" width="1055" height="1196" alt="MyStat — Профиль">
         <figcaption>Рис. 4. MyStat — Профиль</figcaption>
       </figure>
       <p>Когда Вы впервые установите фотографию профиля, Вам начислят кристаллы.</p>
       <p>При нажатии на кнопку в левом верхнем углу открывается <strong>боковая панель</strong>, с помощью которой можно перемещаться по разделам.</p>
-      <figure>
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Главная — Боковая панель"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-main-menu.png" width="814" height="768" alt="Главная — Боковая панель"></button>
+      <figure data-viewer>
+        <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/mystat-main-menu.png" width="814" height="768" alt="Главная — Боковая панель">
         <figcaption>Рис. 5. Главная — Боковая панель</figcaption>
       </figure>
       <p>Кратко о некоторых разделах:</p>
@@ -350,20 +318,20 @@
       <h2>MyStat — Домашние задания</h2>
       <p>В разделе <strong>«Домашние задания»</strong> можно скачивать задания, отправлять решения, пересдавать работы, а также просматривать оценки и комментарии преподавателя.</p>
       <p>В разделе три вкладки. Изначально открыта вкладка <strong>«К выполнению»</strong>.</p>
-      <figure>
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Домашние задания — К выполнению"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/hw-implement.png" width="2549" height="1263" alt="Домашние задания — К выполнению"></button>
+      <figure data-viewer>
+        <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/hw-implement.png" width="2549" height="1263" alt="Домашние задания — К выполнению">
         <figcaption>Рис. 6. Домашние задания — К выполнению</figcaption>
       </figure>
       <p>Здесь отображаются карточки всех домашних заданий, которые нужно выполнить. Нажмите на карточку, чтобы справа увидеть описание задания и <strong>срок сдачи</strong>. Там же можно скачать задание или отправить решение.</p>
       <p>После отправки решения карточка задания переходит на вкладку <strong>«На проверке»</strong>.</p>
-      <figure>
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Домашние задания — На проверке"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/hw-check.png" width="2545" height="1263" alt="Домашние задания — На проверке"></button>
+      <figure data-viewer>
+        <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/hw-check.png" width="2545" height="1263" alt="Домашние задания — На проверке">
         <figcaption>Рис. 7. Домашние задания — На проверке</figcaption>
       </figure>
       <p>Нажмите на карточку, чтобы справа появилась информация о задании. Здесь можно <strong>удалить отправленное решение</strong>. После удаления карточка возвращается на вкладку «К выполнению».</p>
       <p>Когда преподаватель оценит решение, карточка задания переместится со вкладки «На проверке» на вкладку <strong>«Выполнены»</strong>. На карточке появится оценка.</p>
-      <figure>
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Домашние задания — Выполнены"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/hw-completed.png" width="2530" height="1267" alt="Домашние задания — Выполнены"></button>
+      <figure data-viewer>
+        <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/hw-completed.png" width="2530" height="1267" alt="Домашние задания — Выполнены">
         <figcaption>Рис. 8. Домашние задания — Выполнены</figcaption>
       </figure>
       <p>Нажмите на карточку, чтобы справа увидеть комментарий преподавателя. Чтобы <strong>пересдать задание</strong>, нажмите соответствующую кнопку и отправьте своё решение ещё раз.</p>
@@ -375,8 +343,8 @@
     <section id="shop">
       <h2>MyStat — Магазин</h2>
       <p>В разделе <strong>«Магазин»</strong> можно посмотреть, какие товары доступны для покупки и сколько кристаллов и коинов у Вас на балансе.</p>
-      <figure>
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Магазин"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/shop.png" width="2531" height="1263" alt="Магазин"></button>
+      <figure data-viewer>
+        <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/shop.png" width="2531" height="1263" alt="Магазин">
         <figcaption>Рис. 9. Магазин</figcaption>
       </figure>
       <p>Чтобы купить товар, нажмите на его карточку и добавьте товар в корзину. Убедитесь, что на балансе достаточно средств, и подтвердите оплату на вкладке <strong>«Мои заказы»</strong>.</p>
@@ -395,8 +363,8 @@
       <p>Если Вы не сможете присутствовать на занятии, можно подключиться онлайн или посмотреть запись урока в Microsoft Teams. Вы можете <a href="https://www.microsoft.com/en-us/microsoft-teams/download-app" target="_blank" rel="noopener noreferrer">скачать и установить программу</a> либо <a href="https://www.microsoft.com/en/microsoft-teams/log-in" target="_blank" rel="noopener noreferrer">войти через браузер</a>. Для входа используйте адрес электронной почты и пароль, которые Вам выдали при зачислении на курс. Формат адреса — <strong>логин@itstep.edu.az</strong>.</p>
       <p>После входа откройте вкладку <strong>Teams</strong>. На ней Вы увидите доступные Вам классы. Нажмите на карточку с названием Вашей группы. Слева выберите раздел <strong>General</strong>, чтобы увидеть все публикации в группе.</p>
       <p>Чтобы посмотреть записи уроков или открыть отправленные файлы, выберите на верхней панели вкладку <strong>Shared</strong>.</p>
-      <figure>
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Microsoft Teams — Shared"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/teams-shared.png" width="1253" height="977" alt="Microsoft Teams — Shared"></button>
+      <figure data-viewer>
+        <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/teams-shared.png" width="1253" height="977" alt="Microsoft Teams — Shared">
         <figcaption>Рис. 10. Microsoft Teams — Shared</figcaption>
       </figure>
       <p>Записи уроков находятся в папке <strong>Recordings</strong>.</p>
@@ -412,14 +380,14 @@
     <section id="netacad">
       <h2>Cisco Networking Academy</h2>
       <p><a href="https://www.netacad.com/" target="_blank" rel="noopener noreferrer">Cisco Networking Academy</a> предлагает онлайн-курс, который Вы можете проходить самостоятельно, параллельно с основным курсом. Для регистрации отправьте преподавателю <strong>ФИО на английском языке</strong>, как в паспорте, и <strong>адрес электронной почты Gmail</strong>. После того как преподаватель зарегистрирует Вас, на этот адрес придёт письмо с подтверждением регистрации.</p>
-      <figure>
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Cisco Networking Academy"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/netacad-main.png" width="2560" height="1274" alt="Cisco Networking Academy"></button>
+      <figure data-viewer>
+        <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/netacad-main.png" width="2560" height="1274" alt="Cisco Networking Academy">
         <figcaption>Рис. 11. Cisco Networking Academy</figcaption>
       </figure>
       <p>После регистрации Вы можете войти через аккаунт Google либо выбрать <strong>«Setup or Reset Password»</strong> и указать адрес электронной почты, который использовали при регистрации.</p>
       <p>После входа нажмите на карточку <strong>«Python Essentials 1»</strong>. Откроется страница со списком модулей. Чтобы открыть модуль, нажмите на него.</p>
-      <figure>
-        <button type="button" class="image-open" aria-haspopup="dialog" aria-label="Рассмотреть — Python Essentials 1"><img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/netacad-python.png" width="2560" height="1274" alt="Python Essentials 1"></button>
+      <figure data-viewer>
+        <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/netacad-python.png" width="2560" height="1274" alt="Python Essentials 1">
         <figcaption>Рис. 12. Python Essentials 1</figcaption>
       </figure>
       <p>Материалы модуля Вы можете изучать самостоятельно. Последний модуль <strong>«Final Test»</strong> Вы будете сдавать в Академии.</p>
@@ -514,115 +482,15 @@
     </div>
   </template>
   <div class="toast" role="status"></div>
-<dialog class="image-viewer" aria-label="Просмотр изображения">
+<dialog id="image-viewer" class="image-viewer" aria-label="Просмотр изображения">
   <div class="image-shade" aria-hidden="true"></div>
   <button class="image-close" type="button" aria-label="Закрыть просмотр" autofocus>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg>
   </button>
   <div class="image-stage">
-    <button class="image-detail" type="button" aria-pressed="false" aria-label="Увеличить изображение"></button>
+    <button class="image-detail" type="button" aria-label="Закрыть просмотр"></button>
   </div>
 </dialog>
-<script>
-(() => {
-  const viewer = document.querySelector('.image-viewer');
-  const stage = viewer.querySelector('.image-stage');
-  const detail = viewer.querySelector('.image-detail');
-  const shade = viewer.querySelector('.image-shade');
-  const close = viewer.querySelector('.image-close');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const timing = {duration:240, easing:'cubic-bezier(.22,.7,.25,1)'};
-  let trigger, closing = false;
-
-  // Only the backdrop and close control fade. Keep the picture fully opaque.
-  function transition(opening) {
-    for (const layer of [shade, close]) {
-      const from = opening ? 0 : Number(getComputedStyle(layer).opacity);
-      layer.getAnimations().forEach(animation => animation.cancel());
-      layer.animate({opacity:[from, opening ? 1 : 0]}, {...timing, fill:'forwards'});
-    }
-
-    // Preserve the notebook's clipping when only part of the picture is visible.
-    const page = trigger.closest('section').getBoundingClientRect();
-    const area = stage.getBoundingClientRect();
-    const edges = [page.top - area.top, area.right - page.right,
-                   area.bottom - page.bottom, page.left - area.left];
-    const sheet = 'inset(' + edges.map(edge => edge + 'px').join(' ') + ')';
-    const screen = 'inset(-56px 0px)';
-    const current = getComputedStyle(stage).clipPath;
-    stage.getAnimations().forEach(animation => animation.cancel());
-    const start = opening ? sheet : current === 'none' ? screen : current;
-    stage.animate({clipPath:[start, opening ? screen : sheet]}, {...timing, fill:opening ? 'none' : 'forwards'});
-  }
-
-  function move(from, destination) {
-    detail.getAnimations().forEach(animation => animation.cancel());
-    const base = detail.getBoundingClientRect();
-    function transform(rect) {
-      const x = rect.left + rect.width / 2 - base.left - base.width / 2;
-      const y = rect.top + rect.height / 2 - base.top - base.height / 2;
-      return `translate(${x}px,${y}px) scale(${rect.width / base.width})`;
-    }
-    return detail.animate([
-      {transform:transform(from)},
-      {transform:transform(destination || base)}
-    ], {...timing, fill:destination ? 'forwards' : 'none'});
-  }
-
-  for (const button of document.querySelectorAll('.image-open')) {
-    button.onclick = () => {
-      trigger = button;
-      const image = button.firstElementChild;
-      const bounds = image.getBoundingClientRect();
-      // Reserve the original space while moving the actual image into the dialog.
-      button.style.aspectRatio = bounds.width / bounds.height;
-      detail.style.setProperty('--ratio', bounds.width / bounds.height);
-      detail.setAttribute('aria-pressed', 'false');
-      viewer.setAttribute('aria-label', image.alt || image.getAttribute('aria-label'));
-      detail.replaceChildren(image);
-      viewer.showModal();
-      if (!reduced.matches) {
-        transition(true);
-        move(bounds);
-      }
-    };
-  }
-
-  // A second tap magnifies the selected area. The stage scrolls at full zoom.
-  detail.onclick = event => {
-    if (closing) return;
-    const before = detail.getBoundingClientRect();
-    const zoom = detail.getAttribute('aria-pressed') !== 'true';
-    detail.setAttribute('aria-pressed', String(zoom));
-    const x = event.detail ? (event.clientX - before.left) / before.width : .5;
-    const y = event.detail ? (event.clientY - before.top) / before.height : .5;
-    stage.scrollLeft = x * detail.offsetWidth - stage.clientWidth / 2;
-    stage.scrollTop = y * detail.offsetHeight - stage.clientHeight / 2;
-    if (!reduced.matches) move(before);
-  };
-
-  async function dismiss() {
-    if (closing) return;
-    closing = true;
-    if (!reduced.matches) {
-      const current = detail.getBoundingClientRect();
-      detail.setAttribute('aria-pressed', 'false');
-      transition(false);
-      await move(current, trigger.getBoundingClientRect()).finished;
-    }
-    trigger.append(detail.firstElementChild);
-    trigger.style.removeProperty('aspect-ratio');
-    viewer.close();
-    viewer.getAnimations({subtree:true}).forEach(animation => animation.cancel());
-    trigger.focus({preventScroll:true});
-    closing = false;
-  }
-  viewer.oncancel = event => { event.preventDefault(); dismiss(); };
-  viewer.onclick = event => {
-    if (event.target === viewer || event.target === stage || event.target.closest('.image-close')) dismiss();
-  };
-})();
-</script>
 <script type="module">
 const $ = selector => document.querySelector(selector);
 const repeat = (count, draw) => Array.from({length:count}, (_,i) => draw(i)).join('');
