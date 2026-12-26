@@ -16,6 +16,7 @@
     history.scrollRestoration = 'manual';
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Zeyafix/itstep-pb@main/runtime/paper.css">
+  <script defer src="https://cdn.jsdelivr.net/gh/Zeyafix/itstep-pb@main/runtime/playback.js"></script>
   <script defer src="https://cdn.jsdelivr.net/gh/Zeyafix/itstep-pb@main/runtime/paper.js"></script>
   <style>
 .pictures.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 4px;text-align:center}
@@ -37,8 +38,7 @@
 .model canvas{max-width:680px}
 .tools,.variants{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin-block:8px}
 .tools button,.variants button,.tools select{padding:6px 11px;min-height:36px;border-radius:5px;background:var(--paper);border:1px solid var(--line);font:inherit;color:var(--pen);transition:background .18s}
-.tools button:enabled:hover,.variants button:hover{background:var(--marker)}
-.playback button:disabled{opacity:.48}
+.tools button:hover,.variants button:hover{background:var(--marker)}
 .variants button[aria-pressed=true]{background:var(--pen);color:var(--paper)}
 .model-stage .tools:not(.model-actions) button:not(:nth-child(2)){font-size:22px;line-height:1}
 .scene label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;max-width:520px;margin:6px auto}
@@ -3664,17 +3664,6 @@ for(const area of [ramBar,shelf]){
 capacity.onchange=updateMemory;
 updateMemory();
 
-function playback(figure,play){
-  const controls=document.createElement('div');
-  controls.className='tools playback';
-  controls.innerHTML='<button type="button">Старт</button><button type="button">Начать заново</button>';
-  const [start,restart]=controls.children;
-  start.onclick=()=>play(false);
-  restart.onclick=()=>play(true);
-  figure.append(controls);
-  return start;
-}
-
 // Loop time runs only while a 600 × 320 illustration is on screen.
 {
 const {sin,cos,PI,floor,min,max}=Math;
@@ -3689,7 +3678,7 @@ function illustration(figure){
   const canvas=figure.querySelector('canvas'),g=canvas.getContext('2d');
   const kind=figure.dataset.scene,duration=durations[kind];
   const knobs=[...figure.querySelectorAll('label input')];
-  let ink,paper,pen,line,elapsed=0,last=0,visible=false,frame=0,playing=false;
+  let ink,paper,pen,line,elapsed=0;
   g.scale(2,2);
   g.lineCap='round';
   g.lineJoin='round';
@@ -4269,32 +4258,6 @@ function illustration(figure){
     [ink,paper,pen,line]=['--ink','--sheet','--pen','--line'].map(k=>style.getPropertyValue(k));
     draw();
   }
-  function tick(now){
-    if(last)elapsed+=min(100,now-last)/1000;
-    if(elapsed>=duration){
-      elapsed%=duration;
-      if(reduced.matches){
-        elapsed=0;
-        playing=false;
-        refresh();
-        return;
-      }
-    }
-    last=now;draw();
-    frame=requestAnimationFrame(tick);
-  }
-  function refresh(){
-    cancelAnimationFrame(frame);
-    last=0;
-    start.disabled=playing;
-    draw();
-    if(playing&&visible&&!document.hidden)frame=requestAnimationFrame(tick);
-  }
-  const start=playback(figure,()=>{
-    elapsed=fanOffset=pumpOffset=0;
-    playing=true;
-    refresh();
-  });
   knobs.forEach(knob=>knob.oninput=()=>{
     knob.previousElementSibling.value=knob.value+(kind==='water'?'%':'');
     if(knob===knobs.at(-1)){
@@ -4306,15 +4269,14 @@ function illustration(figure){
     }
     draw();
   });
-  reduced.addEventListener('change',()=>{
-    if(reduced.matches)playing=false;
-    refresh();
-  });
   new MutationObserver(palette).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  document.addEventListener('visibilitychange',refresh);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()}).observe(figure);
   document.fonts.ready.then(draw);
-  palette();refresh();
+  palette();
+  createPaperPlayback(figure,{
+    duration:duration*1000,loop:true,
+    render(ms){elapsed=ms/1000;draw()},
+    onStop(){fanOffset=pumpOffset=0}
+  });
 }
 document.querySelectorAll('.scene').forEach(illustration);
 }
@@ -4358,10 +4320,9 @@ nav button,.inline,.key,.seg button{display:inline-flex;align-items:center;gap:7
 nav button{min-height:44px}
 .line{gap:10px;flex-wrap:wrap}
 .readout{margin-bottom:15px}
-.clock-controls,.clock-controls button,.playback{display:flex;align-items:center;gap:6px}
-.playback{justify-content:center;flex-wrap:wrap;margin-top:12px;color:var(--pen)}
-.clock-controls button,.playback button{padding:7px;min-width:36px;min-height:36px;justify-content:center;background:var(--paper);font-size:14px}
-.clock-controls button:hover,.playback button:enabled:hover{background:var(--tint)}
+.clock-controls,.clock-controls button{display:flex;align-items:center;gap:6px}
+.clock-controls button{padding:7px;min-width:36px;min-height:36px;justify-content:center;background:var(--paper);font-size:14px}
+.clock-controls button:hover{background:var(--tint)}
 #average{color:var(--green);margin-left:6px}
 #scores{position:relative;height:158px;margin-top:12px;font-size:15px;font-weight:600}
 #scores svg{display:block;width:100%;height:100%;fill:none}
@@ -4712,43 +4673,6 @@ function blinkCount(t){
 }
 // These are finite experiments. Keep the result visible until the inputs change.
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-function experiment(target,duration,render){
-  let elapsed=0,last=0,frame=0,visible=false,limit=0;
-  const figure=target.closest('figure');
-  const start=playback(figure,restart=>{
-    if(restart||elapsed>=duration())elapsed=0;
-    limit=duration();
-    refresh();
-  });
-  function advance(now){
-    if(last)elapsed=Math.min(limit,elapsed+now-last);
-    last=now;
-    render(elapsed);
-    if(elapsed<limit)frame=requestAnimationFrame(advance);
-    else start.disabled=false;
-  }
-  function refresh(){
-    cancelAnimationFrame(frame);
-    last=0;
-    if(motion.matches)elapsed=limit;
-    start.disabled=elapsed<limit;
-    render(elapsed);
-    if(visible&&!document.hidden&&elapsed<limit)frame=requestAnimationFrame(advance);
-  }
-  new IntersectionObserver(([e])=>{visible=e.isIntersecting;refresh()}).observe(figure);
-  document.addEventListener('visibilitychange',refresh);
-  motion.addEventListener('change',refresh);
-  return {
-    reconfigure(){limit=elapsed<limit?duration():0;elapsed=0;refresh()},
-    seek(ms){limit=elapsed=ms;refresh()},
-    step(size){
-      if(elapsed>=duration())elapsed=0;
-      limit=Math.min(duration(),(Math.floor(elapsed/size)+1)*size);
-      refresh();
-    }
-  };
-}
-
 // Illustrative schedule. Only independent sums share a cycle.
 const scores=[7,9,6,8,10,6,9,9,7,8,8,9];
 // Each sum connects the same two inputs on the diagram and in the program.
@@ -4843,10 +4767,9 @@ function renderClock(ms){
     el('operations').children[i].style.setProperty('--fill',fill);
   });
 }
-const clockPlayer=experiment(el('scores'),()=>count*tickMs,renderClock);
+const clockPlayer=createPaperPlayback(el('scores').closest('figure'),{duration:count*tickMs,render:renderClock});
 tickButtons.forEach((button,i)=>button.onclick=()=>clockPlayer.seek((i+1)*tickMs));
 el('singleTick').onclick=()=>clockPlayer.step(tickMs);
-clockPlayer.seek(0);
 
 // The car is a separate vertex. Each road can be travelled in both directions.
 const start=12;
@@ -4992,7 +4915,7 @@ function renderRoute(ms){
   entries.forEach((item,i)=>item.style.setProperty('--fill',Math.min(1,Math.max(0,fraction*routes.length-i))*100+'%'));
   el('routeElapsed').style.width=fraction*100+'%';
 }
-const routePlayer=experiment(el('terrain'),()=>programMs,renderRoute);
+let routePlayer;
 function frequencyChanged(){
   const frequency=+el('freq').value;
   programMs=programCycles/(frequency*1e6);
@@ -5003,7 +4926,8 @@ function frequencyChanged(){
   el('blinkMark').setAttribute('aria-label',blinkCount(programMs));
   el('runTime').style.setProperty('--end',programMs/axisMs*100+'%');
   el('freq').setAttribute('aria-valuetext',num(frequency)+' ГГц');
-  routePlayer.reconfigure();
+  if(routePlayer)routePlayer.setDuration(programMs);
+  else routePlayer=createPaperPlayback(el('terrain').closest('figure'),{duration:programMs,render:renderRoute});
 }
 el('freq').oninput=frequencyChanged;
 frequencyChanged();
