@@ -553,8 +553,149 @@
       <aside class="note definition" id="show-computer-personal">
         <h3><span>Определение</span></h3>
         <p><strong>Персональный компьютер</strong> (ПК, Personal Computer, PC) — это компьютер общего назначения, предназначенный преимущественно для индивидуального использования.</p>
-        <figure data-viewer>
-          <img src="https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/pc-blueprint.png" width="1672" height="941" alt="Персональный компьютер в три четверти. Видны верхняя крышка, передняя панель и открытая боковая сторона корпуса. В открытом системном блоке видны материнская плата, кулер, оперативная память, видеокарта и блок питания. Справа расположены монитор, клавиатура и мышь.">
+        <figure class="drawing" data-viewer>
+          <svg viewBox="0 0 560 350" role="img" aria-label="Персональный компьютер в три четверти. Видны верхняя крышка, передняя панель и открытая боковая сторона корпуса. В открытом системном блоке видны материнская плата, кулер, оперативная память, видеокарта и блок питания. Справа расположены монитор, клавиатура и мышь.">
+            <defs>
+              <pattern id="pc-mesh" width="6" height="6" patternUnits="userSpaceOnUse">
+                <path d="M0 1.5h3M3 4.5h3" stroke="#35444d" stroke-width="1.8"/>
+              </pattern>
+              <path id="pc-blade" d="M-5-4Q-14-14-5-23Q3-25 9-21Q1-18 3-5Z" fill="url(#steel-wash)"/>
+              <g id="pc-fan">
+                <circle r="27" fill="#35444d" stroke="#b5c1bc"/>
+                <use href="#pc-blade"/><use href="#pc-blade" transform="rotate(45)"/>
+                <use href="#pc-blade" transform="rotate(90)"/><use href="#pc-blade" transform="rotate(135)"/>
+                <use href="#pc-blade" transform="rotate(180)"/><use href="#pc-blade" transform="rotate(225)"/>
+                <use href="#pc-blade" transform="rotate(270)"/><use href="#pc-blade" transform="rotate(315)"/>
+                <circle r="8" fill="#6a7781"/><circle r="5" fill="url(#steel-wash)"/>
+              </g>
+              <path id="pc-foot" d="M0-12v11l14 7.56 14-3.78V-12Z"/>
+              <path id="pc-mouse" d="M-26-7Q-26-16-12-18C4-21 26-8 26 4Q26 10 17 11C8 12 6 2-6-2Z"/>
+            </defs>
+            <g filter="url(#graphite)" stroke="#35444d" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Оси стола в проекции: вправо (1, −0.27), к зрителю (1, 0.54). -->
+              <g fill="url(#hatching)" stroke="none" opacity=".75">
+                <path d="M10 246l97-26 146 79-97 26Z"/>
+                <path d="M306 245l117-32 59 32-117 32Z"/>
+                <path d="M251 310l201-54 61 33-201 54Z"/>
+                <ellipse cx="527" cy="262" rx="25" ry="12" transform="rotate(24 527 262)"/>
+              </g>
+
+              <!-- Верхняя крышка и передняя панель -->
+              <g fill="#53626c">
+                <use href="#pc-foot" x="20" y="245"/>
+                <use href="#pc-foot" x="135" y="309"/>
+                <use href="#pc-foot" x="205" y="290"/>
+              </g>
+              <g transform="matrix(.875 .4725 1.25 -.3375 14 37)">
+                <rect width="154" height="72" fill="#c3ccca"/>
+                <rect width="154" height="72" fill="url(#hatching)" opacity=".55"/>
+                <rect x="13" y="11" width="105" height="50" rx="4" fill="url(#pc-mesh)"/>
+                <path d="M126 1v70M148 1v70" stroke="#6a7781"/>
+                <path d="M136 13v8m0 5v8" stroke-width="4"/>
+                <circle cx="136" cy="51" r="6" fill="url(#steel-wash)"/>
+              </g>
+              <g transform="matrix(1.25 -.3375 0 1 148.75 109.765)">
+                <rect width="72" height="198" fill="#6a7781"/>
+                <rect width="72" height="198" fill="url(#hatching)"/>
+                <path d="M5 4h62v189H5Z" fill="#9ca9ad"/>
+                <path d="M6 5h60M6 6v186" stroke="#e1dfce"/>
+                <ellipse cx="36" cy="22" rx="7" ry="10" fill="#53626c"/>
+                <path d="M36 15v6m-3-3a4 6 0 1 0 6 0" fill="none" stroke="#cadce0" stroke-width="2"/>
+                <rect x="11" y="40" width="50" height="145" rx="3" fill="#53626c"/>
+                <g opacity=".8">
+                  <use href="#pc-fan" transform="translate(36 76) scale(.85 1.23)"/>
+                  <use href="#pc-fan" transform="translate(36 148) scale(.85 1.23)"/>
+                </g>
+                <rect x="11" y="40" width="50" height="145" rx="3" fill="url(#pc-mesh)"/>
+                <path d="M5 4h62v189H5Z" fill="url(#hatching)" opacity=".5"/>
+              </g>
+
+              <!-- Открытая сторона. Комплектующие смещены вглубь по оси (1, −0.709). -->
+              <g transform="matrix(.875 .4725 0 1 14 37)">
+                <rect width="154" height="198" fill="url(#steel-wash)"/>
+                <rect width="154" height="198" fill="url(#hatching)" opacity=".7"/>
+                <rect x="7" y="7" width="140" height="184" rx="2" fill="#35444d"/>
+                <path d="M7 7h35v159L7 191Z" fill="#6a7781"/>
+                <path d="M7 7h35v159L7 191Z" fill="url(#pc-mesh)"/>
+                <path d="M7 191l35-25h105v25Z" fill="url(#steel-wash)"/>
+                <path d="M4 4h.1M150 4h.1M4 194h.1M150 194h.1" stroke-width="3"/>
+
+                <!-- Материнская плата, модули памяти и кулер -->
+                <rect x="42" y="10" width="104" height="127" rx="2" fill="url(#solder-mask)"/>
+                <rect x="42" y="10" width="104" height="127" rx="2" fill="url(#hatching)"/>
+                <path d="M48 28V18h39l9 9v41L84 80H56m52-7v7l-8 8v26" fill="none" stroke="#efc48a" stroke-width="1"/>
+                <path d="M50 14h38v10H50Z" fill="url(#steel-wash)"/>
+                <path d="M55 15v7m7-7v7m7-7v7m7-7v7m7-7v7"/>
+                <g id="pc-dimm">
+                  <path d="M100 25l10-7h6v55l-10 7h-6Z" fill="#ba894d"/>
+                  <rect x="100" y="25" width="7" height="55" rx="1" fill="#efc48a"/>
+                  <path d="M103 31v8m0 4v8m0 4v8m0 4v7" stroke-width="3"/>
+                </g>
+                <use href="#pc-dimm" x="18"/>
+                <path d="M30 39l24-17h44L74 39Z" fill="#cadce0"/>
+                <path d="M74 39l24-17v48L74 87Z" fill="#6a7781"/>
+                <path d="M80 37v44m6-48v44m6-48v44" stroke="#cadce0"/>
+                <rect x="30" y="39" width="44" height="48" rx="2" fill="#53626c"/>
+                <use href="#pc-fan" transform="translate(52 62) scale(.82 .96)"/>
+                <path d="M138 25v45m-90 49h48m-48 6h35" stroke="#efe8d5" stroke-width="3"/>
+                <path d="M138 52q6 6 3 33t0 48q2 20-20 27l-27 8" stroke-width="6" fill="none"/>
+                <path d="M138 51q6 6 3 33t0 48q2 20-20 27l-27 8" stroke="#afbdbe" fill="none"/>
+
+                <!-- Видеокарта и блок питания -->
+                <path d="M12 107l32-22.68h91L103 107Z" fill="url(#solder-mask)"/>
+                <path d="M12 107l32-22.68h91L103 107Z" fill="url(#hatching)"/>
+                <path d="M103 107l32-22.68v20L103 127Z" fill="#53626c"/>
+                <path d="M12 107h91v20H12Z" fill="url(#steel-wash)"/>
+                <path d="M12 107h91v20H12Z" fill="url(#hatching)"/>
+                <path d="M16 111h51l-9 12H16Zm61 0h21v12H68Z" fill="#35444d"/>
+                <path d="M20 114h40m-40 3h37m-37 3h34m24-6h16m-19 5h19" stroke="#9ca9ad" stroke-width="1"/>
+                <path d="M13 151l32-22.68h70L83 151Z" fill="url(#steel-wash)"/>
+                <path d="M83 151l32-22.68v36L83 187Z" fill="#53626c"/>
+                <rect x="13" y="151" width="70" height="36" fill="#9ca9ad"/>
+                <rect x="18" y="156" width="34" height="26" rx="2" fill="url(#pc-mesh)"/>
+                <path d="M57 158h19v18H57Z" fill="#efe8d5"/>
+                <path d="M60 162h13m-13 4h8m-8 4h13" stroke-width="1"/>
+                <path d="M107 158q23-3 21-24t-15-20" stroke-width="6" fill="none"/>
+                <path d="M107 157q23-3 21-24t-15-20" stroke="#efc48a" fill="none"/>
+              </g>
+
+              <!-- Монитор -->
+              <g transform="matrix(1 -.27 0 1 258 88)">
+                <path d="M48 161h112l42 34v5H90l-42-34Z" fill="#53626c"/>
+                <path d="M48 161h112l42 34H90Z" fill="url(#steel-wash)"/>
+                <path d="M48 161h112l42 34H90Z" fill="url(#hatching)" opacity=".7"/>
+                <path d="M100 140v36l10 8h32v-44Z" fill="#53626c"/>
+                <path d="M110 146h32v38h-32Z" fill="url(#steel-wash)"/>
+                <path d="M110 146h32v38h-32Z" fill="url(#hatching)"/>
+                <path d="M1 155l-9-7.3V-3q0-4 4-4h256l10 8" fill="url(#steel-wash)"/>
+                <path d="M-7-5.7l9 7.3" fill="none"/>
+                <rect width="264" height="156" rx="4" fill="#53626c"/>
+                <rect x="7" y="7" width="250" height="140" rx="1" fill="#cadce0"/>
+                <rect width="264" height="156" rx="4" fill="url(#hatching)" opacity=".69"/>
+                <path d="M35 105l61-65m-33 60 43-44m95 72h37" stroke="#fbfbeb" stroke-width="4"/>
+                <path d="M244 151h6" stroke="#bfe0bc" stroke-width="2"/>
+              </g>
+
+              <!-- Клавиатура и мышь -->
+              <g transform="matrix(.96 -.2592 1 .54 253 302)">
+                <path d="M0 0v54l-6.43 6.17V6.17Z" fill="#53626c"/>
+                <path d="M0 54h202l-6.43 6.17h-202Z" fill="#35444d"/>
+                <rect width="202" height="54" rx="3" fill="#6a7781"/>
+                <rect width="202" height="54" rx="3" fill="url(#hatching)"/>
+                <g transform="translate(5 4) scale(1.15 1.85)" stroke-width=".7">
+                  <path d="M0 0h105v24H0ZM112 0h21v12h-21ZM112 20h21v4h-21ZM119 16h7v4h-7ZM140 0h28v24h-28Z" fill="url(#device-keys)" stroke="none"/>
+                  <path d="M21 20h48v3H21ZM0 16h13v3H0ZM91 4h13v3H91ZM91 12h13v3H91Z" fill="#efe8d5"/>
+                </g>
+              </g>
+              <g transform="translate(518 251)">
+                <path d="M-26-7Q-28-17-12-18C5-20 29-6 27 7Q26 15 9 16Q2 16-4 12L-23 1Q-26-1-26-7Z" fill="#53626c"/>
+                <use href="#pc-mouse" fill="url(#steel-wash)"/>
+                <use href="#pc-mouse" fill="url(#hatching)" opacity=".5"/>
+                <path d="M-15-17l18 8M-7-2Q-6-11 6-14" fill="none"/>
+                <path d="M-12-15q3-4 9 1l3 3q-2 3-7 0Z" fill="#53626c"/>
+              </g>
+            </g>
+          </svg>
         </figure>
       </aside>
       <p>Разберём каждый компонент отдельно.</p>
