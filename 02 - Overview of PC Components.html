@@ -99,6 +99,7 @@
   --graph:color-mix(in srgb,var(--pen) 8%,transparent);
   background-size:19px 19px
 }
+#pc-sketch{background:light-dark(#faf8f0,var(--sheet))}
 .drawing text{font:700 23px var(--hand);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:2px;stroke-linejoin:round}
 .badges div{filter:url(#graphite);background-image:repeating-linear-gradient(-38deg,transparent 0 3px,#1d2b3833 3px 3.8px),linear-gradient(130deg,#fff9,transparent 45%,#0001 60%,#fff6)}
 .scene canvas{filter:url(#graphite)}
@@ -554,14 +555,39 @@
         <h3><span>Определение</span></h3>
         <p><strong>Персональный компьютер</strong> (ПК, Personal Computer, PC) — это компьютер общего назначения, предназначенный преимущественно для индивидуального использования.</p>
         <figure class="drawing" data-viewer>
-          <svg viewBox="0 0 560 350" role="img" aria-label="Персональный компьютер в три четверти. Видны верхняя крышка, передняя панель и открытая боковая сторона корпуса. В открытом системном блоке видны материнская плата, кулер, оперативная память, видеокарта и блок питания. Справа расположены монитор, клавиатура и мышь.">
+          <svg id="pc-sketch" viewBox="0 0 560 350" role="img" aria-label="Персональный компьютер в три четверти. Видны верхняя крышка, передняя панель и открытая боковая сторона корпуса. В открытом системном блоке видны материнская плата, кулер, оперативная память, видеокарта и блок питания. Справа расположены монитор, клавиатура и мышь.">
             <defs>
-              <pattern id="pc-mesh" width="6" height="6" patternUnits="userSpaceOnUse">
-                <path d="M0 1.5h3M3 4.5h3" stroke="#35444d" stroke-width="1.8"/>
-              </pattern>
+              <linearGradient id="pc-glass" x2=".55" y2="1">
+                <stop offset="0" stop-color="#9db8c6"/><stop offset=".3333" stop-color="#c3dbe0"/><stop offset=".6667" stop-color="#dce8e5"/><stop offset="1" stop-color="#b7ced7"/>
+              </linearGradient>
+              <linearGradient id="pc-top" x2=".55" y2="1">
+                <stop offset="0" stop-color="#e3e7e1"/><stop offset="0.5" stop-color="#c2ced0"/><stop offset="1" stop-color="#adbcc1"/>
+              </linearGradient>
+              <linearGradient id="pc-front" x2=".55" y2="1">
+                <stop offset="0" stop-color="#b6c3c6"/><stop offset="0.5" stop-color="#95a6ae"/><stop offset="1" stop-color="#71858f"/>
+              </linearGradient>
+              <linearGradient id="pc-rim" x2=".55" y2="1">
+                <stop offset="0" stop-color="#708490"/><stop offset="0.5" stop-color="#435764"/><stop offset="1" stop-color="#364751"/>
+              </linearGradient>
+              <linearGradient id="pc-cavity" x2=".55" y2="1">
+                <stop offset="0" stop-color="#364753"/><stop offset="0.5" stop-color="#637886"/><stop offset="1" stop-color="#425763"/>
+              </linearGradient>
+              <filter id="pc-soft" x="-15%" y="-40%" width="130%" height="180%">
+                <feGaussianBlur stdDeviation="3"/>
+              </filter>
+              <filter id="pc-graphite" color-interpolation-filters="sRGB" x="-5%" width="110%" y="-7%" height="114%">
+                <feTurbulence baseFrequency=".046 .056" numOctaves="3" seed="45" type="fractalNoise" result="bend"/>
+                <feDisplacementMap in="SourceGraphic" in2="bend" scale=".68" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+                <feTurbulence type="fractalNoise" baseFrequency=".52 .62" numOctaves="3" seed="19" result="grain"/>
+                <feDisplacementMap in="shape" in2="grain" scale=".97" xChannelSelector="R" yChannelSelector="G" result="pencil"/>
+                <feColorMatrix in="grain" type="matrix" values="1.7 0 0 0 -.31 1.7 0 0 0 -.31 1.7 0 0 0 -.31 0 0 0 0 1" result="g"/>
+                <feComposite in="g" in2="pencil" operator="in" result="flecks"/>
+                <feComposite in="pencil" in2="flecks" operator="arithmetic" k1="0" k2=".899" k3=".101" k4="0" result="paper"/>
+                <feColorMatrix in="paper" type="matrix" values="1.13 0 0 0 -.015 0 1.13 0 0 -.02 0 0 1.13 0 -.032 0 0 0 1 0"/>
+              </filter>
               <path id="pc-blade" d="M-5-4Q-14-14-5-23Q3-25 9-21Q1-18 3-5Z" fill="url(#steel-wash)"/>
               <g id="pc-fan">
-                <circle r="27" fill="#35444d" stroke="#b5c1bc"/>
+                <circle r="27" fill="#222e3b" stroke="#b5c1bc"/>
                 <use href="#pc-blade"/><use href="#pc-blade" transform="rotate(45)"/>
                 <use href="#pc-blade" transform="rotate(90)"/><use href="#pc-blade" transform="rotate(135)"/>
                 <use href="#pc-blade" transform="rotate(180)"/><use href="#pc-blade" transform="rotate(225)"/>
@@ -569,17 +595,16 @@
                 <circle r="8" fill="#6a7781"/><circle r="5" fill="url(#steel-wash)"/>
               </g>
               <path id="pc-foot" d="M0-12v11l14 7.56 14-3.78V-12Z"/>
-              <path id="pc-mouse" d="M-26-7Q-26-16-12-18C4-21 26-8 26 4Q26 10 17 11C8 12 6 2-6-2Z"/>
             </defs>
-            <g filter="url(#graphite)" stroke="#35444d" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+            <g filter="url(#pc-graphite)" stroke="#222e3b" stroke-width="1.36" stroke-linejoin="round" stroke-linecap="round">
               <!-- Оси стола в проекции: вправо (1, −0.27), к зрителю (1, 0.54). -->
-              <g fill="url(#hatching)" stroke="none" opacity=".75">
+              <g fill="#172c3e" stroke="none" filter="url(#pc-soft)" opacity=".1">
                 <path d="M10 246l97-26 146 79-97 26Z"/>
                 <path d="M306 245l117-32 59 32-117 32Z"/>
                 <path d="M251 310l201-54 61 33-201 54Z"/>
                 <ellipse cx="527" cy="262" rx="25" ry="12" transform="rotate(24 527 262)"/>
               </g>
-
+              <g id="pc-shadows"/>
               <!-- Верхняя крышка и передняя панель -->
               <g fill="#53626c">
                 <use href="#pc-foot" x="20" y="245"/>
@@ -587,42 +612,38 @@
                 <use href="#pc-foot" x="205" y="290"/>
               </g>
               <g transform="matrix(.875 .4725 1.25 -.3375 14 37)">
-                <rect width="154" height="72" fill="#c3ccca"/>
-                <rect width="154" height="72" fill="url(#hatching)" opacity=".55"/>
-                <rect x="13" y="11" width="105" height="50" rx="4" fill="url(#pc-mesh)"/>
+                <rect id="pc-lid" width="154" height="72" fill="url(#pc-top)"/>
+                <rect id="pc-lid-vent" x="13" y="11" width="105" height="50" rx="4" fill="#a5b5ba" stroke="#758c96"/>
+                <path d="M21 19h89M21 27h89M21 35h89M21 43h89M21 51h89" stroke-width="3.8" opacity=".8" stroke="#475c68"/>
                 <path d="M126 1v70M148 1v70" stroke="#6a7781"/>
                 <path d="M136 13v8m0 5v8" stroke-width="4"/>
                 <circle cx="136" cy="51" r="6" fill="url(#steel-wash)"/>
               </g>
               <g transform="matrix(1.25 -.3375 0 1 148.75 109.765)">
                 <rect width="72" height="198" fill="#6a7781"/>
-                <rect width="72" height="198" fill="url(#hatching)"/>
-                <path d="M5 4h62v189H5Z" fill="#9ca9ad"/>
+                <path id="pc-face" d="M5 4h62v189H5Z" fill="url(#pc-front)"/>
                 <path d="M6 5h60M6 6v186" stroke="#e1dfce"/>
                 <ellipse cx="36" cy="22" rx="7" ry="10" fill="#53626c"/>
                 <path d="M36 15v6m-3-3a4 6 0 1 0 6 0" fill="none" stroke="#cadce0" stroke-width="2"/>
-                <rect x="11" y="40" width="50" height="145" rx="3" fill="#53626c"/>
+                <rect id="pc-intake" x="11" y="40" width="50" height="145" rx="3" fill="#53626c"/>
                 <g opacity=".8">
                   <use href="#pc-fan" transform="translate(36 76) scale(.85 1.23)"/>
                   <use href="#pc-fan" transform="translate(36 148) scale(.85 1.23)"/>
                 </g>
-                <rect x="11" y="40" width="50" height="145" rx="3" fill="url(#pc-mesh)"/>
-                <path d="M5 4h62v189H5Z" fill="url(#hatching)" opacity=".5"/>
+                <path d="M14 112h44" stroke="#86989e" stroke-width="1.8"/>
               </g>
 
               <!-- Открытая сторона. Комплектующие смещены вглубь по оси (1, −0.709). -->
               <g transform="matrix(.875 .4725 0 1 14 37)">
-                <rect width="154" height="198" fill="url(#steel-wash)"/>
-                <rect width="154" height="198" fill="url(#hatching)" opacity=".7"/>
-                <rect x="7" y="7" width="140" height="184" rx="2" fill="#35444d"/>
-                <path d="M7 7h35v159L7 191Z" fill="#6a7781"/>
-                <path d="M7 7h35v159L7 191Z" fill="url(#pc-mesh)"/>
-                <path d="M7 191l35-25h105v25Z" fill="url(#steel-wash)"/>
+                <rect id="pc-frame" width="154" height="198" fill="url(#steel-wash)"/>
+                <rect x="7" y="7" width="140" height="184" rx="2" fill="#222e3b"/>
+                <path id="pc-back" d="M7 7h35v159L7 191Z" fill="url(#pc-cavity)"/>
+                <path d="M14 43l19-13m-19 22 19-13m-19 22 19-13m-19 22 14-10" stroke="#233945" stroke-width="3.3"/>
+                <path id="pc-floor" d="M7 191l35-25h105v25Z" fill="url(#steel-wash)"/>
                 <path d="M4 4h.1M150 4h.1M4 194h.1M150 194h.1" stroke-width="3"/>
 
                 <!-- Материнская плата, модули памяти и кулер -->
-                <rect x="42" y="10" width="104" height="127" rx="2" fill="url(#solder-mask)"/>
-                <rect x="42" y="10" width="104" height="127" rx="2" fill="url(#hatching)"/>
+                <rect id="pc-board" x="42" y="10" width="104" height="127" rx="2" fill="url(#solder-mask)"/>
                 <path d="M48 28V18h39l9 9v41L84 80H56m52-7v7l-8 8v26" fill="none" stroke="#efc48a" stroke-width="1"/>
                 <path d="M50 14h38v10H50Z" fill="url(#steel-wash)"/>
                 <path d="M55 15v7m7-7v7m7-7v7m7-7v7m7-7v7"/>
@@ -632,7 +653,7 @@
                   <path d="M103 31v8m0 4v8m0 4v8m0 4v7" stroke-width="3"/>
                 </g>
                 <use href="#pc-dimm" x="18"/>
-                <path d="M30 39l24-17h44L74 39Z" fill="#cadce0"/>
+                <path id="pc-heatsink" d="M30 39l24-17h44L74 39Z" fill="#cadce0"/>
                 <path d="M74 39l24-17v48L74 87Z" fill="#6a7781"/>
                 <path d="M80 37v44m6-48v44m6-48v44" stroke="#cadce0"/>
                 <rect x="30" y="39" width="44" height="48" rx="2" fill="#53626c"/>
@@ -642,17 +663,16 @@
                 <path d="M138 51q6 6 3 33t0 48q2 20-20 27l-27 8" stroke="#afbdbe" fill="none"/>
 
                 <!-- Видеокарта и блок питания -->
-                <path d="M12 107l32-22.68h91L103 107Z" fill="url(#solder-mask)"/>
-                <path d="M12 107l32-22.68h91L103 107Z" fill="url(#hatching)"/>
-                <path d="M103 107l32-22.68v20L103 127Z" fill="#53626c"/>
+                <path id="pc-gpu" d="M12 107l32-22.68h91L103 107Z" fill="url(#solder-mask)"/>
+                <path id="pc-gpu-end" d="M103 107l32-22.68v20L103 127Z" fill="#53626c"/>
                 <path d="M12 107h91v20H12Z" fill="url(#steel-wash)"/>
-                <path d="M12 107h91v20H12Z" fill="url(#hatching)"/>
-                <path d="M16 111h51l-9 12H16Zm61 0h21v12H68Z" fill="#35444d"/>
+                <path d="M16 111h51l-9 12H16Zm61 0h21v12H68Z" fill="#222e3b"/>
                 <path d="M20 114h40m-40 3h37m-37 3h34m24-6h16m-19 5h19" stroke="#9ca9ad" stroke-width="1"/>
-                <path d="M13 151l32-22.68h70L83 151Z" fill="url(#steel-wash)"/>
-                <path d="M83 151l32-22.68v36L83 187Z" fill="#53626c"/>
-                <rect x="13" y="151" width="70" height="36" fill="#9ca9ad"/>
-                <rect x="18" y="156" width="34" height="26" rx="2" fill="url(#pc-mesh)"/>
+                <path id="pc-psu" d="M13 151l32-22.68h70L83 151Z" fill="url(#steel-wash)"/>
+                <path id="pc-psu-end" d="M83 151l32-22.68v36L83 187Z" fill="#53626c"/>
+                <rect id="pc-psu-face" x="13" y="151" width="70" height="36" fill="#9ca9ad"/>
+                <rect x="18" y="156" width="34" height="26" rx="2" fill="#667b86"/>
+                <path d="M24 162h22m-22 7h22m-22 7h22" stroke-width="3"/>
                 <path d="M57 158h19v18H57Z" fill="#efe8d5"/>
                 <path d="M60 162h13m-13 4h8m-8 4h13" stroke-width="1"/>
                 <path d="M107 158q23-3 21-24t-15-20" stroke-width="6" fill="none"/>
@@ -662,26 +682,23 @@
               <!-- Монитор -->
               <g transform="matrix(1 -.27 0 1 258 88)">
                 <path d="M48 161h112l42 34v5H90l-42-34Z" fill="#53626c"/>
-                <path d="M48 161h112l42 34H90Z" fill="url(#steel-wash)"/>
-                <path d="M48 161h112l42 34H90Z" fill="url(#hatching)" opacity=".7"/>
+                <path id="pc-base" d="M48 161h112l42 34H90Z" fill="url(#steel-wash)"/>
                 <path d="M100 140v36l10 8h32v-44Z" fill="#53626c"/>
-                <path d="M110 146h32v38h-32Z" fill="url(#steel-wash)"/>
-                <path d="M110 146h32v38h-32Z" fill="url(#hatching)"/>
+                <path id="pc-stand" d="M110 146h32v38h-32Z" fill="url(#steel-wash)"/>
                 <path d="M1 155l-9-7.3V-3q0-4 4-4h256l10 8" fill="url(#steel-wash)"/>
                 <path d="M-7-5.7l9 7.3" fill="none"/>
-                <rect width="264" height="156" rx="4" fill="#53626c"/>
-                <rect x="7" y="7" width="250" height="140" rx="1" fill="#cadce0"/>
-                <rect width="264" height="156" rx="4" fill="url(#hatching)" opacity=".69"/>
-                <path d="M35 105l61-65m-33 60 43-44m95 72h37" stroke="#fbfbeb" stroke-width="4"/>
+                <rect id="pc-bezel" width="264" height="156" rx="4" fill="url(#pc-rim)"/>
+                <rect x="7" y="7" id="pc-screen" width="250" height="140" rx="1" fill="url(#pc-glass)"/>
+                <path d="M121 8h99L109 146H9Z" fill="#fff" opacity=".15" stroke="none"/>
+                <path d="M35 105l61-65m-33 60 43-44m95 72h37" stroke="#fcfff9" opacity=".77" stroke-width="3.3"/>
                 <path d="M244 151h6" stroke="#bfe0bc" stroke-width="2"/>
               </g>
 
               <!-- Клавиатура и мышь -->
               <g transform="matrix(.96 -.2592 1 .54 253 302)">
                 <path d="M0 0v54l-6.43 6.17V6.17Z" fill="#53626c"/>
-                <path d="M0 54h202l-6.43 6.17h-202Z" fill="#35444d"/>
+                <path id="pc-keyboard" d="M0 54h202l-6.43 6.17h-202Z" fill="#222e3b"/>
                 <rect width="202" height="54" rx="3" fill="#6a7781"/>
-                <rect width="202" height="54" rx="3" fill="url(#hatching)"/>
                 <g transform="translate(5 4) scale(1.15 1.85)" stroke-width=".7">
                   <path d="M0 0h105v24H0ZM112 0h21v12h-21ZM112 20h21v4h-21ZM119 16h7v4h-7ZM140 0h28v24h-28Z" fill="url(#device-keys)" stroke="none"/>
                   <path d="M21 20h48v3H21ZM0 16h13v3H0ZM91 4h13v3H91ZM91 12h13v3H91Z" fill="#efe8d5"/>
@@ -689,11 +706,11 @@
               </g>
               <g transform="translate(518 251)">
                 <path d="M-26-7Q-28-17-12-18C5-20 29-6 27 7Q26 15 9 16Q2 16-4 12L-23 1Q-26-1-26-7Z" fill="#53626c"/>
-                <use href="#pc-mouse" fill="url(#steel-wash)"/>
-                <use href="#pc-mouse" fill="url(#hatching)" opacity=".5"/>
+                <path id="pc-mouse" d="M-26-7Q-26-16-12-18C4-21 26-8 26 4Q26 10 17 11C8 12 6 2-6-2Z" fill="url(#steel-wash)"/>
                 <path d="M-15-17l18 8M-7-2Q-6-11 6-14" fill="none"/>
                 <path d="M-12-15q3-4 9 1l3 3q-2 3-7 0Z" fill="#53626c"/>
               </g>
+              <g id="pc-edges" fill="none" stroke="#23313d"/>
             </g>
           </svg>
         </figure>
@@ -2478,6 +2495,191 @@
 </dialog>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+<script type="module">
+// Separate fixed seeds keep the pencil strokes on each part stable when another part changes.
+const drawing = document.getElementById('pc-sketch');
+let seed = 409;
+function random() {
+  seed = seed * 16807 % 2147483647;
+  return seed / 2147483647;
+}
+const jitter = () => random() - .5;
+const round = value => +value.toFixed(1);
+function svgNode(tag, attributes) {
+  const node = document.createElementNS(drawing.namespaceURI, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  return node;
+}
+
+// Start along the segment (x, y)–(endX, endY). The vector (dx, dy) follows the surface.
+function pen(x, y, endX, endY, dx, dy, count, opacity, fill = '#21364a') {
+  const group = svgNode('g', {fill, stroke: 'none', opacity});
+  const length = Math.hypot(dx, dy), nx = -dy / length, ny = dx / length;
+  for (let i = 0; i < count; i++) {
+    const t = (i + .5 + jitter() * .87) / count;
+    const reach = .25 + .53 * random() + .145 * (1 + Math.sin(t * 8.3 + .4));
+    const a = x + (endX - x) * t + jitter() * .55, b = y + (endY - y) * t + jitter() * .55;
+    const skew = jitter() * 1.15;
+    const u = a + dx * reach + nx * skew, v = b + dy * reach + ny * skew;
+    const pressure = .88 * (.5 + random() * .95), bend = jitter() * 1.5;
+    const mx = (a + u) / 2 + nx * bend, my = (b + v) / 2 + ny * bend;
+    // Two curves taper to the same endpoints.
+    const d = `M${round(a)} ${round(b)}Q${round(mx + nx * pressure)} ${round(my + ny * pressure)} ${round(u)} ${round(v)}Q${round(mx - nx * pressure)} ${round(my - ny * pressure)} ${round(a)} ${round(b)}Z`;
+    group.append(svgNode('path', {d, opacity: round(.44 + random() * .56)}));
+  }
+  return group;
+}
+
+function marks(x, y, endX, endY, dx, dy, count, opacity, stroke = '#304153', width = 1) {
+  const group = svgNode('g', {fill: 'none', stroke, opacity});
+  for (let i = 0; i < count; i++) {
+    const t = random(), reach = .15 + random() * .86;
+    const u = dx * reach + jitter() * 2, v = dy * reach + jitter() * 2;
+    const a = x + (endX - x) * t + jitter() * 2, b = y + (endY - y) * t + jitter() * 2;
+    const weight = round(width * (.28 + random() * .98)), alpha = round(.28 + .7 * random());
+    const d = `M${round(a)} ${round(b)}q${round(u * .49 + jitter() * 1.8)} ${round(v * .49 + jitter() * 1.8)} ${round(u)} ${round(v)}`;
+    group.append(svgNode('path', {d, 'stroke-width': weight, opacity: alpha}));
+  }
+  return group;
+}
+
+function shade(part, ...strokes) {
+  const shape = drawing.querySelector('#pc-' + part);
+  const clip = svgNode('clipPath', {id: shape.id + '-clip'});
+  clip.append(svgNode('use', {href: '#' + shape.id}));
+  const layer = svgNode('g', {'clip-path': 'url(#' + clip.id + ')'});
+  layer.append(...strokes);
+  shape.after(clip, layer);
+}
+
+shade('lid',
+  pen(2,1,149,1,-6,18,91,.4),
+  pen(152,12,152,69,-17,3,38,.29),
+  pen(3,69,87,69,9,-8,31,.25)
+);
+shade('lid-vent',
+  pen(15,12,15,59,35,1,30,.43),
+  pen(85,12,116,12,-5,18,21,.3)
+);
+shade('face',
+  pen(66,6,66,190,-15,16,108,.46),
+  pen(6,192,62,192,8,-14,43,.52),
+  pen(7,5,35,5,-14,21,23,.37),
+  pen(6,26,6,171,7,-7,65,.31)
+);
+shade('intake',
+  pen(13,41,58,41,-19,25,37,.6),
+  pen(60,45,60,184,-21,22,80,.59),
+  pen(11,103,51,103,7,10,37,.42)
+);
+
+seed = 1621171220;
+shade('frame',
+  pen(2,2,2,196,8,-10,87,.47),
+  pen(12,197,149,197,6,-10,80,.42),
+  pen(152,4,152,190,-8,11,80,.38)
+);
+shade('back',
+  pen(7,10,7,178,25,-29,84,.62),
+  pen(9,8,41,8,-12,31,24,.52)
+);
+shade('floor',
+  pen(32,166,147,166,-15,22,64,.53),
+  pen(89,167,144,167,-13,9,31,.5)
+);
+shade('board',
+  pen(43,11,146,11,-9,20,56,.53),
+  pen(143,22,143,124,-28,34,65,.46),
+  pen(43,81,103,81,16,-19,31,.46)
+);
+shade('heatsink', pen(57,23,98,23,-24,18,22,.35));
+shade('gpu',
+  pen(43,85,134,85,-20,15,60,.66),
+  pen(17,106,55,106,11,-9,21,.43)
+);
+shade('gpu-end', pen(133,89,133,107,-28,20,15,.62));
+shade('psu',
+  pen(43,129,117,129,-24,18,49,.48),
+  pen(19,150,58,150,13,-10,26,.26)
+);
+shade('psu-end',
+  pen(114,133,114,166,-25,24,22,.62),
+  pen(85,185,114,164,4,-17,21,.38)
+);
+shade('psu-face',
+  pen(17,186,80,186,5,-16,40,.46),
+  pen(81,152,81,184,-11,17,17,.43)
+);
+
+seed = 1637399907;
+shade('base',
+  pen(51,162,160,162,31,24,90,.39),
+  pen(109,180,140,180,21,16,27,.59),
+  pen(196,194,139,194,-12,-10,30,.31)
+);
+shade('stand',
+  pen(111,155,141,155,-10,21,23,.52),
+  pen(141,157,141,183,-12,15,14,.34)
+);
+shade('bezel',
+  pen(3,155,262,155,6,-9,127,.54,'#152536'),
+  pen(260,3,260,152,-7,10,82,.49),
+  pen(4,2,124,2,-7,9,50,.26,'#fdf7e9')
+);
+
+seed = 670269354;
+shade('keyboard', pen(-4,60,196,60,10,-7,108,.4,'#b5c2bd'));
+shade('mouse',
+  pen(-22,-7,16,9,7,-12,40,.5),
+  pen(25,1,24,12,-12,-7,16,.33)
+);
+
+seed = 98245322;
+drawing.querySelector('#pc-shadows').append(
+  marks(21,240,146,309,26,-2,135,.45),
+  pen(22,243,146,311,31,-1,96,.55),
+  marks(148,310,232,286,27,-2,98,.52),
+  pen(150,316,229,294,32,-3,74,.56),
+  marks(310,245,349,267,49,-5,70,.53),
+  marks(349,265,460,235,31,-1,109,.52),
+  pen(352,266,456,239,31,-2,74,.56),
+  marks(301,334,500,281,23,-1,164,.5),
+  pen(310,338,501,285,25,-3,113,.51),
+  marks(498,253,533,269,26,-3,68,.5)
+);
+
+seed = 68118556;
+const edges = drawing.querySelector('#pc-edges');
+const outline = [
+  [14,37,104,13], [104,13,239,85], [14,37,149,110], [149,110,239,85],
+  [14,37,14,235], [149,110,149,307], [239,85,239,283], [14,235,149,308],
+  [149,308,239,283], [253,82.35,510,12.96], [258,88,522,17], [522,17,522,173],
+  [250,83,250,238], [258,88,258,244], [258,244,522,173], [265,93,515,26],
+  [265,233.11,515,165.61], [348,263.7,460,233.46], [253,302,447,250], [307,336.16,501,283.78],
+  [253,302,307,331], [447,250,501,279]
+];
+for (const [x, y, endX, endY] of outline) {
+  const dx = endX - x, dy = endY - y, length = Math.hypot(dx, dy);
+  const u = dx / length, v = dy / length;
+  for (let i = 0; i < 4; i++) {
+    const a = jitter() * 1.25, b = jitter() * 1.25;
+    const start = random() * 1.6, end = random() * 1.5;
+    const mx = (x + endX) / 2 - v * jitter() * 1.25, my = (y + endY) / 2 + u * jitter() * 1.25;
+    const d = `M${round(x - u * start - v * a)} ${round(y - v * start + u * a)} Q${round(mx)} ${round(my)} ${round(endX + u * end - v * b)} ${round(endY + v * end + u * b)}`;
+    edges.append(svgNode('path', {d, 'stroke-width': round(.4 + random() * .6), opacity: round(.09 + random() * .26)}));
+  }
+}
+
+seed = 1874691961;
+shade('screen',
+  marks(10,20,10,141,64,-74,68,.27,'#365174',.64),
+  marks(8,10,77,10,-22,24,42,.39,'#52778b',1.25),
+  marks(10,15,10,137,55,-58,120,.46,'#52778b',1.12),
+  marks(24,143,250,143,24,-30,122,.38,'#4d7082'),
+  marks(253,40,253,145,-55,62,70,.38,'#607d89'),
+  marks(111,102,179,51,-28,29,20,.56,'#ffffff',1.6)
+);
 </script>
 <script type="module">
 // PC hardware. Millimetres, +Z towards the viewer. Load the 3D engine only on demand.
