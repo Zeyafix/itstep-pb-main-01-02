@@ -99,7 +99,9 @@
   --graph:color-mix(in srgb,var(--pen) 8%,transparent);
   background-size:19px 19px
 }
-#pc-sketch{background:light-dark(#faf8f0,var(--sheet))}
+#computer-diagram text{font-size:26px}
+@media(max-width:520px){#computer-diagram text{font-size:29px}}
+#pc-sketch,#computer-diagram{background:light-dark(#faf8f0,var(--sheet))}
 .drawing text{font:700 23px var(--hand);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:2px;stroke-linejoin:round}
 .badges div{filter:url(#graphite);background-image:repeating-linear-gradient(-38deg,transparent 0 3px,#1d2b3833 3px 3.8px),linear-gradient(130deg,#fff9,transparent 45%,#0001 60%,#fff6)}
 .scene canvas{filter:url(#graphite)}
@@ -128,7 +130,7 @@
   </style>
 </head>
 <body>
-  <svg class="defs" aria-hidden="true">
+  <svg class="defs" id="computer-art" aria-hidden="true">
     <defs>
       <filter id="graphite" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
         <feTurbulence type="fractalNoise" baseFrequency=".22 .35" numOctaves="3" seed="21" result="tooth"/>
@@ -143,99 +145,825 @@
       <linearGradient id="solder-mask" x2=".38" y2="1">
         <stop stop-color="#91ad97"/><stop offset="1" stop-color="#466e68"/>
       </linearGradient>
-      <g id="device-memory" transform="translate(-207 -185)">
-          <rect x="207" y="185" width="146" height="36" rx="1" fill="url(#solder-mask)" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="207" y="185" width="146" height="36" rx="1" fill="url(#hatching)" opacity=".69"/>
-          <rect x="213" y="189" width="14" height="22" rx="2" fill="#34414a" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="213" y="189" width="14" height="22" rx="2" fill="url(#hatching)" opacity=".69"/>
-          <path d="M217 194h5m-5 3h0" fill="none" stroke="#bfc5b9" stroke-width="0.9"/>
-          <circle cx="217" cy="207" r="1.2" fill="url(#steel-wash)" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="230" y="189" width="14" height="22" rx="2" fill="#34414a" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="230" y="189" width="14" height="22" rx="2" fill="url(#hatching)" opacity=".69"/>
-          <path d="M234 194h5m-5 3h0" fill="none" stroke="#bfc5b9" stroke-width="0.9"/>
-          <circle cx="234" cy="207" r="1.2" fill="url(#steel-wash)" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="247" y="189" width="14" height="22" rx="2" fill="#34414a" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="247" y="189" width="14" height="22" rx="2" fill="url(#hatching)" opacity=".69"/>
-          <path d="M251 194h5m-5 3h0" fill="none" stroke="#bfc5b9" stroke-width="0.9"/>
-          <circle cx="251" cy="207" r="1.2" fill="url(#steel-wash)" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="264" y="189" width="14" height="22" rx="2" fill="#34414a" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="264" y="189" width="14" height="22" rx="2" fill="url(#hatching)" opacity=".69"/>
-          <path d="M268 194h5m-5 3h0" fill="none" stroke="#bfc5b9" stroke-width="0.9"/>
-          <circle cx="268" cy="207" r="1.2" fill="url(#steel-wash)" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="281" y="189" width="14" height="22" rx="2" fill="#34414a" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="281" y="189" width="14" height="22" rx="2" fill="url(#hatching)" opacity=".69"/>
-          <path d="M285 194h5m-5 3h0" fill="none" stroke="#bfc5b9" stroke-width="0.9"/>
-          <circle cx="285" cy="207" r="1.2" fill="url(#steel-wash)" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="298" y="189" width="14" height="22" rx="2" fill="#34414a" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="298" y="189" width="14" height="22" rx="2" fill="url(#hatching)" opacity=".69"/>
-          <path d="M302 194h5m-5 3h0" fill="none" stroke="#bfc5b9" stroke-width="0.9"/>
-          <circle cx="302" cy="207" r="1.2" fill="url(#steel-wash)" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="315" y="189" width="14" height="22" rx="2" fill="#34414a" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="315" y="189" width="14" height="22" rx="2" fill="url(#hatching)" opacity=".69"/>
-          <path d="M319 194h5m-5 3h0" fill="none" stroke="#bfc5b9" stroke-width="0.9"/>
-          <circle cx="319" cy="207" r="1.2" fill="url(#steel-wash)" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="332" y="189" width="14" height="22" rx="2" fill="#34414a" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="332" y="189" width="14" height="22" rx="2" fill="url(#hatching)" opacity=".69"/>
-          <path d="M336 194h5m-5 3h0" fill="none" stroke="#bfc5b9" stroke-width="0.9"/>
-          <circle cx="336" cy="207" r="1.2" fill="url(#steel-wash)" stroke="#35444d" stroke-width="1.3"/>
-          <path d="M212.0 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M215.2 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M218.4 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M221.6 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M224.8 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M228.0 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M231.2 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M234.4 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M237.6 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M240.8 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M244.0 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M247.2 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M250.4 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M253.6 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M256.8 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M260.0 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M263.2 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M266.4 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M269.6 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M272.8 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M276.0 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M279.2 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M282.4 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M285.6 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M288.8 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M292.0 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M295.2 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M298.4 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M301.6 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M304.8 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M308.0 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M311.2 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M314.4 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M317.6 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M320.8 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M324.0 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M327.2 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M330.4 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M333.6 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M336.8 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M340.0 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M343.20000000000005 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-          <path d="M346.4 216v5" fill="none" stroke="#ecbc6e" stroke-width="2"/>
-      </g>
-      <g id="device-monitor">
-          <rect x="-10" y="15" width="20" height="14" rx="1" fill="url(#steel-wash)" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="-10" y="15" width="20" height="14" rx="1" fill="url(#hatching)" opacity=".69"/>
-          <rect x="-23" y="28" width="46" height="4" rx="1" fill="url(#steel-wash)" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="-23" y="28" width="46" height="4" rx="1" fill="url(#hatching)" opacity=".69"/>
-          <rect x="-42" y="-30" width="84" height="50" rx="3" fill="#53626c" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="-42" y="-30" width="84" height="50" rx="3" fill="url(#hatching)" opacity=".69"/>
-          <rect x="-38" y="-26" width="76" height="42" rx="1" fill="#cadce0" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="-38" y="-26" width="76" height="42" rx="1" fill="url(#hatching)" opacity=".69"/>
-          <path d="M-31 5L-12-14M-22 3L-8-11M22 10H34" fill="none" stroke="#fbfbeb" stroke-width="2"/>
-      </g>
       <pattern id="device-keys" width="7" height="4" patternUnits="userSpaceOnUse">
         <rect width="6" height="3" rx=".7" fill="#efe8d5" stroke="#35444d" stroke-width=".65"/>
       </pattern>
+      <linearGradient id="pc-glass" x2=".55" y2="1">
+        <stop offset="0" stop-color="#9db8c6"/><stop offset=".3333" stop-color="#c3dbe0"/><stop offset=".6667" stop-color="#dce8e5"/><stop offset="1" stop-color="#b7ced7"/>
+      </linearGradient>
+      <linearGradient id="pc-top" x2=".55" y2="1">
+        <stop offset="0" stop-color="#e3e7e1"/><stop offset="0.5" stop-color="#c2ced0"/><stop offset="1" stop-color="#adbcc1"/>
+      </linearGradient>
+      <linearGradient id="pc-front" x2=".55" y2="1">
+        <stop offset="0" stop-color="#b6c3c6"/><stop offset="0.5" stop-color="#95a6ae"/><stop offset="1" stop-color="#71858f"/>
+      </linearGradient>
+      <linearGradient id="pc-rim" x2=".55" y2="1">
+        <stop offset="0" stop-color="#708490"/><stop offset="0.5" stop-color="#435764"/><stop offset="1" stop-color="#364751"/>
+      </linearGradient>
+      <linearGradient id="pc-cavity" x2=".55" y2="1">
+        <stop offset="0" stop-color="#364753"/><stop offset="0.5" stop-color="#637886"/><stop offset="1" stop-color="#425763"/>
+      </linearGradient>
+      <filter id="pc-soft" x="-15%" y="-40%" width="130%" height="180%">
+        <feGaussianBlur stdDeviation="3"/>
+      </filter>
+      <filter id="pc-graphite" color-interpolation-filters="sRGB" x="-5%" width="110%" y="-7%" height="114%">
+        <feTurbulence baseFrequency=".046 .056" numOctaves="3" seed="45" type="fractalNoise" result="bend"/>
+        <feDisplacementMap in="SourceGraphic" in2="bend" scale=".68" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".52 .62" numOctaves="3" seed="19" result="grain"/>
+        <feDisplacementMap in="shape" in2="grain" scale=".97" xChannelSelector="R" yChannelSelector="G" result="pencil"/>
+        <feColorMatrix in="grain" type="matrix" values="1.7 0 0 0 -.31 1.7 0 0 0 -.31 1.7 0 0 0 -.31 0 0 0 0 1" result="g"/>
+        <feComposite in="g" in2="pencil" operator="in" result="flecks"/>
+        <feComposite in="pencil" in2="flecks" operator="arithmetic" k1="0" k2=".899" k3=".101" k4="0" result="paper"/>
+        <feColorMatrix in="paper" type="matrix" values="1.13 0 0 0 -.015 0 1.13 0 0 -.02 0 0 1.13 0 -.032 0 0 0 1 0"/>
+      </filter>
+      <path id="pc-blade" d="M-5-4Q-14-14-5-23Q3-25 9-21Q1-18 3-5Z" fill="url(#steel-wash)"/>
+      <g id="pc-fan">
+        <circle r="27" fill="#222e3b" stroke="#b5c1bc"/>
+        <use href="#pc-blade"/><use href="#pc-blade" transform="rotate(45)"/>
+        <use href="#pc-blade" transform="rotate(90)"/><use href="#pc-blade" transform="rotate(135)"/>
+        <use href="#pc-blade" transform="rotate(180)"/><use href="#pc-blade" transform="rotate(225)"/>
+        <use href="#pc-blade" transform="rotate(270)"/><use href="#pc-blade" transform="rotate(315)"/>
+        <circle r="8" fill="#6a7781"/><circle r="5" fill="url(#steel-wash)"/>
+      </g>
+      <path id="pc-foot" d="M0-12v11l14 7.56 14-3.78V-12Z"/>
+      <g id="device-pc" filter="url(#pc-graphite)" stroke="#222e3b" stroke-linejoin="round" stroke-linecap="round">
+        <!-- Оси стола в проекции: вправо (1, −0.27), к зрителю (1, 0.54). -->
+        <g fill="#172c3e" stroke="none" filter="url(#pc-soft)" opacity=".1">
+          <path d="M10 246l97-26 146 79-97 26Z"/>
+          <path d="M306 245l117-32 59 32-117 32Z"/>
+          <path d="M251 310l201-54 61 33-201 54Z"/>
+          <ellipse cx="527" cy="262" rx="25" ry="12" transform="rotate(24 527 262)"/>
+        </g>
+        <g id="pc-shadows"/>
+        <!-- Верхняя крышка и передняя панель -->
+        <g fill="#53626c">
+          <use href="#pc-foot" x="20" y="245"/>
+          <use href="#pc-foot" x="135" y="309"/>
+          <use href="#pc-foot" x="205" y="290"/>
+        </g>
+        <g transform="matrix(.875 .4725 1.25 -.3375 14 37)">
+          <rect id="pc-lid" width="154" height="72" fill="url(#pc-top)"/>
+          <rect id="pc-lid-vent" x="13" y="11" width="105" height="50" rx="4" fill="#a5b5ba" stroke="#758c96"/>
+          <path d="M21 19h89M21 27h89M21 35h89M21 43h89M21 51h89" stroke-width="3.8" opacity=".8" stroke="#475c68"/>
+          <path d="M126 1v70M148 1v70" stroke="#6a7781"/>
+          <path d="M136 13v8m0 5v8" stroke-width="4"/>
+          <circle cx="136" cy="51" r="6" fill="url(#steel-wash)"/>
+        </g>
+        <g transform="matrix(1.25 -.3375 0 1 148.75 109.765)">
+          <rect width="72" height="198" fill="#6a7781"/>
+          <path id="pc-face" d="M5 4h62v189H5Z" fill="url(#pc-front)"/>
+          <path d="M6 5h60M6 6v186" stroke="#e1dfce"/>
+          <ellipse cx="36" cy="22" rx="7" ry="10" fill="#53626c"/>
+          <path d="M36 15v6m-3-3a4 6 0 1 0 6 0" fill="none" stroke="#cadce0" stroke-width="2"/>
+          <rect id="pc-intake" x="11" y="40" width="50" height="145" rx="3" fill="#53626c"/>
+          <g opacity=".8">
+            <use href="#pc-fan" transform="translate(36 76) scale(.85 1.23)"/>
+            <use href="#pc-fan" transform="translate(36 148) scale(.85 1.23)"/>
+          </g>
+          <path d="M14 112h44" stroke="#86989e" stroke-width="1.8"/>
+        </g>
+
+        <!-- Открытая сторона. Комплектующие смещены вглубь по оси (1, −0.709). -->
+        <g transform="matrix(.875 .4725 0 1 14 37)">
+          <rect id="pc-frame" width="154" height="198" fill="url(#steel-wash)"/>
+          <rect x="7" y="7" width="140" height="184" rx="2" fill="#222e3b"/>
+          <path id="pc-back" d="M7 7h35v159L7 191Z" fill="url(#pc-cavity)"/>
+          <path d="M14 43l19-13m-19 22 19-13m-19 22 19-13m-19 22 14-10" stroke="#233945" stroke-width="3.3"/>
+          <path id="pc-floor" d="M7 191l35-25h105v25Z" fill="url(#steel-wash)"/>
+          <path d="M4 4h.1M150 4h.1M4 194h.1M150 194h.1" stroke-width="3"/>
+
+          <!-- Материнская плата, модули памяти и кулер -->
+          <rect id="pc-board" x="42" y="10" width="104" height="127" rx="2" fill="url(#solder-mask)"/>
+          <path d="M48 28V18h39l9 9v41L84 80H56m52-7v7l-8 8v26" fill="none" stroke="#efc48a" stroke-width="1"/>
+          <path d="M50 14h38v10H50Z" fill="url(#steel-wash)"/>
+          <path d="M55 15v7m7-7v7m7-7v7m7-7v7m7-7v7"/>
+          <g id="pc-dimm">
+            <path d="M100 25l10-7h6v55l-10 7h-6Z" fill="#ba894d"/>
+            <rect x="100" y="25" width="7" height="55" rx="1" fill="#efc48a"/>
+            <path d="M103 31v8m0 4v8m0 4v8m0 4v7" stroke-width="3"/>
+          </g>
+          <use href="#pc-dimm" x="18"/>
+          <path id="pc-heatsink" d="M30 39l24-17h44L74 39Z" fill="#cadce0"/>
+          <path d="M74 39l24-17v48L74 87Z" fill="#6a7781"/>
+          <path d="M80 37v44m6-48v44m6-48v44" stroke="#cadce0"/>
+          <rect x="30" y="39" width="44" height="48" rx="2" fill="#53626c"/>
+          <use href="#pc-fan" transform="translate(52 62) scale(.82 .96)"/>
+          <path d="M138 25v45m-90 49h48m-48 6h35" stroke="#efe8d5" stroke-width="3"/>
+          <path d="M138 52q6 6 3 33t0 48q2 20-20 27l-27 8" stroke-width="6" fill="none"/>
+          <path d="M138 51q6 6 3 33t0 48q2 20-20 27l-27 8" stroke="#afbdbe" fill="none"/>
+
+          <!-- Видеокарта и блок питания -->
+          <path id="pc-gpu" d="M12 107l32-22.68h91L103 107Z" fill="url(#solder-mask)"/>
+          <path id="pc-gpu-end" d="M103 107l32-22.68v20L103 127Z" fill="#53626c"/>
+          <path d="M12 107h91v20H12Z" fill="url(#steel-wash)"/>
+          <path d="M16 111h51l-9 12H16Zm61 0h21v12H68Z" fill="#222e3b"/>
+          <path d="M20 114h40m-40 3h37m-37 3h34m24-6h16m-19 5h19" stroke="#9ca9ad" stroke-width="1"/>
+          <path id="pc-psu" d="M13 151l32-22.68h70L83 151Z" fill="url(#steel-wash)"/>
+          <path id="pc-psu-end" d="M83 151l32-22.68v36L83 187Z" fill="#53626c"/>
+          <rect id="pc-psu-face" x="13" y="151" width="70" height="36" fill="#9ca9ad"/>
+          <rect x="18" y="156" width="34" height="26" rx="2" fill="#667b86"/>
+          <path d="M24 162h22m-22 7h22m-22 7h22" stroke-width="3"/>
+          <path d="M57 158h19v18H57Z" fill="#efe8d5"/>
+          <path d="M60 162h13m-13 4h8m-8 4h13" stroke-width="1"/>
+          <path d="M107 158q23-3 21-24t-15-20" stroke-width="6" fill="none"/>
+          <path d="M107 157q23-3 21-24t-15-20" stroke="#efc48a" fill="none"/>
+        </g>
+
+        <!-- Монитор -->
+        <g transform="matrix(1 -.27 0 1 258 88)">
+          <path d="M48 161h112l42 34v5H90l-42-34Z" fill="#53626c"/>
+          <path id="pc-base" d="M48 161h112l42 34H90Z" fill="url(#steel-wash)"/>
+          <path d="M100 140v36l10 8h32v-44Z" fill="#53626c"/>
+          <path id="pc-stand" d="M110 146h32v38h-32Z" fill="url(#steel-wash)"/>
+          <path d="M1 155l-9-7.3V-3q0-4 4-4h256l10 8" fill="url(#steel-wash)"/>
+          <path d="M-7-5.7l9 7.3" fill="none"/>
+          <rect id="pc-bezel" width="264" height="156" rx="4" fill="url(#pc-rim)"/>
+          <rect x="7" y="7" id="pc-screen" width="250" height="140" rx="1" fill="url(#pc-glass)"/>
+          <path d="M121 8h99L109 146H9Z" fill="#fff" opacity=".15" stroke="none"/>
+          <path d="M35 105l61-65m-33 60 43-44m95 72h37" stroke="#fcfff9" opacity=".77" stroke-width="3.3"/>
+          <path d="M244 151h6" stroke="#bfe0bc" stroke-width="2"/>
+        </g>
+
+        <!-- Клавиатура и мышь -->
+        <g transform="matrix(.96 -.2592 1 .54 253 302)">
+          <path d="M0 0v54l-6.43 6.17V6.17Z" fill="#53626c"/>
+          <path id="pc-keyboard" d="M0 54h202l-6.43 6.17h-202Z" fill="#222e3b"/>
+          <rect width="202" height="54" rx="3" fill="#6a7781"/>
+          <g transform="translate(5 4) scale(1.15 1.85)" stroke-width=".7">
+            <path d="M0 0h105v24H0ZM112 0h21v12h-21ZM112 20h21v4h-21ZM119 16h7v4h-7ZM140 0h28v24h-28Z" fill="url(#device-keys)" stroke="none"/>
+            <path d="M21 20h48v3H21ZM0 16h13v3H0ZM91 4h13v3H91ZM91 12h13v3H91Z" fill="#efe8d5"/>
+          </g>
+        </g>
+        <g transform="translate(518 251)">
+          <path d="M-26-7Q-28-17-12-18C5-20 29-6 27 7Q26 15 9 16Q2 16-4 12L-23 1Q-26-1-26-7Z" fill="#53626c"/>
+          <path id="pc-mouse" d="M-26-7Q-26-16-12-18C4-21 26-8 26 4Q26 10 17 11C8 12 6 2-6-2Z" fill="url(#steel-wash)"/>
+          <path d="M-15-17l18 8M-7-2Q-6-11 6-14" fill="none"/>
+          <path d="M-12-15q3-4 9 1l3 3q-2 3-7 0Z" fill="#53626c"/>
+        </g>
+        <g id="pc-edges" fill="none" stroke="#23313d"/>
+      </g>
+      <g id="device-laptop" stroke="#273643" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#pc-graphite)" data-pencil-seed="162057436">
+        <g stroke="none" fill="#1b2c3d" opacity=".21" filter="url(#pc-soft)">
+          <path d="M28 144l143-29 90 33-151 32Z"/>
+        </g>
+        <g data-shadow="34 144 109 178 28 -4 70 .45 111 178 243 151 18 -3 111 .58"/>
+        <g transform="matrix(1 -.2 0 1 37 40)">
+          <path d="M-2 103l-6-5L-17 1q0-4 5-4H128l6 4" fill="url(#steel-wash)" stroke-width="1.9"/>
+          <g transform="skewX(5.5) translate(-11 0)">
+            <rect x="0" y="0" width="146" height="103" rx="5" fill="url(#pc-rim)" stroke-width="2" data-hatch="1 0 1 103 18 -21 67 0.55 0 103 146 103 16 -19 72 0.48"/>
+            <rect x="6" y="7" width="134" height="87" rx="1.8" fill="url(#pc-glass)" stroke-width="1.6" data-hatch="6 11 6 94 32 -36 65 0.54 12 7 73 7 -30 33 38 0.32 138 28.75 138 94 -31 37 52 0.46 39.5 94 140 94 18 -18 59 0.38"/>
+            <path d="M70.32 8h45.56l-57.62 85h-45.56Z" fill="#fffeef33" stroke="none"/>
+            <path d="M24.76 67.03l33.5 -40.89m-20.1 38.28l17.42 -21.75" fill="none" stroke="#fffcf0" stroke-width="2.7"/>
+            <ellipse cx="73" cy="3.8" rx="1.1" ry="1.1" fill="#bfd2d3" stroke-width="0.45"/>
+            <path d="M16 98h112" fill="none" stroke="#809298" stroke-width="1.4"/>
+          </g>
+          <path d="M0 103h146l62 45v6H62L0 109Z" fill="url(#pc-front)" stroke-width="1.9" data-hatch="64 153 207 153 4 -7 98 .62"/>
+          <path d="M0 103h146l62 45H62Z" fill="url(#steel-wash)" stroke-width="1.8" data-hatch="4 104 145 104 22 15 75 .44 64 147 204 147 -14 -10 73 .29"/>
+          <g transform="matrix(1 0 1.38 1 14 107)">
+            <rect x="0" y="0" width="130" height="24" rx="1.5" fill="#374652" stroke-width="1"/>
+            <g id="laptop-row">
+              <g id="laptop-key">
+                <rect x="2" y="1" width="7.4" height="3.4" rx="0.6" fill="#cdd5ce" stroke-width="0.55"/>
+              </g>
+              <use href="#laptop-key" x="9.08"/>
+              <use href="#laptop-key" x="18.16"/>
+              <use href="#laptop-key" x="27.24"/>
+              <use href="#laptop-key" x="36.32"/>
+              <use href="#laptop-key" x="45.4"/>
+              <use href="#laptop-key" x="54.48"/>
+              <use href="#laptop-key" x="63.56"/>
+              <use href="#laptop-key" x="72.64"/>
+              <use href="#laptop-key" x="81.72"/>
+              <use href="#laptop-key" x="90.8"/>
+              <use href="#laptop-key" x="99.88"/>
+              <use href="#laptop-key" x="108.96"/>
+              <use href="#laptop-key" x="118.04"/>
+            </g>
+            <use href="#laptop-row" y="4.53"/>
+            <use href="#laptop-row" y="9.06"/>
+            <use href="#laptop-row" y="13.59"/>
+            <rect x="2" y="19.12" width="7" height="3.4" rx="0.6" fill="#cdd5ce" stroke-width="0.55"/>
+            <rect x="11" y="19.12" width="7" height="3.4" rx="0.6" fill="#cdd5ce" stroke-width="0.55"/>
+            <rect x="20" y="19.12" width="69" height="3.4" rx="0.6" fill="#cdd5ce" stroke-width="0.55"/>
+            <rect x="91" y="19.12" width="17" height="3.4" rx="0.6" fill="#cdd5ce" stroke-width="0.55"/>
+            <rect x="110" y="19.12" width="16" height="3.4" rx="0.6" fill="#cdd5ce" stroke-width="0.55"/>
+            <rect x="42" y="27" width="46" height="10" rx="1" fill="#aebabe" stroke-width="1"/>
+          </g>
+          <path d="M105 149h56M9 112l9 6m6 4 12 9m6 4 6 4" fill="none" stroke="#354653" stroke-width="2.2"/>
+          <path d="M68 150h27m87 0h17" fill="none" stroke="#f7efd5" stroke-width="1.4"/>
+        </g>
+      </g>
+      <g id="device-phone" stroke="#273643" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#pc-graphite)" data-pencil-seed="715302349">
+        <g stroke="none" fill="#1b2c3d" opacity=".21" filter="url(#pc-soft)">
+          <path d="M85 168l75-22 52 7-102 22Z"/>
+        </g>
+        <g data-shadow="103 170 171 157 36 2 81 .46"/>
+        <g transform="matrix(.95 -.154 0 .927 103 24)">
+          <path d="M0 150L-6 144Q-8 141-8 132V9Q-8-6 8-6H58Q65-6 69-2L75 5V136Z" fill="url(#pc-front)" stroke-width="1.8" data-hatch="-7 8 -7 137 8 -9 93 .7 3 -5 61 -5 -6 6 50 .35"/>
+          <path d="M-5 15v118" fill="none" stroke="#dce2d7" stroke-width="1.1"/>
+          <path d="M-7 21l7 5m-7 97 7 5" fill="none" stroke="#374652" stroke-width="0.9"/>
+          <rect x="-8" y="29" width="4" height="9" rx="1.6" fill="url(#steel-wash)" stroke-width="1.25"/>
+          <rect x="-8" y="47" width="4" height="16" rx="1.6" fill="url(#steel-wash)" stroke-width="1.25"/>
+          <rect x="-8" y="68" width="4" height="16" rx="1.6" fill="url(#steel-wash)" stroke-width="1.25"/>
+          <rect x="0" y="0" width="78" height="158" rx="13" fill="url(#pc-rim)" stroke-width="2.1" data-hatch="2 1 2 157 18 -21 101 0.55 1 157 77 157 16 -19 37 0.48"/>
+          <rect x="4.6" y="4.6" width="68.8" height="148.8" rx="10" fill="url(#pc-glass)" stroke-width="1.1" data-hatch="6 12 6 145 32 -35 83 .4 11 151 69 151 17 -24 47 .52 72 54 72 144 -20 21 50 .44 7 7 48 7 -12 17 28 .3"/>
+          <path d="M5 85L73 22v23L5 108Z" fill="#fffdf54a" stroke="none"/>
+          <path d="M14 82l42-43m-34 48 23-24" fill="none" stroke="#fffdf1" stroke-width="3.2"/>
+          <rect x="25" y="10" width="28" height="6" rx="3" fill="#263440" stroke-width="0.75"/>
+          <ellipse cx="48" cy="13" rx="1.8" ry="1.8" fill="#8ea5af" stroke-width="0.5"/>
+          <path d="M25 147h28" fill="none" stroke="#263440" stroke-width="2.6"/>
+          <path d="M9 4Q11 2 18 2h42M1 21v74" fill="none" stroke="#c7d8d9" stroke-width="0.85"/>
+        </g>
+      </g>
+      <g id="device-vr" stroke="#273643" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#pc-graphite)" data-pencil-seed="2084716617">
+        <g stroke="none" fill="#1b2c3d" opacity=".21" filter="url(#pc-soft)">
+          <path d="M20 127L136 91 256 126 141 168 43 147Z"/>
+        </g>
+        <g data-shadow="33 135 137 163 52 -8 76 .46 133 161 226 137 33 -4 83 .5"/>
+        <path d="M46 72C57 49 85 36 130 34C190 31 227 49 236 77L218 89C204 58 164 54 129 55C94 56 70 64 64 83Z" fill="url(#pc-rim)" stroke-width="2.1" data-hatch="51 59 183 31 -11 29 103 .59 197 37 234 74 -24 10 32 .43"/>
+        <path d="M54 65C85 28 198 30 222 61" stroke="#b6c3be" stroke-width="1.1" stroke-dasharray="4 3"/>
+        <path d="M167 35Q186 36 202 43Q233 54 237 82L219 91C221 63 194 43 167 35Z" fill="url(#steel-wash)" stroke-width="1.8" data-hatch="180 36 237 62 -7 23 47 .55"/>
+        <path d="M127 20Q145 10 168 18Q184 23 190 39L164 36Q157 23 127 20Z" fill="#455560" stroke-width="1.9"/>
+        <path d="M75 63C86 28 123 6 155 15L173 20C145 13 111 43 105 69Z" fill="url(#pc-front)" stroke-width="2.1" data-hatch="79 58 135 9 19 10 59 .4"/>
+        <path d="M80 61Q99 16 146 17M101 63Q117 28 151 21" stroke="#e4e2cd" stroke-width="1.1" stroke-dasharray="3.2 2.5"/>
+        <path d="M76 52L81 42L115 50L110 61Z" fill="url(#steel-wash)" stroke-width="1.7"/>
+        <path d="M82 49L110 56" stroke="#40535f" stroke-width="2.4"/>
+        <path d="M30 76Q42 54 74 58l83 10Q196 71 194 110l-13 26-96-22Z" fill="#34404e" stroke-width="2.1"/>
+        <g transform="matrix(1 .19 0 1 21 50)">
+          <path d="M22 5Q49-6 70-6h72q27 2 29 18v32q-1 18-34 29H16Z" fill="url(#steel-wash)" stroke-width="2.1" data-hatch="3 32 138 73 35 -18 78 .44 164 3 167 51 -19 29 44 .55"/>
+          <path d="M0 20Q0 4 19 4h105q18 0 18 17v39q-1 17-21 17H96Q86 77 80 69Q70 53 60 69Q54 77 44 77H18Q0 76 0 58Z" fill="url(#pc-top)" stroke-width="2.3" data-hatch="1 9 1 73 32 -34 56 .59 0 75 141 75 17 -21 80 .52 140 29 140 75 -16 22 32 .46"/>
+          <rect x="9" y="13" width="122" height="42" rx="17" fill="url(#pc-rim)" stroke-width="1.8" data-hatch="11 17 11 51 17 -21 22 .56 26 52 125 52 22 -29 68 .54"/>
+          <ellipse cx="26" cy="33" rx="10" ry="10" fill="#243443" stroke-width="1.5"/>
+          <ellipse cx="26" cy="33" rx="6" ry="6" fill="#7f9caa" stroke-width="1"/>
+          <ellipse cx="24" cy="31" rx="2.4" ry="2.4" fill="#f9f2dc" stroke="none"/>
+          <ellipse cx="114" cy="33" rx="10" ry="10" fill="#243443" stroke-width="1.5"/>
+          <ellipse cx="114" cy="33" rx="6" ry="6" fill="#7f9caa" stroke-width="1"/>
+          <ellipse cx="112" cy="31" rx="2.4" ry="2.4" fill="#f9f2dc" stroke="none"/>
+          <path d="M52 44l21-24M65 42l12-14" fill="none" stroke="#ebf3f1" stroke-width="2.6"/>
+          <ellipse cx="17" cy="64" rx="2" ry="2" fill="#374652" stroke-width="1"/>
+          <ellipse cx="124" cy="64" rx="2" ry="2" fill="#374652" stroke-width="1"/>
+        </g>
+        <path d="M171 101l46-17 14 13-54 25Z" stroke-width="1.6" fill="#5c6b77"/>
+        <path d="M169 93l50-21q16-5 21 8t-11 19l-54 18Z" fill="url(#pc-top)" stroke-width="2" data-hatch="171 112 232 94 4 -17 52 .53"/>
+        <ellipse cx="224" cy="86" rx="8" ry="8" fill="url(#steel-wash)" stroke-width="1.7"/>
+        <ellipse cx="224" cy="86" rx="4" ry="4" fill="#374652" stroke-width="1"/>
+      </g>
+      <g id="device-mcu" stroke="#273643" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#pc-graphite)" data-pencil-seed="368214681">
+        <g stroke="none" fill="#1b2c3d" opacity=".21" filter="url(#pc-soft)">
+          <path d="M17 97L182 39 259 105 90 166Z"/>
+        </g>
+        <g data-shadow="22 99 80 160 22 -5 90 .52 80 162 245 102 19 -1 117 .57"/>
+        <g transform="matrix(0.5 0.54501 0 0.77715 20 91.89142)">
+          <rect x="0" y="0" width="121" height="4" rx="0" fill="#344d4d" stroke-width="1.95"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0 0.77715 80.5 157.83732)">
+          <rect x="0" y="0" width="189" height="4" rx="0" fill="#405453" stroke-width="1.95"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 20 91.89142)">
+          <rect x="0" y="0" width="189" height="121" rx="0" fill="url(#solder-mask)" stroke-width="1.95" data-hatch="1 0 1 120 18 -21 78 0.55 0 120 188 120 16 -19 92 0.48"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 20 91.89142)">
+          <ellipse cx="10" cy="10" rx="5" ry="5" fill="#edbb74" stroke-width="1.1"/>
+          <ellipse cx="10" cy="10" rx="3.2" ry="3.2" fill="#263440" stroke-width="0.8"/>
+          <ellipse cx="179" cy="10" rx="5" ry="5" fill="#edbb74" stroke-width="1.1"/>
+          <ellipse cx="179" cy="10" rx="3.2" ry="3.2" fill="#263440" stroke-width="0.8"/>
+          <ellipse cx="10" cy="111" rx="5" ry="5" fill="#edbb74" stroke-width="1.1"/>
+          <ellipse cx="10" cy="111" rx="3.2" ry="3.2" fill="#263440" stroke-width="0.8"/>
+          <ellipse cx="179" cy="111" rx="5" ry="5" fill="#edbb74" stroke-width="1.1"/>
+          <ellipse cx="179" cy="111" rx="3.2" ry="3.2" fill="#263440" stroke-width="0.8"/>
+          <path d="M18 22h43l15 15h37l16-16h40M28 44h26l16 16h32M95 50l22-22h32M85 65l30 30h39l15-15h9M44 97h18l21-21M48 40V21m6 18V21M62 82l14-14v-5M81 104v-6l21-21h20l13 13h31M35 67h26l9-9m46 1h27l16-16h16" fill="none" stroke="#e6d5a6" stroke-width="1.27"/>
+          <path d="M130 102v-20l-15-15" fill="none" stroke="#e0d4ae" stroke-width="1.2"/>
+          <path d="M135 102v-20l-15-15" fill="none" stroke="#e0d4ae" stroke-width="1.2"/>
+          <path d="M140 102v-20l-15-15" fill="none" stroke="#e0d4ae" stroke-width="1.2"/>
+          <rect x="60" y="21" width="7" height="4" rx="1" fill="url(#steel-wash)" stroke-width="0.8"/>
+          <rect x="71" y="21" width="7" height="4" rx="1" fill="#e58867" stroke-width="0.8"/>
+          <rect x="82" y="21" width="7" height="4" rx="1" fill="url(#steel-wash)" stroke-width="0.8"/>
+          <rect x="93" y="21" width="7" height="4" rx="1" fill="url(#steel-wash)" stroke-width="0.8"/>
+          <rect x="104" y="21" width="7" height="4" rx="1" fill="url(#steel-wash)" stroke-width="0.8"/>
+        </g>
+        <g transform="matrix(0.5 0.54501 0 0.77715 40.18653 76.58354)">
+          <rect x="0" y="0" width="11" height="14" rx="0" fill="#273c44" stroke-width="1.35"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0 0.77715 45.68653 82.57862)">
+          <rect x="0" y="0" width="153" height="14" rx="0" fill="#31414b" stroke-width="1.35"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 40.18653 76.58354)">
+          <rect x="0" y="0" width="153" height="11" rx="0" fill="#455966" stroke-width="1.35"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0 0.77715 45.68653 82.57862)">
+          <g id="mcu-header-side">
+            <g id="mcu-socket-side">
+              <path d="M0 1v12" fill="none" stroke="#202f3b" stroke-width="0.85"/>
+            </g>
+            <use href="#mcu-socket-side" x="9.55"/>
+            <use href="#mcu-socket-side" x="19.1"/>
+            <use href="#mcu-socket-side" x="28.65"/>
+            <use href="#mcu-socket-side" x="38.2"/>
+            <use href="#mcu-socket-side" x="47.75"/>
+            <use href="#mcu-socket-side" x="57.3"/>
+            <use href="#mcu-socket-side" x="66.85"/>
+            <use href="#mcu-socket-side" x="76.4"/>
+            <use href="#mcu-socket-side" x="85.95"/>
+            <use href="#mcu-socket-side" x="95.5"/>
+            <use href="#mcu-socket-side" x="105.05"/>
+            <use href="#mcu-socket-side" x="114.6"/>
+            <use href="#mcu-socket-side" x="124.15"/>
+            <use href="#mcu-socket-side" x="133.7"/>
+            <use href="#mcu-socket-side" x="143.25"/>
+          </g>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 40.18653 76.58354)">
+          <g id="mcu-header-top">
+            <g id="mcu-socket-top">
+              <rect x="2.1" y="2.2" width="5.35" height="6.25" rx="0.6" fill="#16242c" stroke-width="0.85"/>
+            </g>
+            <use href="#mcu-socket-top" x="9.55"/>
+            <use href="#mcu-socket-top" x="19.1"/>
+            <use href="#mcu-socket-top" x="28.65"/>
+            <use href="#mcu-socket-top" x="38.2"/>
+            <use href="#mcu-socket-top" x="47.75"/>
+            <use href="#mcu-socket-top" x="57.3"/>
+            <use href="#mcu-socket-top" x="66.85"/>
+            <use href="#mcu-socket-top" x="76.4"/>
+            <use href="#mcu-socket-top" x="85.95"/>
+            <use href="#mcu-socket-top" x="95.5"/>
+            <use href="#mcu-socket-top" x="105.05"/>
+            <use href="#mcu-socket-top" x="114.6"/>
+            <use href="#mcu-socket-top" x="124.15"/>
+            <use href="#mcu-socket-top" x="133.7"/>
+            <use href="#mcu-socket-top" x="143.25"/>
+          </g>
+        </g>
+        <path d="M120.18 76.48L164.61 83.98L155.42 110.44L151.48 112.38L108.98 105.22Z" fill="#192931" stroke-width="0" stroke="none" opacity=".47"/>
+        <g id="mcu-pin-back">
+          <path d="M122.48 77.65L124.99 78.08L127.16 72.97L124.65 72.55Z" fill="#ae8652" stroke-width="0.62" stroke="#43392f"/>
+          <path d="M123.64 74.61L126.15 75.03L127.02 72.99L124.51 72.57Z" fill="#f0bf78" stroke-width="0.5" stroke="#43392f"/>
+          <path d="M123.64 74.61L126.15 75.03L126.02 72.69L123.51 72.27Z" fill="#cf9151" stroke-width="0.65" stroke="#43392f"/>
+          <path d="M122.53 74.27L125.04 74.69L126.02 72.69L123.51 72.27Z" fill="#f5d9a0" stroke-width="0.6" stroke="#43392f"/>
+        </g>
+        <use href="#mcu-pin-back" x="3.86372" y="0.65152"/>
+        <use href="#mcu-pin-back" x="7.72744" y="1.30304"/>
+        <use href="#mcu-pin-back" x="11.59116" y="1.95456"/>
+        <use href="#mcu-pin-back" x="15.45488" y="2.60608"/>
+        <use href="#mcu-pin-back" x="19.3186" y="3.2576"/>
+        <use href="#mcu-pin-back" x="23.18232" y="3.90912"/>
+        <use href="#mcu-pin-back" x="27.04604" y="4.56064"/>
+        <use href="#mcu-pin-back" x="30.90976" y="5.21216"/>
+        <use href="#mcu-pin-back" x="34.77348" y="5.86368"/>
+        <g id="mcu-pin-left">
+          <path d="M120.64 78.32L119.97 79.9L111.85 78.53L112.53 76.95Z" fill="#ae8652" stroke-width="0.62" stroke="#43392f"/>
+          <path d="M116.29 77.28L115.62 78.86L112.38 78.31L113.06 76.73Z" fill="#f0bf78" stroke-width="0.5" stroke="#43392f"/>
+          <path d="M116.29 77.28L115.62 78.86L116.1 76.3L116.78 74.72Z" fill="#cf9151" stroke-width="0.65" stroke="#43392f"/>
+          <path d="M120.45 75.02L119.77 76.6L116.1 76.3L116.78 74.72Z" fill="#f5d9a0" stroke-width="0.6" stroke="#43392f"/>
+        </g>
+        <use href="#mcu-pin-left" x="-1.03528" y="2.43152"/>
+        <use href="#mcu-pin-left" x="-2.07056" y="4.86304"/>
+        <use href="#mcu-pin-left" x="-3.10584" y="7.29456"/>
+        <use href="#mcu-pin-left" x="-4.14112" y="9.72608"/>
+        <use href="#mcu-pin-left" x="-5.1764" y="12.1576"/>
+        <use href="#mcu-pin-left" x="-6.21168" y="14.58912"/>
+        <use href="#mcu-pin-left" x="-7.24696" y="17.02064"/>
+        <use href="#mcu-pin-left" x="-8.28224" y="19.45216"/>
+        <use href="#mcu-pin-left" x="-9.31752" y="21.88368"/>
+        <path d="M108.79 102.14L151.29 109.31L151.29 104.88L108.79 97.71Z" fill="#18232d" stroke-width="1.2" stroke="#192931"/>
+        <path d="M162.68 82.56L151.29 109.31L151.29 104.88L162.68 78.13Z" fill="#354853" stroke-width="1.1" stroke="#192931"/>
+        <path d="M108.79 97.71L151.29 104.88L150.59 103.02L110.02 96.18Z" fill="#586774" stroke-width="0.7" stroke="#192931"/>
+        <path d="M162.68 78.13L151.29 104.88L150.59 103.02L161.46 77.49Z" fill="#2b3844" stroke-width="0.7" stroke="#192931"/>
+        <path d="M109.76 99.27L151.29 106.28L162.42 80.14" stroke="#596975" stroke-width="0.55"/>
+        <g id="mcu-pin-front">
+          <path d="M111.71 102.94L114.22 103.36L112.05 108.47L109.54 108.05Z" fill="#ae8652" stroke-width="0.62" stroke="#43392f"/>
+          <path d="M110.55 105.37L113.06 105.79L112.19 107.83L109.68 107.4Z" fill="#f0bf78" stroke-width="0.5" stroke="#43392f"/>
+          <path d="M110.55 105.37L113.06 105.79L113.19 102.84L110.68 102.42Z" fill="#ad7743" stroke-width="0.65" stroke="#43392f"/>
+          <path d="M111.66 99.8L114.17 100.22L113.19 102.84L110.68 102.42Z" fill="#f5d9a0" stroke-width="0.6" stroke="#43392f"/>
+        </g>
+        <use href="#mcu-pin-front" x="3.86372" y="0.65152"/>
+        <use href="#mcu-pin-front" x="7.72744" y="1.30304"/>
+        <use href="#mcu-pin-front" x="11.59116" y="1.95456"/>
+        <use href="#mcu-pin-front" x="15.45488" y="2.60608"/>
+        <use href="#mcu-pin-front" x="19.3186" y="3.2576"/>
+        <use href="#mcu-pin-front" x="23.18232" y="3.90912"/>
+        <use href="#mcu-pin-front" x="27.04604" y="4.56064"/>
+        <use href="#mcu-pin-front" x="30.90976" y="5.21216"/>
+        <use href="#mcu-pin-front" x="34.77348" y="5.86368"/>
+        <g id="mcu-pin-right">
+          <path d="M160.82 85.1L160.15 86.68L168.26 88.05L168.94 86.46Z" fill="#ae8652" stroke-width="0.62" stroke="#43392f"/>
+          <path d="M165.17 85.52L164.5 87.1L167.73 87.64L168.41 86.06Z" fill="#f0bf78" stroke-width="0.5" stroke="#43392f"/>
+          <path d="M165.17 85.52L164.5 87.1L164.01 84.38L164.69 82.79Z" fill="#cf9151" stroke-width="0.65" stroke="#43392f"/>
+          <path d="M161.02 81.86L160.34 83.45L164.01 84.38L164.69 82.79Z" fill="#f5d9a0" stroke-width="0.6" stroke="#43392f"/>
+        </g>
+        <use href="#mcu-pin-right" x="-1.03528" y="2.43152"/>
+        <use href="#mcu-pin-right" x="-2.07056" y="4.86304"/>
+        <use href="#mcu-pin-right" x="-3.10584" y="7.29456"/>
+        <use href="#mcu-pin-right" x="-4.14112" y="9.72608"/>
+        <use href="#mcu-pin-right" x="-5.1764" y="12.1576"/>
+        <use href="#mcu-pin-right" x="-6.21168" y="14.58912"/>
+        <use href="#mcu-pin-right" x="-7.24696" y="17.02064"/>
+        <use href="#mcu-pin-right" x="-8.28224" y="19.45216"/>
+        <use href="#mcu-pin-right" x="-9.31752" y="21.88368"/>
+        <g transform="matrix(.96593 .16288 -.25882 .60788 135.73651 86.83)">
+          <rect x="-21" y="-21" width="42" height="42" rx="1.6" fill="#485865" stroke-width="1.4" data-hatch="-20 -21 -20 21 18 -21 27 0.55 -21 21 21 21 16 -19 21 0.48"/>
+          <path d="M-20 17V-20H19" stroke="#829198" stroke-width="1"/>
+          <ellipse cx="-15.5" cy="-15.5" rx="2.3" ry="2.3" fill="#1f2b36" stroke="#a1aaac" stroke-width=".8"/>
+          <path d="M-10-6h23m-23 6h14m-14 5h21" stroke="#d2d7c9" stroke-width="1.3"/>
+        </g>
+        <g transform="matrix(0.5 0.54501 0 0.77715 163.80573 58.95874)">
+          <rect x="0" y="0" width="23" height="6" rx="0" fill="#697f81" stroke-width="1.35"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0 0.77715 175.30573 71.49391)">
+          <rect x="0" y="0" width="23" height="6" rx="0" fill="#374652" stroke-width="1.35"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 163.80573 58.95874)">
+          <rect x="0" y="0" width="23" height="23" rx="0" fill="url(#steel-wash)" stroke-width="1.35"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 179.51503 60.83058)">
+          <ellipse cx="0" cy="0" rx="8" ry="8" fill="#c96e52" stroke-width="1.6"/>
+          <path d="M-4-3q5-4 8 0" fill="none" stroke="#f6c1a3" stroke-width="1.2"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 180.43971 82.23439)">
+          <rect x="0" y="0" width="9" height="6" rx="1" fill="#fed468" stroke-width="1"/>
+          <rect x="13" y="0" width="9" height="6" rx="1" fill="#f9f2dc" stroke-width="1"/>
+          <rect x="0" y="11" width="9" height="6" rx="1" fill="#f9f2dc" stroke-width="1"/>
+          <rect x="13" y="11" width="9" height="6" rx="1" fill="#f9f2dc" stroke-width="1"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 73.14102 98.69314)">
+          <rect x="0" y="0" width="22" height="11" rx="5" fill="url(#steel-wash)" stroke-width="1.4"/>
+          <rect x="3" y="2" width="16" height="7" rx="3" fill="#bdcbcc" stroke-width="1.1"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 88.00704 114.41583)">
+          <ellipse cx="0" cy="0" rx="7.3" ry="7.3" fill="#263440" stroke-width="1.15"/>
+        </g>
+        <path d="M84.36 118.39v-10.9h14.6v10.9q-7 8-14.6 0Z" fill="#465760" stroke-width="1.3"/>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 88.00704 103.53579)">
+          <ellipse cx="0" cy="0" rx="7.3" ry="7.3" fill="url(#steel-wash)" stroke-width="1.3"/>
+          <path d="M-4.5 0h9M0-4.5v9" fill="none" stroke="#374652" stroke-width="1"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 102.72947 109.06661)">
+          <ellipse cx="0" cy="0" rx="7.3" ry="7.3" fill="#263440" stroke-width="1.15"/>
+        </g>
+        <path d="M99.08 113.04v-10.9h14.6v10.9q-7 8-14.6 0Z" fill="#465760" stroke-width="1.3"/>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 102.72947 98.18657)">
+          <ellipse cx="0" cy="0" rx="7.3" ry="7.3" fill="url(#steel-wash)" stroke-width="1.3"/>
+          <path d="M-4.5 0h9M0-4.5v9" fill="none" stroke="#374652" stroke-width="1"/>
+        </g>
+        <g transform="matrix(0.5 0.54501 0 0.77715 25.0718 89.61452)">
+          <rect x="0" y="0" width="32" height="23" rx="0" fill="#657982" stroke-width="1.9"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0 0.77715 41.0718 107.05476)">
+          <rect x="0" y="0" width="36" height="23" rx="0" fill="#829196" stroke-width="1.9"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 25.0718 89.61452)">
+          <rect x="0" y="0" width="36" height="32" rx="0" fill="url(#steel-wash)" stroke-width="1.9" data-hatch="0 4 0 30 25 -9 23 .39"/>
+        </g>
+        <g transform="matrix(0.5 0.54501 0 0.77715 25.0718 89.61452)">
+          <rect x="3" y="3" width="26" height="17" rx="1.5" fill="#21313f" stroke-width="1.4"/>
+          <rect x="6" y="10" width="20" height="6" rx="0.5" fill="#e3dbc3" stroke-width="1.1"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0 0.77715 41.0718 107.05476)">
+          <path d="M4 18L14 3M8 19L19 2M18 19L28 3" fill="none" stroke="#677580" stroke-width="1.2"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 25.0718 89.61452)">
+          <rect x="12" y="5" width="7" height="4" rx="0.55" fill="#374652" stroke-width="1"/>
+          <rect x="12" y="23" width="7" height="4" rx="0.55" fill="#374652" stroke-width="1"/>
+        </g>
+        <g transform="matrix(0.5 0.54501 0 0.77715 56.0359 121.43987)">
+          <rect x="0" y="0" width="20" height="19" rx="0" fill="#2b3944" stroke-width="1.6"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0 0.77715 66.0359 132.34002)">
+          <rect x="0" y="0" width="29" height="19" rx="0" fill="#344653" stroke-width="1.6"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 56.0359 121.43987)">
+          <rect x="0" y="0" width="29" height="20" rx="0" fill="#495967" stroke-width="1.6"/>
+        </g>
+        <g transform="matrix(0.5 0.54501 0 0.77715 56.0359 121.43987)">
+          <ellipse cx="10" cy="9.5" rx="8.4" ry="8.4" fill="url(#steel-wash)" stroke-width="1.35"/>
+          <ellipse cx="10" cy="9.5" rx="6" ry="6" fill="#263440" stroke-width="1.2"/>
+          <ellipse cx="10" cy="9.5" rx="1.65" ry="1.65" fill="#edbb74" stroke-width="0.55"/>
+        </g>
+        <g transform="matrix(0.5 0.54501 0 0.77715 91.18653 132.1743)">
+          <rect x="0" y="0" width="11" height="14" rx="0" fill="#273c44" stroke-width="1.35"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0 0.77715 96.68653 138.16938)">
+          <rect x="0" y="0" width="153" height="14" rx="0" fill="#31414b" stroke-width="1.35"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 91.18653 132.1743)">
+          <rect x="0" y="0" width="153" height="11" rx="0" fill="#455966" stroke-width="1.35"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0 0.77715 96.68653 138.16938)">
+          <use href="#mcu-header-side"/>
+        </g>
+        <g transform="matrix(0.86603 -0.31466 0.5 0.54501 91.18653 132.1743)">
+          <use href="#mcu-header-top"/>
+        </g>
+      </g>
+      <g id="device-ram" stroke="#273643" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#pc-graphite)" data-pencil-seed="38424306">
+        <g stroke="none" fill="#1b2c3d" opacity=".21" filter="url(#pc-soft)">
+          <path d="M16 139l229-38 21 4-230 40Z"/>
+        </g>
+        <g data-shadow="26 139 247 104 18 2 156 .49"/>
+        <g transform="matrix(.97 -.154 0 .96 20 80)">
+          <g transform="translate(-3 -2.8)">
+            <path d="M0 0h239v15q-6 4 0 8v14q-6 4 0 8v14H118v-6h-6v6H0V45q6-4 0-8V23q6-4 0-8Z" fill="#436454" stroke-width="1.7"/>
+          </g>
+          <path d="M-3-2.8H236l3 2.8H0v59l-3-2.8V43q6-4 0-8V21q6-4 0-8Z" fill="#90af93" stroke-width="1.3"/>
+          <path d="M0 0h239v15q-6 4 0 8v14q-6 4 0 8v14H118v-6h-6v6H0V45q6-4 0-8V23q6-4 0-8Z" fill="url(#solder-mask)" stroke-width="1.9" data-hatch="1 0 1 58 18 -21 38 0.55 0 58 238 58 16 -19 117 0.48"/>
+          <path d="M4 9H37l6 6h18m5 17h78l8 8h71M7 45H31l6-5H134m-8-33h35l9 8h52" fill="none" stroke="#c6cf9f" stroke-width="1.05"/>
+          <g transform="translate(10 12)">
+            <path d="M0 0H21l2 2v29H2l-2-2Z" fill="#141e27" stroke-width="1"/>
+            <rect x="2" y="2" width="21" height="29" rx="1" fill="url(#pc-rim)" stroke-width="1.25" data-hatch="3 29 22 29 10 -17 14 .6"/>
+            <g id="ram-details">
+              <path d="M6 8h12M6 12h8" fill="none" stroke="#bfc3b2" stroke-width="1.15"/>
+              <ellipse cx="7" cy="26" rx="1.25" ry="1.25" fill="#f9f2dc" stroke="none"/>
+              <rect x="6" y="-7" width="4.4" height="3.3" rx="0.25" fill="#edbb74" stroke-width="0.65"/>
+              <rect x="14" y="-7" width="4.4" height="3.3" rx="0.25" fill="#edbb74" stroke-width="0.65"/>
+            </g>
+          </g>
+          <g transform="translate(37.5 12)">
+            <path d="M0 0H21l2 2v29H2l-2-2Z" fill="#141e27" stroke-width="1"/>
+            <rect x="2" y="2" width="21" height="29" rx="1" fill="url(#pc-rim)" stroke-width="1.25" data-hatch="3 29 22 29 10 -17 14 .6"/>
+            <use href="#ram-details"/>
+          </g>
+          <g transform="translate(65 12)">
+            <path d="M0 0H21l2 2v29H2l-2-2Z" fill="#141e27" stroke-width="1"/>
+            <rect x="2" y="2" width="21" height="29" rx="1" fill="url(#pc-rim)" stroke-width="1.25" data-hatch="3 29 22 29 10 -17 14 .6"/>
+            <use href="#ram-details"/>
+          </g>
+          <g transform="translate(92.5 12)">
+            <path d="M0 0H21l2 2v29H2l-2-2Z" fill="#141e27" stroke-width="1"/>
+            <rect x="2" y="2" width="21" height="29" rx="1" fill="url(#pc-rim)" stroke-width="1.25" data-hatch="3 29 22 29 10 -17 14 .6"/>
+            <use href="#ram-details"/>
+          </g>
+          <g transform="translate(120 12)">
+            <path d="M0 0H21l2 2v29H2l-2-2Z" fill="#141e27" stroke-width="1"/>
+            <rect x="2" y="2" width="21" height="29" rx="1" fill="url(#pc-rim)" stroke-width="1.25" data-hatch="3 29 22 29 10 -17 14 .6"/>
+            <use href="#ram-details"/>
+          </g>
+          <g transform="translate(147.5 12)">
+            <path d="M0 0H21l2 2v29H2l-2-2Z" fill="#141e27" stroke-width="1"/>
+            <rect x="2" y="2" width="21" height="29" rx="1" fill="url(#pc-rim)" stroke-width="1.25" data-hatch="3 29 22 29 10 -17 14 .6"/>
+            <use href="#ram-details"/>
+          </g>
+          <g transform="translate(175 12)">
+            <path d="M0 0H21l2 2v29H2l-2-2Z" fill="#141e27" stroke-width="1"/>
+            <rect x="2" y="2" width="21" height="29" rx="1" fill="url(#pc-rim)" stroke-width="1.25" data-hatch="3 29 22 29 10 -17 14 .6"/>
+            <use href="#ram-details"/>
+          </g>
+          <g transform="translate(202.5 12)">
+            <path d="M0 0H21l2 2v29H2l-2-2Z" fill="#141e27" stroke-width="1"/>
+            <rect x="2" y="2" width="21" height="29" rx="1" fill="url(#pc-rim)" stroke-width="1.25" data-hatch="3 29 22 29 10 -17 14 .6"/>
+            <use href="#ram-details"/>
+          </g>
+          <g id="ram-pads">
+            <g id="ram-pad">
+              <rect x="2.8" y="50" width="3.2" height="8" rx="0.35" fill="#f3c274" stroke-width="0.48"/>
+            </g>
+            <use href="#ram-pad" x="3.91"/>
+            <use href="#ram-pad" x="7.82"/>
+            <use href="#ram-pad" x="11.73"/>
+            <use href="#ram-pad" x="15.64"/>
+            <use href="#ram-pad" x="19.55"/>
+            <use href="#ram-pad" x="23.46"/>
+            <use href="#ram-pad" x="27.37"/>
+            <use href="#ram-pad" x="31.28"/>
+            <use href="#ram-pad" x="35.19"/>
+          </g>
+          <use href="#ram-pads" x="39.1"/>
+          <use href="#ram-pad" x="78.2"/>
+          <use href="#ram-pad" x="82.11"/>
+          <use href="#ram-pad" x="86.02"/>
+          <use href="#ram-pad" x="89.93"/>
+          <use href="#ram-pad" x="93.84"/>
+          <use href="#ram-pad" x="97.75"/>
+          <use href="#ram-pad" x="101.66"/>
+          <use href="#ram-pad" x="105.57"/>
+          <use href="#ram-pads" x="117.3"/>
+          <use href="#ram-pads" x="156.4"/>
+          <use href="#ram-pads" x="195.5"/>
+          <path d="M4 48h105m12 0h113" fill="none" stroke="#243b37" stroke-width="1.3"/>
+          <path d="M6 2h7L6 7Z" fill="#f9f2dc" stroke="none"/>
+        </g>
+      </g>
+      <g id="device-psu" stroke="#273643" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#pc-graphite)" data-pencil-seed="126718551">
+        <g stroke="none" fill="#1b2c3d" opacity=".21" filter="url(#pc-soft)">
+          <path d="M35 123l115-42 102 55-127 42Z"/>
+        </g>
+        <g data-shadow="43 124 115 172 32 -4 87 .53 114 172 232 136 22 -2 93 .53"/>
+        <g transform="matrix(0.5449 0.35329 0 0.84646 39 49.05122)">
+          <rect x="0" y="0" width="140" height="85" rx="0" fill="url(#pc-rim)" stroke-width="2.3"/>
+        </g>
+        <g transform="matrix(0.77819 -0.24738 0 0.84646 115.28567 98.51223)">
+          <rect x="0" y="0" width="150" height="85" rx="0" fill="#72828b" stroke-width="2.3"/>
+        </g>
+        <g transform="matrix(0.77819 -0.24738 0.5449 0.35329 39 49.05122)">
+          <rect x="0" y="0" width="150" height="140" rx="0" fill="url(#pc-front)" stroke-width="2.3" data-hatch="0 4 0 136 28 -23 89 .53 5 138 148 138 19 -21 100 .52"/>
+        </g>
+        <g transform="matrix(0.77819 -0.24738 0.5449 0.35329 39 49.05122)">
+          <ellipse cx="75" cy="70" rx="63" ry="63" fill="#4a5862" stroke-width="2.5"/>
+          <ellipse cx="75" cy="70" rx="60" ry="60" fill="#263440" stroke-width="1.7"/>
+          <use href="#pc-fan" transform="translate(75 70) scale(2.14)"/>
+          <ellipse cx="75" cy="70" rx="15" ry="15" fill="none" stroke="#293843" stroke-width="4.4"/>
+          <ellipse cx="75" cy="70" rx="15" ry="15" fill="none" stroke="#dce1ce" stroke-width="1.6"/>
+          <ellipse cx="75" cy="70" rx="24" ry="24" fill="none" stroke="#293843" stroke-width="4.4"/>
+          <ellipse cx="75" cy="70" rx="24" ry="24" fill="none" stroke="#dce1ce" stroke-width="1.6"/>
+          <ellipse cx="75" cy="70" rx="33" ry="33" fill="none" stroke="#293843" stroke-width="4.4"/>
+          <ellipse cx="75" cy="70" rx="33" ry="33" fill="none" stroke="#dce1ce" stroke-width="1.6"/>
+          <ellipse cx="75" cy="70" rx="42" ry="42" fill="none" stroke="#293843" stroke-width="4.4"/>
+          <ellipse cx="75" cy="70" rx="42" ry="42" fill="none" stroke="#dce1ce" stroke-width="1.6"/>
+          <ellipse cx="75" cy="70" rx="51" ry="51" fill="none" stroke="#293843" stroke-width="4.4"/>
+          <ellipse cx="75" cy="70" rx="51" ry="51" fill="none" stroke="#dce1ce" stroke-width="1.6"/>
+          <path d="M33 27l84 86M33 113l84-86" fill="none" stroke="#263440" stroke-width="4.6"/>
+          <path d="M33 27l84 86M33 113l84-86" fill="none" stroke="#e2dccb" stroke-width="1.65"/>
+          <ellipse cx="75" cy="70" rx="11" ry="11" fill="url(#pc-front)" stroke-width="1.8"/>
+          <ellipse cx="75" cy="70" rx="6" ry="6" fill="url(#steel-wash)" stroke-width="1.55"/>
+          <ellipse cx="10" cy="10" rx="3.6" ry="3.6" fill="#cad0c8" stroke-width="0.9"/>
+          <path d="M7.84 10.5l4.32-1" fill="none" stroke="#313b46" stroke-width="0.85"/>
+          <ellipse cx="140" cy="10" rx="3.6" ry="3.6" fill="#cad0c8" stroke-width="0.9"/>
+          <path d="M137.84 10.5l4.32-1" fill="none" stroke="#313b46" stroke-width="0.85"/>
+          <ellipse cx="10" cy="130" rx="3.6" ry="3.6" fill="#cad0c8" stroke-width="0.9"/>
+          <path d="M7.84 130.5l4.32-1" fill="none" stroke="#313b46" stroke-width="0.85"/>
+          <ellipse cx="140" cy="130" rx="3.6" ry="3.6" fill="#cad0c8" stroke-width="0.9"/>
+          <path d="M137.84 130.5l4.32-1" fill="none" stroke="#313b46" stroke-width="0.85"/>
+        </g>
+        <g transform="matrix(0.5449 0.35329 0 0.84646 39 49.05122)">
+          <rect x="0" y="0" width="140" height="85" rx="0" fill="url(#pc-rim)" stroke-width="2.1" data-hatch="1 0 1 84 18 -21 55 0.55 0 84 139 84 16 -19 68 0.48"/>
+          <path d="M2 5h135m-135 74h135" fill="none" stroke="#9da8ac" stroke-width="1.3"/>
+          <rect x="19" y="18" width="102" height="49" rx="1.6" fill="#d8d7bf" stroke-width="1.6" data-hatch="21 20 21 65 31 -22 27 .42"/>
+          <rect x="24" y="23" width="92" height="8" rx="1" fill="#5d6b6a" stroke-width="0.85"/>
+          <path d="M25 38h89M25 44h89M25 50h89M25 56h89M44 34v27m21-27v27m21-27v27M104 34v27" fill="none" stroke="#576766" stroke-width="1.35"/>
+          <ellipse cx="8" cy="11" rx="2.35" ry="2.35" fill="#cad0c8" stroke-width="0.9"/>
+          <path d="M6.59 11.5l2.82-1" fill="none" stroke="#313b46" stroke-width="0.85"/>
+          <ellipse cx="132" cy="11" rx="2.35" ry="2.35" fill="#cad0c8" stroke-width="0.9"/>
+          <path d="M130.59 11.5l2.82-1" fill="none" stroke="#313b46" stroke-width="0.85"/>
+          <ellipse cx="8" cy="73" rx="2.35" ry="2.35" fill="#cad0c8" stroke-width="0.9"/>
+          <path d="M6.59 73.5l2.82-1" fill="none" stroke="#313b46" stroke-width="0.85"/>
+          <ellipse cx="132" cy="73" rx="2.35" ry="2.35" fill="#cad0c8" stroke-width="0.9"/>
+          <path d="M130.59 73.5l2.82-1" fill="none" stroke="#313b46" stroke-width="0.85"/>
+        </g>
+        <g transform="matrix(0.77819 -0.24738 0 0.84646 115.28567 98.51223)">
+          <rect x="0" y="0" width="150" height="85" rx="0" fill="url(#pc-front)" stroke-width="2.1" data-hatch="1 0 1 85 18 -21 55 0.55 0 85 150 85 16 -19 74 0.48"/>
+          <ellipse cx="8" cy="9" rx="3.1" ry="3.1" fill="#cad0c8" stroke-width="0.9"/>
+          <path d="M6.14 9.5l3.72-1" fill="none" stroke="#313b46" stroke-width="0.85"/>
+          <ellipse cx="142" cy="9" rx="3.1" ry="3.1" fill="#cad0c8" stroke-width="0.9"/>
+          <path d="M140.14 9.5l3.72-1" fill="none" stroke="#313b46" stroke-width="0.85"/>
+          <ellipse cx="8" cy="76" rx="3.1" ry="3.1" fill="#cad0c8" stroke-width="0.9"/>
+          <path d="M6.14 76.5l3.72-1" fill="none" stroke="#313b46" stroke-width="0.85"/>
+          <ellipse cx="142" cy="76" rx="3.1" ry="3.1" fill="#cad0c8" stroke-width="0.9"/>
+          <path d="M140.14 76.5l3.72-1" fill="none" stroke="#313b46" stroke-width="0.85"/>
+          <rect x="15" y="11" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="39" y="11" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="63" y="11" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="15" y="20.7" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="39" y="20.7" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="63" y="20.7" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="15" y="30.4" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="39" y="30.4" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="63" y="30.4" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="15" y="40.1" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="39" y="40.1" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="63" y="40.1" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="15" y="49.8" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="39" y="49.8" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="63" y="49.8" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="15" y="59.5" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="39" y="59.5" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="63" y="59.5" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="15" y="69.2" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="39" y="69.2" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <rect x="63" y="69.2" width="19" height="4.7" rx="2.3" fill="#283944" stroke-width="0.8"/>
+          <path d="M98 6H127L130 9V34H101L98 31Z" fill="#24313d" stroke-width="1.6"/>
+          <rect x="100.5" y="8" width="29" height="26" rx="2" fill="#46515a" stroke-width="1.45"/>
+          <path d="M101 32V10H127" stroke="#93a09f" stroke-width="1.1"/>
+          <rect x="103" y="10" width="24" height="22" rx="1.8" fill="#17212b" stroke-width=".8"/>
+          <path d="M104.5 11.5L110.2 21.5L113 32.4L106 28L104.5 26Z" fill="#842f29" stroke-width="1.15"/>
+          <path d="M104.5 11.5H122.5Q123.3 20 130 30.5L129 32.4H112Q110 23 104.5 11.5Z" fill="#ba4438" stroke-width="1.25"/>
+          <path d="M105 12H122Q123 18 125 21H109Z" fill="#ce5341" stroke="none"/>
+          <path d="M109 21H125L129.5 30.6H112.4Z" fill="#e67056" stroke="none"/>
+          <path d="M112.4 30.5H128.8" stroke="#f5a485" stroke-width="1.15"/>
+          <path d="M114 14.5l1.6 4.1" stroke="#fff4dd" stroke-width="1.8"/>
+          <ellipse cx="119.5" cy="25.4" rx="3" ry="2.75" transform="rotate(26 119.5 25.4)" stroke="#fff4dd" stroke-width="1.5"/>
+          <rect x="91" y="38" width="45" height="34" rx="3" fill="#374652" stroke-width="1.65"/>
+          <path d="M96 67V50l6-7h22l7 7v17Z" fill="#1c2934" stroke-width="1.6"/>
+          <path d="M104 54v7m9-13v7m10-1v7" fill="none" stroke="#f9f2dc" stroke-width="3.1"/>
+        </g>
+      </g>
+      <g id="device-led" stroke="#273643" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#pc-graphite)" data-pencil-seed="1526865406">
+        <g stroke="none" fill="#1b2c3d" opacity=".21" filter="url(#pc-soft)">
+          <path d="M46 129l112-32 85 28-131 45Z"/>
+        </g>
+        <g data-shadow="71 145 110 165 45 -5 53 .48 110 168 227 136 20 -3 99 .48"/>
+        <g transform="matrix(1 -.26 .34 .88 47 44)">
+          <path d="M0 0l-11 7v138H125l11-9Z" fill="#586974" stroke-width="2.2" data-hatch="-10 17 -11 133 16 -20 69 .58 -10 144 123 144 12 -11 88 .67"/>
+          <path d="M-11 144L0 135M-8 5v135l133 1" fill="none" stroke="#263440" stroke-width="1.4"/>
+          <path d="M3 145l-2 9" fill="none" stroke="#c78653" stroke-width="2.1"/>
+          <path d="M19.5 145l-2 9" fill="none" stroke="#c78653" stroke-width="2.1"/>
+          <path d="M36 145l-2 9" fill="none" stroke="#c78653" stroke-width="2.1"/>
+          <path d="M52.5 145l-2 9" fill="none" stroke="#c78653" stroke-width="2.1"/>
+          <path d="M69 145l-2 9" fill="none" stroke="#c78653" stroke-width="2.1"/>
+          <path d="M85.5 145l-2 9" fill="none" stroke="#c78653" stroke-width="2.1"/>
+          <path d="M102 145l-2 9" fill="none" stroke="#c78653" stroke-width="2.1"/>
+          <path d="M118.5 145l-2 9" fill="none" stroke="#c78653" stroke-width="2.1"/>
+          <rect x="0" y="0" width="136" height="136" rx="4" fill="url(#pc-rim)" stroke-width="2.4" data-hatch="2 1 2 135 18 -21 87 0.55 1 135 135 135 16 -19 66 0.48"/>
+          <g id="led-off">
+            <ellipse cx="0" cy="0" rx="6.5" ry="6.5" fill="#79898f" stroke-width="1.25"/>
+            <ellipse cx="-0.5" cy="-1" rx="5.15" ry="5.15" fill="#94a0a1" stroke="none"/>
+            <ellipse cx="-2" cy="-2.5" rx="1.6" ry="1.6" fill="#c7ccc6" stroke="none"/>
+          </g>
+          <use href="#led-off" x="12" y="12"/>
+          <use href="#led-off" x="28" y="12"/>
+          <use href="#led-off" x="44" y="12"/>
+          <use href="#led-off" x="60" y="12"/>
+          <use href="#led-off" x="76" y="12"/>
+          <use href="#led-off" x="92" y="12"/>
+          <use href="#led-off" x="108" y="12"/>
+          <use href="#led-off" x="124" y="12"/>
+          <use href="#led-off" x="12" y="28"/>
+          <g id="led-on">
+            <ellipse cx="0" cy="0" rx="6.5" ry="6.5" fill="#ca5443" stroke-width="1.25"/>
+            <ellipse cx="-0.5" cy="-1" rx="5.15" ry="5.15" fill="#f68b68" stroke="none"/>
+            <ellipse cx="-2" cy="-2.5" rx="1.6" ry="1.6" fill="#ffe1bb" stroke="none"/>
+          </g>
+          <use href="#led-on" x="28" y="28"/>
+          <use href="#led-on" x="44" y="28"/>
+          <use href="#led-off" x="60" y="28"/>
+          <use href="#led-off" x="76" y="28"/>
+          <use href="#led-on" x="92" y="28"/>
+          <use href="#led-on" x="108" y="28"/>
+          <use href="#led-off" x="124" y="28"/>
+          <use href="#led-on" x="12" y="44"/>
+          <use href="#led-on" x="28" y="44"/>
+          <use href="#led-on" x="44" y="44"/>
+          <use href="#led-on" x="60" y="44"/>
+          <use href="#led-on" x="76" y="44"/>
+          <use href="#led-on" x="92" y="44"/>
+          <use href="#led-on" x="108" y="44"/>
+          <use href="#led-on" x="124" y="44"/>
+          <use href="#led-on" x="12" y="60"/>
+          <use href="#led-on" x="28" y="60"/>
+          <use href="#led-on" x="44" y="60"/>
+          <use href="#led-on" x="60" y="60"/>
+          <use href="#led-on" x="76" y="60"/>
+          <use href="#led-on" x="92" y="60"/>
+          <use href="#led-on" x="108" y="60"/>
+          <use href="#led-on" x="124" y="60"/>
+          <use href="#led-off" x="12" y="76"/>
+          <use href="#led-on" x="28" y="76"/>
+          <use href="#led-on" x="44" y="76"/>
+          <use href="#led-on" x="60" y="76"/>
+          <use href="#led-on" x="76" y="76"/>
+          <use href="#led-on" x="92" y="76"/>
+          <use href="#led-on" x="108" y="76"/>
+          <use href="#led-off" x="124" y="76"/>
+          <use href="#led-off" x="12" y="92"/>
+          <use href="#led-off" x="28" y="92"/>
+          <use href="#led-on" x="44" y="92"/>
+          <use href="#led-on" x="60" y="92"/>
+          <use href="#led-on" x="76" y="92"/>
+          <use href="#led-on" x="92" y="92"/>
+          <use href="#led-off" x="108" y="92"/>
+          <use href="#led-off" x="124" y="92"/>
+          <use href="#led-off" x="12" y="108"/>
+          <use href="#led-off" x="28" y="108"/>
+          <use href="#led-off" x="44" y="108"/>
+          <use href="#led-on" x="60" y="108"/>
+          <use href="#led-on" x="76" y="108"/>
+          <use href="#led-off" x="92" y="108"/>
+          <use href="#led-off" x="108" y="108"/>
+          <use href="#led-off" x="124" y="108"/>
+          <use href="#led-off" x="12" y="124"/>
+          <use href="#led-off" x="28" y="124"/>
+          <use href="#led-off" x="44" y="124"/>
+          <use href="#led-off" x="60" y="124"/>
+          <use href="#led-off" x="76" y="124"/>
+          <use href="#led-off" x="92" y="124"/>
+          <use href="#led-off" x="108" y="124"/>
+          <use href="#led-off" x="124" y="124"/>
+        </g>
+      </g>
+      <g id="device-antenna" stroke="#273643" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#pc-graphite)" data-pencil-seed="1614344253">
+        <g stroke="none" fill="#1b2c3d" opacity=".21" filter="url(#pc-soft)">
+          <path d="M63 155q60-28 145-9l-11 11-67 11Z"/>
+        </g>
+        <g data-shadow="68 154 135 167 73 -8 66 .5"/>
+        <path d="M124 154C188 147 201 119 219 135Q236 154 186 161" fill="none" stroke="light-dark(#384855,#a6b7c3)" stroke-width="4"/>
+        <path d="M175 162l12-5 4 7-13 6Z" fill="#edbb74" stroke-width="1.5"/>
+        <path d="M177 166l-6 3" fill="none" stroke="#263440" stroke-width="2.3"/>
+        <ellipse cx="116" cy="153" rx="55" ry="12" fill="#374652" stroke-width="2"/>
+        <path d="M61 152l10-16q42-17 89 0l11 16q-53 19-110 0Z" fill="url(#steel-wash)" stroke-width="2" data-hatch="65 153 154 154 9 -14 70 .51"/>
+        <ellipse cx="115" cy="136" rx="45" ry="8" fill="url(#pc-top)" stroke-width="1.85"/>
+        <ellipse cx="115" cy="135" rx="22" ry="4.6" fill="#374652" stroke-width="1.4"/>
+        <g transform="rotate(18 115 126)">
+          <rect x="105" y="4" width="20" height="116" rx="10" fill="url(#pc-rim)" stroke-width="2" data-hatch="124 15 124 114 -14 20 72 .62"/>
+          <path d="M110 12v63" fill="none" stroke="#c3d3d3" stroke-width="2"/>
+          <path d="M106 28h18M106 32h18" fill="none" stroke="#263440" stroke-width="1.6"/>
+          <rect x="102" y="90" width="26" height="38" rx="5" fill="url(#steel-wash)" stroke-width="2" data-hatch="125 94 125 127 -13 12 33 .57"/>
+          <path d="M104 96h22m-22 5h22" fill="none" stroke="#374652" stroke-width="1.3"/>
+          <ellipse cx="115" cy="125" rx="13" ry="13" fill="url(#pc-front)" stroke-width="2.1"/>
+          <ellipse cx="115" cy="125" rx="5" ry="5" fill="#cad0c8" stroke-width="0.9"/>
+          <path d="M112 125.5l6-1" fill="none" stroke="#313b46" stroke-width="0.85"/>
+          <path d="M90 43q-22.4 14 0 28M140 43q22.4 14 0 28" fill="none" stroke="light-dark(#29579b,#99c6ff)" stroke-width="3.4"/>
+          <path d="M74 33q-38.4 24 0 48M156 33q38.4 24 0 48" fill="none" stroke="light-dark(#29579b,#99c6ff)" stroke-width="3.4"/>
+          <path d="M58 23q-54.4 34 0 68M172 23q54.4 34 0 68" fill="none" stroke="light-dark(#29579b,#99c6ff)" stroke-width="3.4"/>
+        </g>
+      </g>
     </defs>
   </svg>
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -335,115 +1063,15 @@
         <fieldset>
           <legend>Что из перечисленного можно назвать компьютером?</legend>
           <div class="options pictures">
-            <label><input type="checkbox" name="devices" data-correct><span><svg viewBox="0 0 136 92" aria-hidden="true" aria-label="ПК">
-              <g filter="url(#graphite)" stroke="#35444d" stroke-width="1.3" stroke-linejoin="round">
-                <rect x="95" y="9" width="35" height="69" rx="3" fill="#6a7781"/>
-                <rect x="95" y="9" width="35" height="69" rx="3" fill="url(#hatching)" opacity=".69"/>
-                <rect x="99" y="14" width="27" height="5" rx="1" fill="url(#steel-wash)"/>
-                <path d="M101 24h14m2 0h4" fill="none"/>
-                <circle cx="113" cy="38" r="4" fill="#cadce0"/>
-                <path d="M101 55h23m-23 4h23m-23 4h23m-23 4h23m-23 4h23" stroke="#34414a"/>
-                <use href="#device-monitor" x="48" y="46"/>
-              </g>
-            </svg>ПК</span></label>
-            <label><input type="checkbox" name="devices" data-correct><span><svg viewBox="0 0 136 92" aria-hidden="true" aria-label="Ноутбук">
-              <g filter="url(#graphite)" stroke="#35444d" stroke-width="1.3" stroke-linejoin="round">
-                <rect x="21" y="9" width="94" height="59" rx="4" fill="#53626c"/>
-                <rect x="21" y="9" width="94" height="59" rx="4" fill="url(#hatching)" opacity=".69"/>
-                <rect x="25" y="14" width="86" height="50" rx="1" fill="#cadce0"/>
-                <rect x="25" y="14" width="86" height="50" rx="1" fill="url(#hatching)" opacity=".69"/>
-                <path d="M34 49l23-23M44 50l15-15M93 57h12" stroke="#fbfbeb" stroke-width="2"/>
-                <path d="M21 68H115L129 81L125 84H11L7 81Z" fill="url(#steel-wash)"/>
-                <path d="M21 68H115L129 81H7Z" fill="url(#hatching)" opacity=".69"/>
-                <path d="M27 69h82l7 7H20Z" fill="url(#device-keys)" stroke-width=".8"/>
-                <path d="M54 81l3-4h22l3 4" fill="#cadce0" stroke-width=".9"/>
-              </g>
-            </svg>Ноутбук</span></label>
-            <label><input type="checkbox" name="devices" data-correct><span><svg viewBox="0 0 136 92" aria-hidden="true" aria-label="Смартфон">
-              <g filter="url(#graphite)" stroke="#35444d" stroke-width="1.3" stroke-linejoin="round">
-                <rect x="45" y="4" width="46" height="84" rx="8" fill="url(#steel-wash)"/>
-                <rect x="48" y="7" width="40" height="78" rx="6" fill="#cadce0"/>
-                <rect x="48" y="7" width="40" height="78" rx="6" fill="url(#hatching)" opacity=".69"/>
-                <path d="M61 9h14M44 22v8m0 4v7m48-12v11" fill="none" stroke-width="2"/>
-                <path d="M53 44l19-19M58 48l14-14M60 80h16" fill="none" stroke="#fbfbeb" stroke-width="2"/>
-              </g>
-            </svg>Смартфон</span></label>
-            <label><input type="checkbox" name="devices" data-correct><span><svg viewBox="0 0 136 92" aria-hidden="true" aria-label="ВР-очки">
-              <g filter="url(#graphite)" stroke="#35444d" stroke-width="1.3" stroke-linejoin="round">
-                <path d="M19 47C9-4 127-4 117 47H107C111 8 25 8 29 47Z" fill="#53626c"/>
-                <path d="M62 11h12v25H62Z" fill="#6a7781"/>
-                <path d="M14 43Q14 29 35 29H101Q122 29 122 43V64Q122 81 88 75L68 67L48 75Q14 81 14 64Z" fill="url(#steel-wash)"/>
-                <path d="M14 43Q14 29 35 29H101Q122 29 122 43V64Q122 81 88 75L68 67L48 75Q14 81 14 64Z" fill="url(#hatching)" opacity=".69"/>
-                <rect x="20" y="36" width="96" height="26" rx="10" fill="#34414a"/>
-                <g fill="#cadce0"><circle cx="32" cy="49" r="5"/><circle cx="104" cy="49" r="5"/></g>
-                <path d="M45 54l12-12m-4 13 8-8m26 9h8" stroke="#fbfbeb" stroke-width="1.8"/>
-              </g>
-            </svg>ВР-очки</span></label>
-            <label><input type="checkbox" name="devices" data-correct><span><svg viewBox="0 0 136 92" aria-hidden="true" aria-label="Микроконтроллер">
-              <g filter="url(#graphite)" stroke="#35444d" stroke-width="1.3" stroke-linejoin="round">
-                <rect x="11" y="11" width="115" height="70" rx="5" fill="url(#solder-mask)"/>
-                <rect x="11" y="11" width="115" height="70" rx="5" fill="url(#hatching)" opacity=".69"/>
-                <path d="M21 18H117M21 74H117" stroke="#34414a" stroke-width="8" stroke-dasharray="5 2"/>
-                <path d="M38 23v9l7 7h8m-18 4h18m-12 26v-9l8-8h6m35-13h7l8-8v-8m-16 31h8l10 10v5" stroke="#cadce0" stroke-width="1" fill="none"/>
-                <path d="M51 29H91M51 63H91M49 32V61M93 32V61" stroke="#ecbc6e" stroke-width="5" stroke-dasharray="2 2"/>
-                <rect x="50" y="30" width="42" height="32" rx="2" fill="#34414a"/>
-                <rect x="50" y="30" width="42" height="32" rx="2" fill="url(#hatching)" opacity=".69"/>
-                <path d="M56 37h12m-12 4h7" stroke="#bfc5b9" stroke-width="1"/>
-                <circle cx="56" cy="56" r="1.8" fill="url(#steel-wash)"/>
-                <rect x="4" y="25" width="28" height="20" rx="2" fill="url(#steel-wash)"/>
-                <path d="M9 29v12m13-11v3m0 4v3" fill="none"/>
-                <rect x="5" y="54" width="26" height="13" rx="1" fill="#34414a"/>
-                <rect x="103" y="39" width="14" height="14" rx="2" fill="url(#steel-wash)"/>
-                <circle cx="110" cy="46" r="4.5" fill="#cc6b53"/>
-              </g>
-            </svg>Микроконтроллер</span></label>
-            <label><input type="checkbox" name="devices"><span><svg viewBox="0 0 136 92" aria-hidden="true" aria-label="RAM">
-              <g filter="url(#graphite)">
-                <use href="#device-memory" transform="translate(4 30) scale(.875)"/>
-              </g>
-            </svg>RAM</span></label>
-            <label><input type="checkbox" name="devices"><span><svg viewBox="0 0 136 92" aria-hidden="true" aria-label="PSU">
-              <g filter="url(#graphite)" stroke="#35444d" stroke-width="1.3" stroke-linejoin="round">
-                <path d="M14 25L44 8H122V65L92 83H14Z" fill="url(#steel-wash)"/>
-                <path d="M14 25H92V83H14Z" fill="#6a7781"/>
-                <path d="M92 25L122 8V65L92 83Z" fill="#53626c"/>
-                <path d="M14 25L44 8H122V65L92 83H14Z" fill="url(#hatching)" opacity=".69"/>
-                <circle cx="53" cy="54" r="24" fill="#34414a"/>
-                <g stroke="url(#steel-wash)" stroke-width="1.6" fill="none">
-                  <circle cx="53" cy="54" r="21"/><circle cx="53" cy="54" r="16"/>
-                  <circle cx="53" cy="54" r="11"/><circle cx="53" cy="54" r="6"/>
-                  <path d="M35 36L71 72M35 72L71 36"/>
-                </g>
-                <path d="M99 46l17-10v16l-17 10Z" fill="#34414a"/>
-                <path d="M103 51v4m5-10v4m4-3v4" stroke="#efe8d5"/>
-                <path d="M98 29l9-5v10l-9 5Z" fill="url(#steel-wash)"/>
-                <path d="M20 31h3m-3 46h3m60-46h3m-3 46h3" stroke="#efe8d5" stroke-width="2"/>
-              </g>
-            </svg>PSU</span></label>
-            <label><input type="checkbox" name="devices"><span><svg viewBox="0 0 136 92" aria-hidden="true" aria-label="LED-матрица">
-              <g filter="url(#graphite)" stroke="#35444d" stroke-width="1.3" stroke-linejoin="round">
-                <rect x="27" y="5" width="82" height="82" rx="4" fill="#34414a"/>
-                <rect x="27" y="5" width="82" height="82" rx="4" fill="url(#hatching)" opacity=".69"/>
-                <g stroke-linecap="round" stroke-width="6.6" stroke-dasharray=".1 9.9" fill="none">
-                  <path d="M33 11H104M33 21H104M33 31H104M33 41H104M33 51H104M33 61H104M33 71H104M33 81H104" stroke="#747879"/>
-                  <path d="M43 21H54M83 21H94M33 31H64M73 31H104M33 41H104M43 51H94M53 61H84M63 71H74" stroke="#ef8869"/>
-                </g>
-              </g>
-            </svg>LED-матрица</span></label>
-            <label><input type="checkbox" name="devices"><span><svg viewBox="0 0 136 92" aria-hidden="true" aria-label="Wi-Fi-антенна">
-              <g filter="url(#graphite)" stroke="#35444d" stroke-width="1.3" stroke-linejoin="round">
-                <path d="M29 82L34 73H82L87 82Z" fill="url(#steel-wash)"/>
-                <path d="M29 82L34 73H82L87 82Z" fill="url(#hatching)" opacity=".69"/>
-                <g transform="rotate(21 58 73)">
-                  <rect x="53" y="3" width="10" height="69" rx="5" fill="#53626c"/>
-                  <rect x="53" y="3" width="10" height="69" rx="5" fill="url(#hatching)" opacity=".69"/>
-                  <path d="M56 10V44" stroke="#cadce0"/>
-                  <rect x="52" y="48" width="12" height="25" rx="2" fill="url(#steel-wash)"/>
-                  <circle cx="58" cy="72" r="5" fill="#6a7781"/>
-                  <path d="M41 10Q32 19 41 28M34 3Q19 18 34 35M75 10Q84 19 75 28M82 3Q97 18 82 35" fill="none" stroke="var(--pen)" stroke-width="2.6" stroke-linecap="round"/>
-                </g>
-              </g>
-            </svg>Wi-Fi-антенна</span></label>
+            <label><input type="checkbox" name="devices" data-correct><span><svg viewBox="0 0 560 350" aria-hidden="true" aria-label="ПК"><use href="#device-pc" stroke-width="1.88"/></svg>ПК</span></label>
+            <label><input type="checkbox" name="devices" data-correct><span><svg viewBox="0 0 272 184" aria-hidden="true" aria-label="Ноутбук"><use href="#device-laptop"/></svg>Ноутбук</span></label>
+            <label><input type="checkbox" name="devices" data-correct><span><svg viewBox="0 0 272 184" aria-hidden="true" aria-label="Смартфон"><use href="#device-phone"/></svg>Смартфон</span></label>
+            <label><input type="checkbox" name="devices" data-correct><span><svg viewBox="0 0 272 184" aria-hidden="true" aria-label="ВР-очки"><use href="#device-vr"/></svg>ВР-очки</span></label>
+            <label><input type="checkbox" name="devices" data-correct><span><svg viewBox="0 0 272 184" aria-hidden="true" aria-label="Микроконтроллер"><use href="#device-mcu"/></svg>Микроконтроллер</span></label>
+            <label><input type="checkbox" name="devices"><span><svg viewBox="0 0 272 184" aria-hidden="true" aria-label="RAM"><use href="#device-ram"/></svg>RAM</span></label>
+            <label><input type="checkbox" name="devices"><span><svg viewBox="0 0 272 184" aria-hidden="true" aria-label="PSU"><use href="#device-psu"/></svg>PSU</span></label>
+            <label><input type="checkbox" name="devices"><span><svg viewBox="0 0 272 184" aria-hidden="true" aria-label="LED-матрица"><use href="#device-led"/></svg>LED-матрица</span></label>
+            <label><input type="checkbox" name="devices"><span><svg viewBox="0 0 272 184" aria-hidden="true" aria-label="Wi-Fi-антенна"><use href="#device-antenna"/></svg>Wi-Fi-антенна</span></label>
           </div>
         </fieldset>
         <div class="answer">
@@ -458,84 +1086,149 @@
         <h3><span>Определение</span></h3>
         <p><strong>Компьютер</strong> — это программируемое электронное устройство, которое умеет получать, хранить, автоматически обрабатывать и возвращать информацию.</p>
         <figure class="drawing" data-viewer>
-        <svg viewBox="0 0 560 264" role="img" aria-label="Ввод информации, обработка, обмен с памятью и вывод">
-          <g filter="url(#graphite)">
-          <path d="M26 61Q59 23 89 53Q103 64 124 39" fill="none" stroke="#35444d" stroke-width="1.7"/>
-          <rect x="12" y="61" width="108" height="36" rx="4" fill="#6a7781" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="12" y="61" width="108" height="36" rx="4" fill="url(#hatching)" opacity=".69"/>
-          <rect x="16" y="64" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="25" y="64" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="34" y="64" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="43" y="64" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="52" y="64" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="61" y="64" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="70" y="64" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="79" y="64" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="88" y="64" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="97" y="64" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="106" y="64" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="16" y="72" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="25" y="72" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="34" y="72" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="43" y="72" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="52" y="72" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="61" y="72" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="70" y="72" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="79" y="72" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="88" y="72" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="97" y="72" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="106" y="72" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="16" y="80" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="25" y="80" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="34" y="80" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="43" y="80" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="52" y="80" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="61" y="80" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="70" y="80" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="79" y="80" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="88" y="80" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="97" y="80" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="106" y="80" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="16" y="88" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="25" y="88" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="34" y="88" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="43" y="88" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="52" y="88" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="61" y="88" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="70" y="88" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="79" y="88" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="88" y="88" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="97" y="88" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="106" y="88" width="7" height="6" rx="1" fill="#efe8d5" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="241" y="25" width="78" height="76" rx="1" fill="url(#solder-mask)" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="241" y="25" width="78" height="76" rx="1" fill="url(#hatching)" opacity=".69"/>
-          <rect x="250" y="33" width="60" height="60" rx="1" fill="url(#steel-wash)" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="250" y="33" width="60" height="60" rx="1" fill="url(#hatching)" opacity=".69"/>
-          <path d="M246.0 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M250.8 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M255.6 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M260.4 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M265.2 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M270.0 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M274.8 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M279.6 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M284.4 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M289.2 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M294.0 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M298.8 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M303.6 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M308.4 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <path d="M313.2 27v4m0 63v4" fill="none" stroke="#efc48a" stroke-width="2"/>
-          <rect x="260" y="45" width="39" height="35" rx="1" fill="url(#steel-wash)" stroke="#35444d" stroke-width="1.3"/>
-          <rect x="260" y="45" width="39" height="35" rx="1" fill="url(#hatching)" opacity=".69"/>
-          <use href="#device-memory" x="207" y="185"/>
-          <use href="#device-monitor" x="495" y="66"/>
-          <path d="M136 72L226 71l-12-7m12 7l-12 8M335 71L435 72l-12-8m12 8l-12 7M259 136l-1 37-8-10m8 10l8-10M300 173l1-37-8 10m8-10l7 11" fill="none" stroke="var(--pen)" stroke-width="2.6"/>
-          <text x="65" y="127" style="font-size:22px">Ввод</text>
-          <text x="280" y="127" style="font-size:22px">Обработка</text>
-          <text x="495" y="127" style="font-size:22px">Вывод</text>
-          <text x="280" y="249" style="font-size:22px">Хранение</text>
+        <svg viewBox="0 0 620 298" role="img" aria-label="Ввод информации, обработка, обмен с памятью и вывод" id="computer-diagram" data-pencil-seed="779858544">
+          <g transform="translate(13 13) scale(.72)" filter="url(#pc-graphite)" fill="none" stroke="#293846" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+            <g stroke="none" fill="#1b2c3d" opacity=".21" filter="url(#pc-soft)">
+              <path d="M4 92l163-22 53 51-168 25Z"/>
+            </g>
+            <g data-shadow="48 145 204 123 20 -2 133 .47"/>
+            <path d="M83 73C58 38 22 56 16 32C9 9 52 7 83 17S132 44 158 23" fill="none" stroke="light-dark(#374652,#a6b7c3)" stroke-width="3"/>
+            <g transform="rotate(-33 158 23)">
+              <rect x="153" y="17" width="19" height="12" rx="2" fill="url(#pc-front)" stroke-width="1.7"/>
+              <rect x="172" y="19" width="12" height="8" rx="0.5" fill="url(#steel-wash)" stroke-width="1.5"/>
+              <path d="M178 21v1m0 2v1" fill="none" stroke="#374652" stroke-width="1.6"/>
+            </g>
+            <g transform="matrix(1 -.14 .64 .74 0 83)">
+              <path d="M0 0h173v70H0l-5 8V8Z" fill="url(#pc-front)" stroke-width="2.2"/>
+              <path d="M0 70h173l-5 8H-5Z" fill="#263440" stroke-width="2.2"/>
+              <rect x="0" y="0" width="173" height="70" rx="4" fill="url(#pc-rim)" stroke-width="2.5" data-hatch="1 0 1 70 18 -21 46 0.55 0 70 173 70 16 -19 85 0.48"/>
+              <g id="input-row">
+                <g transform="translate(5 5)">
+                  <g id="input-key">
+                    <rect x="-0.9" y="1.6" width="9" height="10" rx="1.4" fill="#997e66" stroke-width="0.8"/>
+                    <rect x="0" y="0" width="9" height="9.5" rx="1.2" fill="#f9f2dc" stroke-width="1.05"/>
+                    <path d="M2 3h3" fill="none" stroke="#89928d" stroke-width="0.86"/>
+                  </g>
+                  <use href="#input-key" x="11"/>
+                  <use href="#input-key" x="22"/>
+                  <use href="#input-key" x="33"/>
+                  <use href="#input-key" x="44"/>
+                  <use href="#input-key" x="55"/>
+                  <use href="#input-key" x="66"/>
+                  <use href="#input-key" x="77"/>
+                  <use href="#input-key" x="88"/>
+                  <use href="#input-key" x="99"/>
+                  <use href="#input-key" x="110"/>
+                  <use href="#input-key" x="121"/>
+                  <use href="#input-key" x="132"/>
+                  <use href="#input-key" x="143"/>
+                  <use href="#input-key" x="154"/>
+                </g>
+              </g>
+              <use href="#input-row" y="12.2"/>
+              <use href="#input-row" y="24.4"/>
+              <use href="#input-row" y="36.6"/>
+              <g transform="translate(5 53.8)">
+                <rect x="-0.9" y="1.6" width="9" height="10" rx="1.4" fill="#997e66" stroke-width="0.8"/>
+                <rect x="0" y="0" width="9" height="9.5" rx="1.2" fill="#f9f2dc" stroke-width="1.05"/>
+                <path d="M2 3h3" fill="none" stroke="#89928d" stroke-width="0.86"/>
+                <rect x="10.1" y="1.6" width="9" height="10" rx="1.4" fill="#997e66" stroke-width="0.8"/>
+                <rect x="11" y="0" width="9" height="9.5" rx="1.2" fill="#f9f2dc" stroke-width="1.05"/>
+                <path d="M13 3h3" fill="none" stroke="#89928d" stroke-width="0.86"/>
+                <rect x="21.1" y="1.6" width="82" height="10" rx="1.4" fill="#997e66" stroke-width="0.8"/>
+                <rect x="22" y="0" width="82" height="9.5" rx="1.2" fill="#f9f2dc" stroke-width="1.05"/>
+                <path d="M24 3h3" fill="none" stroke="#89928d" stroke-width="0.86"/>
+                <rect x="105.1" y="1.6" width="20" height="10" rx="1.4" fill="#997e66" stroke-width="0.8"/>
+                <rect x="106" y="0" width="20" height="9.5" rx="1.2" fill="#f9f2dc" stroke-width="1.05"/>
+                <path d="M108 3h3" fill="none" stroke="#89928d" stroke-width="0.86"/>
+                <rect x="127.1" y="1.6" width="12" height="10" rx="1.4" fill="#997e66" stroke-width="0.8"/>
+                <rect x="128" y="0" width="12" height="9.5" rx="1.2" fill="#f9f2dc" stroke-width="1.05"/>
+                <path d="M130 3h3" fill="none" stroke="#89928d" stroke-width="0.86"/>
+                <rect x="141.1" y="1.6" width="20" height="10" rx="1.4" fill="#997e66" stroke-width="0.8"/>
+                <rect x="142" y="0" width="20" height="9.5" rx="1.2" fill="#f9f2dc" stroke-width="1.05"/>
+                <path d="M144 3h3" fill="none" stroke="#89928d" stroke-width="0.86"/>
+              </g>
+            </g>
           </g>
+          <g transform="matrix(.94 -.23 .35 .79 264 35)" filter="url(#pc-graphite)" fill="none" stroke="#293846" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+            <g stroke="none" fill="#1b2c3d" opacity=".21" filter="url(#pc-soft)">
+              <path d="M-1 102L107 101 118 113 0 114Z"/>
+            </g>
+            <g data-shadow="1 111 100 111 26 -4 96 .48"/>
+            <path d="M0 0h100v100l-5 9H-5V9Z" fill="#3d5d57" stroke-width="2.3" data-hatch="-5 107 95 107 8 -9 94 .49"/>
+            <rect x="0" y="0" width="100" height="100" rx="3" fill="url(#solder-mask)" stroke-width="2.3" data-hatch="2 1 2 99 18 -21 64 0.55 1 99 99 99 16 -19 48 0.48"/>
+            <g id="processor-pins">
+              <rect x="11" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <rect x="16.7" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <rect x="22.4" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <rect x="28.1" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <rect x="33.8" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <rect x="39.5" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <rect x="45.2" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <rect x="50.9" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <rect x="56.6" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <rect x="62.3" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <rect x="68" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <rect x="73.7" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <rect x="79.4" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <rect x="85.1" y="1.5" width="3.55" height="8" rx="1" fill="#edbb74" stroke-width="0.55"/>
+              <ellipse cx="6" cy="6" rx="2.4" ry="2.4" fill="#edbb74" stroke-width="0.75"/>
+            </g>
+            <use href="#processor-pins" transform="rotate(90 50 50)"/>
+            <use href="#processor-pins" transform="rotate(180 50 50)"/>
+            <use href="#processor-pins" transform="rotate(270 50 50)"/>
+            <path d="M12 11h76v78l-4 5H8V17Z" fill="#687985" stroke-width="1.6" data-hatch="9 93 85 93 5 -6 57 .57"/>
+            <path d="M12 11h30v4h16v-4h30v30h-4v18h4v30H58v-4H42v4H12V59h4V41h-4Z" fill="url(#steel-wash)" stroke-width="2" data-hatch="13 12 13 84 24 -24 53 .48 14 87 86 87 18 -19 60 .52 87 26 87 86 -18 19 32 .33"/>
+            <rect x="24" y="24" width="52" height="52" rx="3" fill="url(#pc-top)" stroke-width="1.7" data-hatch="25 26 25 74 22 -24 32 .37 26 75 73 75 13 -15 33 .48"/>
+            <path d="M27 27h9l-9 9Z" fill="#f5c882" stroke-width="0.7"/>
+            <path d="M37 43h26m-26 6h17m-17 6h24" fill="none" stroke="#637479" stroke-width="1.7"/>
+            <path d="M54 62v5" fill="none" stroke="#637479" stroke-width="1"/>
+            <path d="M56.7 62v5" fill="none" stroke="#637479" stroke-width="1.65"/>
+            <path d="M59.4 62v5" fill="none" stroke="#637479" stroke-width="1"/>
+            <path d="M62.1 62v5" fill="none" stroke="#637479" stroke-width="1.65"/>
+            <path d="M64.8 62v5" fill="none" stroke="#637479" stroke-width="1"/>
+            <path d="M67.5 62v5" fill="none" stroke="#637479" stroke-width="1.65"/>
+          </g>
+          <g transform="matrix(.77 -.12 0 .77 463 32)" filter="url(#pc-graphite)" fill="none" stroke="#293846" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+            <g stroke="none" fill="#1b2c3d" opacity=".21" filter="url(#pc-soft)">
+              <path d="M38 110L121 111 157 132 71 131Z"/>
+            </g>
+            <g data-shadow="62 129 138 129 23 -3 73 .53"/>
+            <path d="M33 109h93l23 17v5H57l-24-17Z" fill="#374652" stroke-width="2"/>
+            <path d="M33 109h93l23 17H57Z" fill="url(#steel-wash)" stroke-width="1.75" data-hatch="34 110 126 110 19 16 63 .46"/>
+            <path d="M68 88h36v31H75l-7-6Z" fill="#586c75" stroke-width="1.7"/>
+            <rect x="75" y="93" width="29" height="26" rx="1" fill="url(#steel-wash)" stroke-width="1.5" data-hatch="76 92 76 118 18 -21 17 0.55 75 118 104 118 16 -19 14 0.48"/>
+            <path d="M0 99l-7-6V-3q0-3 3-3h174l9 7Z" fill="url(#steel-wash)" stroke-width="1.9"/>
+            <path d="M-6-5l8 7" fill="none" stroke="#263440" stroke-width="1.5"/>
+            <rect x="0" y="0" width="180" height="102" rx="4" fill="url(#pc-rim)" stroke-width="2.3" data-hatch="1 101 175 101 9 -12 119 .69"/>
+            <rect x="6" y="6" width="168" height="89" rx="1.8" fill="url(#pc-glass)" stroke-width="1.6" data-hatch="6 10 6 95 32 -36 65 0.54 12 6 90 6 -30 33 38 0.32 172 28.25 172 95 -31 37 52 0.46 48 95 174 95 18 -18 59 0.38"/>
+            <path d="M86.64 7h57.12l-72.24 87h-57.12Z" fill="#fffeef33" stroke="none"/>
+            <path d="M29.52 67.41l42 -41.83m-25.2 39.16l21.84 -22.25" fill="none" stroke="#fffcf0" stroke-width="2.7"/>
+            <path d="M160 99h8" fill="none" stroke="#aed8c6" stroke-width="2"/>
+          </g>
+          <use href="#device-ram" transform="translate(211 161) scale(.73)"/>
+          <g filter="url(#pc-graphite)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+            <g transform="translate(177 70)">
+              <path d="M0 .8Q24.78 -.8 59 0m-12-7 12 7-12 7" fill="none" stroke="light-dark(#29579b,#99c6ff)" stroke-width="2.65"/>
+              <path d="M1 1.9L59 .6l-11-6.6" fill="none" stroke="#4978ac" stroke-width="0.8"/>
+            </g>
+            <g transform="translate(392 70)">
+              <path d="M0 .8Q20.16 -.8 48 0m-12-7 12 7-12 7" fill="none" stroke="light-dark(#29579b,#99c6ff)" stroke-width="2.65"/>
+              <path d="M1 1.9L48 .6l-11-6.6" fill="none" stroke="#4978ac" stroke-width="0.8"/>
+            </g>
+            <g transform="translate(290 158) rotate(90)">
+              <path d="M0 .8Q10.92 -.8 26 0m-12-7 12 7-12 7" fill="none" stroke="light-dark(#29579b,#99c6ff)" stroke-width="2.65"/>
+              <path d="M1 1.9L26 .6l-11-6.6" fill="none" stroke="#4978ac" stroke-width="0.8"/>
+            </g>
+            <g transform="translate(333 182) rotate(-90)">
+              <path d="M0 .8Q10.08 -.8 24 0m-12-7 12 7-12 7" fill="none" stroke="light-dark(#29579b,#99c6ff)" stroke-width="2.65"/>
+              <path d="M1 1.9L24 .6l-11-6.6" fill="none" stroke="#4978ac" stroke-width="0.8"/>
+            </g>
+          </g>
+          <text x="89" y="147">Ввод</text>
+          <text x="312" y="147">Обработка</text>
+          <text x="530" y="147">Вывод</text>
+          <text x="310" y="288">Хранение</text>
         </svg>
       </figure>
 
@@ -556,162 +1249,7 @@
         <p><strong>Персональный компьютер</strong> (ПК, Personal Computer, PC) — это компьютер общего назначения, предназначенный преимущественно для индивидуального использования.</p>
         <figure class="drawing" data-viewer>
           <svg id="pc-sketch" viewBox="0 0 560 350" role="img" aria-label="Персональный компьютер в три четверти. Видны верхняя крышка, передняя панель и открытая боковая сторона корпуса. В открытом системном блоке видны материнская плата, кулер, оперативная память, видеокарта и блок питания. Справа расположены монитор, клавиатура и мышь.">
-            <defs>
-              <linearGradient id="pc-glass" x2=".55" y2="1">
-                <stop offset="0" stop-color="#9db8c6"/><stop offset=".3333" stop-color="#c3dbe0"/><stop offset=".6667" stop-color="#dce8e5"/><stop offset="1" stop-color="#b7ced7"/>
-              </linearGradient>
-              <linearGradient id="pc-top" x2=".55" y2="1">
-                <stop offset="0" stop-color="#e3e7e1"/><stop offset="0.5" stop-color="#c2ced0"/><stop offset="1" stop-color="#adbcc1"/>
-              </linearGradient>
-              <linearGradient id="pc-front" x2=".55" y2="1">
-                <stop offset="0" stop-color="#b6c3c6"/><stop offset="0.5" stop-color="#95a6ae"/><stop offset="1" stop-color="#71858f"/>
-              </linearGradient>
-              <linearGradient id="pc-rim" x2=".55" y2="1">
-                <stop offset="0" stop-color="#708490"/><stop offset="0.5" stop-color="#435764"/><stop offset="1" stop-color="#364751"/>
-              </linearGradient>
-              <linearGradient id="pc-cavity" x2=".55" y2="1">
-                <stop offset="0" stop-color="#364753"/><stop offset="0.5" stop-color="#637886"/><stop offset="1" stop-color="#425763"/>
-              </linearGradient>
-              <filter id="pc-soft" x="-15%" y="-40%" width="130%" height="180%">
-                <feGaussianBlur stdDeviation="3"/>
-              </filter>
-              <filter id="pc-graphite" color-interpolation-filters="sRGB" x="-5%" width="110%" y="-7%" height="114%">
-                <feTurbulence baseFrequency=".046 .056" numOctaves="3" seed="45" type="fractalNoise" result="bend"/>
-                <feDisplacementMap in="SourceGraphic" in2="bend" scale=".68" xChannelSelector="R" yChannelSelector="G" result="shape"/>
-                <feTurbulence type="fractalNoise" baseFrequency=".52 .62" numOctaves="3" seed="19" result="grain"/>
-                <feDisplacementMap in="shape" in2="grain" scale=".97" xChannelSelector="R" yChannelSelector="G" result="pencil"/>
-                <feColorMatrix in="grain" type="matrix" values="1.7 0 0 0 -.31 1.7 0 0 0 -.31 1.7 0 0 0 -.31 0 0 0 0 1" result="g"/>
-                <feComposite in="g" in2="pencil" operator="in" result="flecks"/>
-                <feComposite in="pencil" in2="flecks" operator="arithmetic" k1="0" k2=".899" k3=".101" k4="0" result="paper"/>
-                <feColorMatrix in="paper" type="matrix" values="1.13 0 0 0 -.015 0 1.13 0 0 -.02 0 0 1.13 0 -.032 0 0 0 1 0"/>
-              </filter>
-              <path id="pc-blade" d="M-5-4Q-14-14-5-23Q3-25 9-21Q1-18 3-5Z" fill="url(#steel-wash)"/>
-              <g id="pc-fan">
-                <circle r="27" fill="#222e3b" stroke="#b5c1bc"/>
-                <use href="#pc-blade"/><use href="#pc-blade" transform="rotate(45)"/>
-                <use href="#pc-blade" transform="rotate(90)"/><use href="#pc-blade" transform="rotate(135)"/>
-                <use href="#pc-blade" transform="rotate(180)"/><use href="#pc-blade" transform="rotate(225)"/>
-                <use href="#pc-blade" transform="rotate(270)"/><use href="#pc-blade" transform="rotate(315)"/>
-                <circle r="8" fill="#6a7781"/><circle r="5" fill="url(#steel-wash)"/>
-              </g>
-              <path id="pc-foot" d="M0-12v11l14 7.56 14-3.78V-12Z"/>
-            </defs>
-            <g filter="url(#pc-graphite)" stroke="#222e3b" stroke-width="1.36" stroke-linejoin="round" stroke-linecap="round">
-              <!-- Оси стола в проекции: вправо (1, −0.27), к зрителю (1, 0.54). -->
-              <g fill="#172c3e" stroke="none" filter="url(#pc-soft)" opacity=".1">
-                <path d="M10 246l97-26 146 79-97 26Z"/>
-                <path d="M306 245l117-32 59 32-117 32Z"/>
-                <path d="M251 310l201-54 61 33-201 54Z"/>
-                <ellipse cx="527" cy="262" rx="25" ry="12" transform="rotate(24 527 262)"/>
-              </g>
-              <g id="pc-shadows"/>
-              <!-- Верхняя крышка и передняя панель -->
-              <g fill="#53626c">
-                <use href="#pc-foot" x="20" y="245"/>
-                <use href="#pc-foot" x="135" y="309"/>
-                <use href="#pc-foot" x="205" y="290"/>
-              </g>
-              <g transform="matrix(.875 .4725 1.25 -.3375 14 37)">
-                <rect id="pc-lid" width="154" height="72" fill="url(#pc-top)"/>
-                <rect id="pc-lid-vent" x="13" y="11" width="105" height="50" rx="4" fill="#a5b5ba" stroke="#758c96"/>
-                <path d="M21 19h89M21 27h89M21 35h89M21 43h89M21 51h89" stroke-width="3.8" opacity=".8" stroke="#475c68"/>
-                <path d="M126 1v70M148 1v70" stroke="#6a7781"/>
-                <path d="M136 13v8m0 5v8" stroke-width="4"/>
-                <circle cx="136" cy="51" r="6" fill="url(#steel-wash)"/>
-              </g>
-              <g transform="matrix(1.25 -.3375 0 1 148.75 109.765)">
-                <rect width="72" height="198" fill="#6a7781"/>
-                <path id="pc-face" d="M5 4h62v189H5Z" fill="url(#pc-front)"/>
-                <path d="M6 5h60M6 6v186" stroke="#e1dfce"/>
-                <ellipse cx="36" cy="22" rx="7" ry="10" fill="#53626c"/>
-                <path d="M36 15v6m-3-3a4 6 0 1 0 6 0" fill="none" stroke="#cadce0" stroke-width="2"/>
-                <rect id="pc-intake" x="11" y="40" width="50" height="145" rx="3" fill="#53626c"/>
-                <g opacity=".8">
-                  <use href="#pc-fan" transform="translate(36 76) scale(.85 1.23)"/>
-                  <use href="#pc-fan" transform="translate(36 148) scale(.85 1.23)"/>
-                </g>
-                <path d="M14 112h44" stroke="#86989e" stroke-width="1.8"/>
-              </g>
-
-              <!-- Открытая сторона. Комплектующие смещены вглубь по оси (1, −0.709). -->
-              <g transform="matrix(.875 .4725 0 1 14 37)">
-                <rect id="pc-frame" width="154" height="198" fill="url(#steel-wash)"/>
-                <rect x="7" y="7" width="140" height="184" rx="2" fill="#222e3b"/>
-                <path id="pc-back" d="M7 7h35v159L7 191Z" fill="url(#pc-cavity)"/>
-                <path d="M14 43l19-13m-19 22 19-13m-19 22 19-13m-19 22 14-10" stroke="#233945" stroke-width="3.3"/>
-                <path id="pc-floor" d="M7 191l35-25h105v25Z" fill="url(#steel-wash)"/>
-                <path d="M4 4h.1M150 4h.1M4 194h.1M150 194h.1" stroke-width="3"/>
-
-                <!-- Материнская плата, модули памяти и кулер -->
-                <rect id="pc-board" x="42" y="10" width="104" height="127" rx="2" fill="url(#solder-mask)"/>
-                <path d="M48 28V18h39l9 9v41L84 80H56m52-7v7l-8 8v26" fill="none" stroke="#efc48a" stroke-width="1"/>
-                <path d="M50 14h38v10H50Z" fill="url(#steel-wash)"/>
-                <path d="M55 15v7m7-7v7m7-7v7m7-7v7m7-7v7"/>
-                <g id="pc-dimm">
-                  <path d="M100 25l10-7h6v55l-10 7h-6Z" fill="#ba894d"/>
-                  <rect x="100" y="25" width="7" height="55" rx="1" fill="#efc48a"/>
-                  <path d="M103 31v8m0 4v8m0 4v8m0 4v7" stroke-width="3"/>
-                </g>
-                <use href="#pc-dimm" x="18"/>
-                <path id="pc-heatsink" d="M30 39l24-17h44L74 39Z" fill="#cadce0"/>
-                <path d="M74 39l24-17v48L74 87Z" fill="#6a7781"/>
-                <path d="M80 37v44m6-48v44m6-48v44" stroke="#cadce0"/>
-                <rect x="30" y="39" width="44" height="48" rx="2" fill="#53626c"/>
-                <use href="#pc-fan" transform="translate(52 62) scale(.82 .96)"/>
-                <path d="M138 25v45m-90 49h48m-48 6h35" stroke="#efe8d5" stroke-width="3"/>
-                <path d="M138 52q6 6 3 33t0 48q2 20-20 27l-27 8" stroke-width="6" fill="none"/>
-                <path d="M138 51q6 6 3 33t0 48q2 20-20 27l-27 8" stroke="#afbdbe" fill="none"/>
-
-                <!-- Видеокарта и блок питания -->
-                <path id="pc-gpu" d="M12 107l32-22.68h91L103 107Z" fill="url(#solder-mask)"/>
-                <path id="pc-gpu-end" d="M103 107l32-22.68v20L103 127Z" fill="#53626c"/>
-                <path d="M12 107h91v20H12Z" fill="url(#steel-wash)"/>
-                <path d="M16 111h51l-9 12H16Zm61 0h21v12H68Z" fill="#222e3b"/>
-                <path d="M20 114h40m-40 3h37m-37 3h34m24-6h16m-19 5h19" stroke="#9ca9ad" stroke-width="1"/>
-                <path id="pc-psu" d="M13 151l32-22.68h70L83 151Z" fill="url(#steel-wash)"/>
-                <path id="pc-psu-end" d="M83 151l32-22.68v36L83 187Z" fill="#53626c"/>
-                <rect id="pc-psu-face" x="13" y="151" width="70" height="36" fill="#9ca9ad"/>
-                <rect x="18" y="156" width="34" height="26" rx="2" fill="#667b86"/>
-                <path d="M24 162h22m-22 7h22m-22 7h22" stroke-width="3"/>
-                <path d="M57 158h19v18H57Z" fill="#efe8d5"/>
-                <path d="M60 162h13m-13 4h8m-8 4h13" stroke-width="1"/>
-                <path d="M107 158q23-3 21-24t-15-20" stroke-width="6" fill="none"/>
-                <path d="M107 157q23-3 21-24t-15-20" stroke="#efc48a" fill="none"/>
-              </g>
-
-              <!-- Монитор -->
-              <g transform="matrix(1 -.27 0 1 258 88)">
-                <path d="M48 161h112l42 34v5H90l-42-34Z" fill="#53626c"/>
-                <path id="pc-base" d="M48 161h112l42 34H90Z" fill="url(#steel-wash)"/>
-                <path d="M100 140v36l10 8h32v-44Z" fill="#53626c"/>
-                <path id="pc-stand" d="M110 146h32v38h-32Z" fill="url(#steel-wash)"/>
-                <path d="M1 155l-9-7.3V-3q0-4 4-4h256l10 8" fill="url(#steel-wash)"/>
-                <path d="M-7-5.7l9 7.3" fill="none"/>
-                <rect id="pc-bezel" width="264" height="156" rx="4" fill="url(#pc-rim)"/>
-                <rect x="7" y="7" id="pc-screen" width="250" height="140" rx="1" fill="url(#pc-glass)"/>
-                <path d="M121 8h99L109 146H9Z" fill="#fff" opacity=".15" stroke="none"/>
-                <path d="M35 105l61-65m-33 60 43-44m95 72h37" stroke="#fcfff9" opacity=".77" stroke-width="3.3"/>
-                <path d="M244 151h6" stroke="#bfe0bc" stroke-width="2"/>
-              </g>
-
-              <!-- Клавиатура и мышь -->
-              <g transform="matrix(.96 -.2592 1 .54 253 302)">
-                <path d="M0 0v54l-6.43 6.17V6.17Z" fill="#53626c"/>
-                <path id="pc-keyboard" d="M0 54h202l-6.43 6.17h-202Z" fill="#222e3b"/>
-                <rect width="202" height="54" rx="3" fill="#6a7781"/>
-                <g transform="translate(5 4) scale(1.15 1.85)" stroke-width=".7">
-                  <path d="M0 0h105v24H0ZM112 0h21v12h-21ZM112 20h21v4h-21ZM119 16h7v4h-7ZM140 0h28v24h-28Z" fill="url(#device-keys)" stroke="none"/>
-                  <path d="M21 20h48v3H21ZM0 16h13v3H0ZM91 4h13v3H91ZM91 12h13v3H91Z" fill="#efe8d5"/>
-                </g>
-              </g>
-              <g transform="translate(518 251)">
-                <path d="M-26-7Q-28-17-12-18C5-20 29-6 27 7Q26 15 9 16Q2 16-4 12L-23 1Q-26-1-26-7Z" fill="#53626c"/>
-                <path id="pc-mouse" d="M-26-7Q-26-16-12-18C4-21 26-8 26 4Q26 10 17 11C8 12 6 2-6-2Z" fill="url(#steel-wash)"/>
-                <path d="M-15-17l18 8M-7-2Q-6-11 6-14" fill="none"/>
-                <path d="M-12-15q3-4 9 1l3 3q-2 3-7 0Z" fill="#53626c"/>
-              </g>
-              <g id="pc-edges" fill="none" stroke="#23313d"/>
-            </g>
+            <use href="#device-pc" stroke-width="1.36"/>
           </svg>
         </figure>
       </aside>
@@ -2498,7 +3036,7 @@
 </script>
 <script type="module">
 // Separate fixed seeds keep the pencil strokes on each part stable when another part changes.
-const drawing = document.getElementById('pc-sketch');
+const drawing = document.getElementById('computer-art');
 let seed = 409;
 function random() {
   seed = seed * 16807 % 2147483647;
@@ -2545,7 +3083,10 @@ function marks(x, y, endX, endY, dx, dy, count, opacity, stroke = '#304153', wid
 }
 
 function shade(part, ...strokes) {
-  const shape = drawing.querySelector('#pc-' + part);
+  shadeSurface(drawing.querySelector('#pc-' + part), ...strokes);
+}
+
+function shadeSurface(shape, ...strokes) {
   const clip = svgNode('clipPath', {id: shape.id + '-clip'});
   clip.append(svgNode('use', {href: '#' + shape.id}));
   const layer = svgNode('g', {'clip-path': 'url(#' + clip.id + ')'});
@@ -2680,6 +3221,26 @@ shade('screen',
   marks(253,40,253,145,-55,62,70,.38,'#607d89'),
   marks(111,102,179,51,-28,29,20,.56,'#ffffff',1.6)
 );
+
+// Each run stores the eight numeric arguments shared by pen and marks.
+function strokeRuns(data, draw) {
+  const values = data.split(' ').map(Number);
+  const layers = [];
+  for (let i = 0; i < values.length; i += 8) layers.push(draw(...values.slice(i, i + 8)));
+  return layers;
+}
+
+for (const sketch of document.querySelectorAll('[data-pencil-seed]')) {
+  seed = Number(sketch.dataset.pencilSeed);
+  let index = 0;
+  for (const shape of sketch.querySelectorAll('[data-hatch]')) {
+    shape.id = sketch.id + '-surface-' + index++;
+    shadeSurface(shape, ...strokeRuns(shape.dataset.hatch, pen));
+  }
+  for (const shadow of sketch.querySelectorAll('[data-shadow]')) {
+    shadow.append(...strokeRuns(shadow.dataset.shadow, marks));
+  }
+}
 </script>
 <script type="module">
 // PC hardware. Millimetres, +Z towards the viewer. Load the 3D engine only on demand.
