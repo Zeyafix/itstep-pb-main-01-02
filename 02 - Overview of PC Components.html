@@ -2415,8 +2415,12 @@
     <section id="psu" data-sequential>
       <h2>PSU</h2>
       <figure class="model" data-part="psu">
-
-        <canvas width="1080" height="640" tabindex="0" aria-label="PSU. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <canvas data-view="solid" width="1080" height="640" tabindex="0" aria-label="Блок питания Vector VX850. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <div class="drive-views" role="group" aria-label="Вид блока питания">
+          <button type="button" data-view="solid" data-icon="drive" title="В сборе" aria-pressed="true"></button>
+          <button type="button" data-view="inside" data-icon="pcb" title="Внутри" aria-pressed="false"></button>
+          <button type="button" data-view="explode" data-icon="split" title="В разборе" aria-pressed="false"></button>
+        </div>
       </figure>
       <p>В бытовой электросети используется <strong>переменный ток</strong> с напряжением около 220–230 В. Переменным он называется потому, что направление движения электрических зарядов периодически меняется.</p>
       <p>Компонентам компьютера для работы необходим <strong>постоянный ток</strong>, при котором электрические заряды движутся в одном направлении, а также значительно более низкое напряжение.</p>
@@ -3439,10 +3443,6 @@ async function studio() {
   function text(c,label,x,y,size,color='#222',weight=500) {
     c.fillStyle=color; c.font=weight+' '+size+'px Arial'; c.fillText(label,x,y);
   }
-  function code(c,x,y,w,h) {
-    c.fillStyle='#292929';
-    for(let i=0;i<w;i+=4+random()*5) c.fillRect(x+i,y,1+random()*4,h);
-  }
   function print(x,y,z,w,h,draw,reverse=false) {
     const scale=w<20?.375:1;
     const map=texture(1024*scale,Math.round(1024*scale*h/w),(c,W,H)=>{
@@ -3451,15 +3451,6 @@ async function studio() {
     });
     const ink=surface(0xffffff,.05,.52,{map,alphaTest:.35});
     put(flat,ink,x,y,z,w,h,1,0,0,reverse?pi:0);
-  }
-  function serial(x,y,z,w,h,title,sub,reverse=false) {
-    print(x,y,z,w,h,(c,W,H)=>{
-      c.fillStyle='#eeeae0';c.fillRect(0,0,W,H);
-      text(c,title,36,H*.26,Math.min(86,H*.24),'#191a19',700);
-      text(c,sub,38,H*.48,Math.min(53,H*.17));
-      code(c,40,H*.57,934,H*.21);
-      text(c,'S/N   4X27 01 395721  •  REV 1.02',36,H*.94,Math.min(42,H*.13));
-    },reverse);
   }
   // Solder mask with parallel routed traces, plated vias and silkscreen.
   function board(x,y,z,w,h,d,mask='#124733',cutout) {
@@ -6114,116 +6105,446 @@ async function studio() {
     };
   }
 
+  // Vector VX850. The fan stays attached to the cover until the exploded view.
   function psu() {
-    // Folded shell. The grille, fan and electronics separate into three layers.
-    box(0,0,-42,150,145,2,carbon,.72);
-    for(const side of sides){
-      box(side*74,0,0,2,145,84,carbon,.62);
-      box(0,side*71.5,0,147,2,84,carbon,.53);
+    const {group,mesh,box,disc,ring,plate,logo,lettering,pipe,oct,shift,circle}=componentGeometry();
+    const m={
+      void:surface(0x06080c,0,.86),ink:surface(0x10141a,.15,.57),poly:surface(0x191d24,.16,.45),
+      carbon:surface(0x262c34,.52,.32),gun:surface(0x47505c,.7,.31),
+      titanium:surface(0xc1c7d1,.72,.29),silver:surface(0xe2e6eb,.81,.24),chrome:surface(0xefeff2,.94,.15),
+      copper:surface(0xf0925a,.85,.26),
+      gold:surface(0xffcc69,.78,.28), white:surface(0xf4f7fc,.23,.29),
+      ceramic:surface(0x906142,.21,.56),
+      steel:surface(0xbfc7d0,.83,.34),
+      amber:surface(0xdd6a11,.61,.31),
+      coil:surface(0xc35420,.79,.29),
+      wire:surface(0x37836c,.37,.36),paper:surface(0xf6f8f9,0,.62),
+      shell:surface(0x292e37,.64,.52),trim:surface(0x15191f,.45,.43),face:surface(0x21252d,.55,.5),
+      grill:surface(0x434b55,.78,.3),blade:surface(0x242931,.24,.34),socket:surface(0x26292f,.1,.51),
+      burnt:surface(0xba501c,.68,.3),orange:surface(0xff8e45,.32,.34),brass:surface(0xd99b52,.77,.26),
+      label:surface(0xd2d8df,.34,.39),muted:surface(0x89919c,.35,.44),pcb:surface(0x124844,.22,.46),
+      yellow:surface(0xf5b835,.18,.37),blueCap:surface(0x1556a3,.11,.28),red:surface(0xb33125,.25,.38)
+    };
+    for(const material of [m.shell,m.trim,m.face,m.carbon])material.map=powder;
+
+    // Size each legend to its printed area, including the three lines of the gold badge.
+    function print(g,material,label,x,y,z,w,h,slant=0,spacing=.14){
+      const line=group(g,'',x,y,z);
+      const width=label.length*(.76+spacing);
+      lettering(line,material,label,-width/2,-.5,0,1,spacing,slant!==0);
+      line.scale.set(w/width,h,1);
     }
-    board(0,0,-36,141,135,2.1,'#222c29');
-    const enamel=surface(0xb75120,.68,.34),tape=surface(0xe2ba56,.13,.43);
-    function capacitor(x,y,r,h){
-      const top=h-35;
-      disc(x,y,top-h/2,r,h,black);
-      disc(x,y,top,r*.87,.8,silver);
-      for(const a of [-.73,.73])box(x,y,top+.5,r*1.48,.43,.23,steel,0,a);
-      box(x+r*.97,y,top-h/2,.64,3,h*.92,steel);
-      ring(x,y,top-2,r,.41,nylon);
+    function annulus(g,mat,x,y,z,r,hole,h,b=.05,n=96){
+      plate(g,mat,circle(x,y,r,n),z,h,b,[circle(x,y,hole,n)]);
     }
-    for(const y of [26,-4])capacitor(-48,y,13,43);
-    for(const x of [-8,22,48])repeat(4,j=>capacitor(x-6+j*4,51+(j%2)*8,3.6,16));
-    repeat(7,i=>capacitor(61,-43+i*12,5.2,22));
-    for(const x of [-26,20]){
-      box(x,2,-17,4,90,36,silver,.5);
-      repeat(16,i=>box(x+4,44-i*5.5,-14,10,1.15,30,steel,.28));
-      repeat(5,i=>{box(x-3,32-16*i,-21,3,12,17,black,.3);screw(x-4,32-16*i,-12,1.7)});
-    }
-    box(-4,-6,-19,28,36,29,black,1);
-    box(-4,-6,-12,31,27,31,tape,2);
-    for(const x of [-16,8])box(x,-6,-12,5,36,35,dark,.8);
-    box(-4,-6,4,28,10,4,black,.66);
-    for(const [x,y] of [[42,17],[42,-18],[-47,-37]]){
-      ring(x,y,-18,9.5,4.8,nylon);
-      repeat(24,i=>{
-        const a=tau*i/24;
-        const wire=cached('winding',()=>new T.TorusGeometry(5.5,1.04,8,20).rotateX(pi/2));
-        put(wire,enamel,x+9.5*Math.cos(a),y+9.5*Math.sin(a),-18,1,1,1,a);
+    function screw(g,x,y,z,r=1.8,head=m.silver){
+      disc(g,m.void,x,y,z+.028,r*1.22,.09,40);
+      disc(g,m.gun,x,y,z+.1,r*1.1,.13,40);
+      disc(g,head,x,y,z+.27,r,.3,40,r*.85);
+      ring(g,head,x,y,z+.404,r*.77,.038,40);
+      const star=circle(0,0,r*.4,36).map(([a,b],i)=>{
+        const scale=1+.21*Math.sin(i*pi/3+x+y);
+        return [x+a*scale,y+b*scale];
       });
+      plate(g,m.ink,star,z+.414,.018);
     }
-    for(const x of [-55,-24,7,38]){
-      box(x,-56,-23,21,11,23,nylon,1.5);
-      repeat(4,j=>tube([[x-6+j*4,-52,-23],[x-5+j*4,-44,0],[x+j*4,-56,14],[x+j*4,-69,10]],1.68,rubber));
-    }
-    for(const y of [49,57])box(-49,y,-21,26,6,28,tape,1);
-    box(0,-67,-3,138,2,67,green,.3);
-    const housing=outline([[-74,-71],[74,-71],[74,71],[-74,71]]);
-    hole(housing,0,0,62.6);
-    layer=1;plate(housing,42.4,2,carbon,.56);
-    layer=0;
-    fan(0,0,31,60,9);
-    layer=1;
-    ring(0,0,43,63.7,.98,black);
-    repeat(10,i=>ring(0,0,46.9,10+i*5.45,1.08,steel));
-    sides.forEach(s=>{
-      box(0,0,45.05,161,2.7,2.5,steel,1,s*pi/4);
-      for(const a of sides){
-        screw(56*s,56*a,46.35,3.4,steel);
-        screw(69*s,67*a,43.5,2.4,steel);
+    function stripe(g,mat,pts,z,width=.16,depth=.025){
+      for(let i=1;i<pts.length;i++){
+        const [x,y]=pts[i-1], [a,b]=pts[i];
+        box(g,mat,(a+x)/2,(b+y)/2,z,Math.hypot(a-x,b-y)+width*.35,width,depth).rotation.z=Math.atan2(b-y,a-x);
       }
-    });
-    disc(0,0,47,15,2,dark);
-    ring(0,0,48,13,.7,nickel);
-    layer=-1;
-    repeat(13,j=>repeat(17,i=>{
-      const X=-68+5.7*i+(j%2)*2.85,Y=-34+j*5.44;
-      put(cached('hex',()=>new T.CylinderGeometry(2.98,2.98,.51,6).rotateY(pi/6)),voidMat,X,72.55,Y);
-    }));
-    box(48,73,-6,39,6,28,black,2.4);
-    box(48,76,-6,31,2,21,voidMat,.94);
-    for(const i of [-1,0,1])box(48+i*9,77,i?-9:-2,2.5,4,5.7,tin,.51);
-    box(48,74,21,25,4,16,black,.83);
-    box(48,77,21,20,5,13,nylon,.63,.16);
-    // Keyed modular cable sockets on the inner face of the supply.
-    function port(x,z,n,pitch=4.2,sense=false){
-      const w=n*pitch+3;
-      box(x,-73,z,w,4,2*pitch+3,black,.48);
-      box(x,-75.1,z,w-1,.4,2*pitch+2,nylon,.25);
-      repeat(n,i=>sides.forEach(side=>{
-        const u=x+pitch*(i-(n-1)/2),v=z+side*pitch/2;
-        const r=pitch*.41,b=(i+(side>0?1:0))%3?r*.46:0;
-        const key='port'+pitch+':'+b;
-        const cavity=cached(key,()=>new T.ShapeGeometry(outline([[-r,-r],[r,-r],[r,r-b],[r-b,r],[-r+b,r],[-r,r-b]])));
-        put(cavity,voidMat,u,-75.35,v,1,1,1,0,pi/2);
-        box(u,-75.44,v,.73,.33,.73,tin,.09);
-      }));
-      box(x,-74,z+pitch+2,sense?11:7,3,2.4,black,.29);
-      if(sense)repeat(4,j=>box(x-3+j*2,-75.66,z+pitch+2,1.1,.4,1,tin));
     }
-    port(-43,20,9);port(-8,20,5);
-    port(22,20,4);port(49,20,4);
-    for(const x of [-53,-29,-5,19])port(x,-2,4);
-    port(49,-2,6,3,true);
-    for(const x of [-53,-29,-5,19,43])port(x,-24,3);
-    const legend=texture(2048,1152,(c,W,H)=>{
-      c.fillStyle='#202124';c.fillRect(0,0,W,H);
-      c.textAlign='center';
-      for(const [x,z,name] of [[-32,31,'MOTHERBOARD'],[36,31,'CPU / EPS'],[-17,9,'GPU / PCIe  8 PIN'],[49,9,'12V-2x6'],[-5,-13,'SATA / PERIPHERAL']]){
-        text(c,name,(x+72)*W/144,(40-z)*H/80,43,'#eaeaec',600);
+
+    function endFace(g,name,sign,x){
+      const a=group(g,name,x,0,0);
+      a.rotation.order='ZXY';
+      a.rotation.z=sign*pi/2;
+      a.rotation.x=pi/2;
+      return a;
+    }
+
+    // The blade is a pitched, swept airfoil with a closed rim and a rounded tip.
+    function airfoil(){
+      const positions=[],index=[],N=20,M=12;
+      const id=(s,i,j)=>s*(N+1)*(M+1)+i*(M+1)+j;
+      const quad=(a,b,c,d)=>index.push(a,b,d,b,c,d);
+      for(let s=0;s<=1;s++)for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){
+        const u=i/N,v=j/M;
+        const r=17+46*u-(2.6*Math.pow(v,6)+7*Math.pow(1-v,4))*u**9;
+        const a=.73*u**1.8+(.91-.36*u+.09*Math.sin(pi*u))*(v-.5);
+        const z=(.5-v)*(13-5*u)+2.4*Math.sin(v*pi)+(s-.5)*(.62+.95*Math.sin(v*pi));
+        positions.push(r*Math.cos(a),r*Math.sin(a),z);
+        if(i&&j){
+          const b=id(s,i,j);
+          if(s)quad(b-M-2,b-1,b,b-M-1);
+          else quad(b-M-2,b-M-1,b,b-1);
+        }
       }
-      c.strokeStyle='#94999c';c.lineWidth=3;
-      for(const [x,y,w] of [[-66,35,72],[8,35,58],[-66,13,98],[34,13,32],[-66,-9,132]])
-        c.strokeRect((x+72)*W/144,(40-y)*H/80,w*W/144,21*H/80);
+      for(let i=0;i<N;i++){
+        quad(id(0,i,0),id(0,i+1,0),id(1,i+1,0),id(1,i,0));
+        quad(id(0,i,M),id(1,i,M),id(1,i+1,M),id(0,i+1,M));
+      }
+      for(let j=0;j<M;j++){
+        quad(id(0,0,j),id(1,0,j),id(1,0,j+1),id(0,0,j+1));
+        quad(id(0,N,j),id(0,N,j+1),id(1,N,j+1),id(1,N,j));
+      }
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+      geo.setIndex(index);
+      geo.computeVertexNormals();
+      return geo;
+    }
+    function cooling(root){
+      const cover=group(root,'Steel cover and wire guard');
+      plate(cover,m.shell,oct(79.25,74.25,2.6),41.45,1.05,.46,[circle(0,0,67.65,144)]);
+      annulus(cover,m.trim,0,0,40.1,68.7,65.65,1.2,.15,144);
+      ring(cover,m.gun,0,0,42.74,67.78,.4,144);
+      ring(cover,m.burnt,0,0,41.39,66.65,.45,144);
+      for(let i=0;i<4;i++){
+        const strut=group(cover,'');
+        strut.rotation.z=pi*(.25+i/2);
+        box(strut,m.trim,40,0,40.15,59,3.05,1.7,.64);
+        box(strut,m.grill,40,0,40.92,57,1.6,.39,.18);
+        const x=58.5*(i===0||i===3?1:-1),y=58.5*(i<2?1:-1);
+        disc(cover,m.trim,x,y,43,4.15,.32);
+        screw(cover,x,y,43.2,2.93,m.gun);
+        screw(cover,Math.sign(x)*74,Math.sign(y)*68.7,43,1.83,m.grill);
+      }
+      for(let i=0;i<10;i++)ring(cover,m.grill,0,0,41.89,18.55+i*5.15,.82,128);
+      disc(cover,m.trim,0,0,41.36,16,2.1,96,15.5);
+      disc(cover,m.grill,0,0,42.7,15.45,.59,96,14.95);
+      disc(cover,m.face,0,0,43.05,14.4,.33,96);
+      ring(cover,m.copper,0,0,43.22,14.33,.36);
+      ring(cover,m.gun,0,0,43.26,13.35,.09);
+      logo(cover,m.label,0,.8,43.23,1.18);
+      const fan=group(root,'135 mm fan housing');
+      const holes=[];
+      for(const x of [-58.5,58.5])for(const y of [-58.5,58.5])holes.push(circle(x,y,2.4,20));
+      for(const z of [17.8,36.2])
+        plate(fan,m.poly,oct(67.1,67.1,5.5),z,2.1,.38,[circle(0,0,64.85,128),...holes]);
+      annulus(fan,m.ink,0,0,19.93,66.52,64.49,16,.24,128);
+      for(let i=0;i<4;i++){
+        const a=group(fan,'');
+        a.rotation.z=pi/2*i;
+        box(a,m.poly,58.5,58.5,28.7,10,10,17.7,1.65);
+        box(a,m.ink,53,53,28,15,2.5,16).rotation.z=pi/4;
+        box(a,m.poly,38,-8,19.3,56,5,2.75,.54).rotation.z=.2;
+      }
+      disc(fan,m.poly,0,0,19.68,21,3.7);
+      const rotor=group(fan,'Impeller',0,0,29.1);
+      disc(rotor,m.blade,0,0,0,19.85,15.9,80,19.3);
+      disc(rotor,m.ink,0,0,8.05,18.42,.31);
+      ring(rotor,m.grill,0,0,8.2,17.5,.5);
+      disc(rotor,m.gun,0,0,8.54,5.4,.6);
+      const foil=airfoil();
+      for(let i=0;i<9;i++)mesh(rotor,foil,m.blade).rotation.z=tau*i/9;
+      return {cover,fan};
+    }
+
+    function mount(g,x,y){
+      disc(g,m.void,x,y,.41,2.42,.12,28);
+      ring(g,m.gun,x,y,.5,2.31,.32,32);
+      ring(g,m.trim,x,y,.55,1.77,.2,32);
+    }
+    function exhaust(root){
+      const g=endFace(root,'Air outlet and AC input',1,79.48);
+      const holes=[];
+      for(let j=-8;j<=8;j++)for(let i=0;i<21;i++){
+        const x=-68.6+4.59*i,y=j*3.975+(i%2)*1.9875;
+        if(y>33.5||x<-64&&Math.abs(y)>27)continue;
+        holes.push(circle(x,y,2.18,6));
+      }
+      holes.push(shift(oct(14.25,10.52,1),48,-13));
+      plate(g,m.shell,oct(74,41.23,1.3),-1.02,1.04,.25,holes);
+      for(const [x,y] of [[-68,-35.5],[-68,35.5],[68,35.5],[68,-35.5]])mount(g,x,y);
+      // Recessed IEC inlet, blade contacts and two flange screws.
+      const inlet=group(g,'IEC C14',48,-13,.36);
+      const cut=[[-13.7,-9.7],[13.7,-9.7],[13.7,4.2],[8.5,9.7],[-8.5,9.7],[-13.7,4.2]];
+      box(inlet,m.void,0,0,-14,31,23,2,.42);
+      plate(inlet,m.ink,oct(15.45,11.45,1),-13,13,0,[cut]);
+      plate(inlet,m.poly,oct(21.8,12.2,4.5),0,1.85,.42,[cut]);
+      plate(inlet,m.trim,oct(15.37,11.32,2),1.94,1.27,.27,[cut]);
+
+      for(const [x,y] of [[-7,-3.3],[7,-3.3],[0,4.1]]){
+        box(inlet,m.ink,x,y,-12.8,3.3,5,.6,.17);
+        box(inlet,m.titanium,x,y,-6.17,1.71,4.27,13.82,.23);
+        box(inlet,m.silver,x,y,.78,1.39,3.99,.33,.16);
+      }
+      for(const x of [-18.6,18.6])screw(inlet,x,0,2.34,1.87,m.gun);
+      print(g,m.label,'100-240 V AC    50/60 Hz',48,-31.1,.37,35,2.36);
+      const power=group(g,'Rocker switch',54,15,.45);
+      box(power,m.ink,0,0,-8,23,15.2,16,.7);
+      box(power,m.ink,0,0,.64,26.8,18.5,2.3,1.1);
+      box(power,m.grill,0,0,1.86,25.5,17,.64,.32);
+      box(power,m.void,0,0,2.18,23.7,15.6,.49,.24);
+      const rocker=group(power,'',0,0,3.25);
+      rocker.rotation.y=.15;
+      box(rocker,m.poly,0,0,0,21.8,13.92,4.21,.85);
+      ring(rocker,m.label,-5.65,0,2.12,2.25,.36,32);
+      box(rocker,m.label,5.65,0,2.12,.72,5.22,.06);
+      disc(g,m.void,31.82,15,.63,5.48,.9);
+      ring(g,m.gun,31.82,15,1,5.04,.56);
+      disc(g,m.poly,31.82,15,1.8,4.17,2.62,36,3.9);
+      ring(g,m.orange,31.82,15,3.16,2.25,.32,32);
+      print(g,m.label,'ECO',31.82,5.7,.42,7.9,2.31);
+      print(g,m.muted,'HYBRID FAN CONTROL',47.8,30,.42,36,2.03);
+      for(const x of [-61,19])for(const y of [-37.4,37.4])screw(g,x,y,.31,1.7,m.grill);
+      return g;
+    }
+    function socket(parent,x,y,n,mini=false){
+      const g=group(parent,'',x,y,.34);
+      const pitch=mini?3:4.2, w=n*pitch+1.2,h=pitch*2+1.26;
+      const holes=[],depth=4.65;
+      box(g,m.void,0,0,.14,w+1.35,h+1.08,.4,.2);
+      box(g,m.ink,0,0,-5.62,w,h,11.26,.56);
+      for(let i=0;i<n;i++)for(let j=0;j<2;j++){
+        const a=pitch*(i-(n-1)/2),b=pitch*(j-.5),s=(pitch-.58)/2;
+        const keyed=(i+j*2)%4<2;
+        const r=keyed?.78:.08;
+        holes.push(shift([[-s,-s+r],[-s+r,-s],[s-r,-s],[s,-s+r],[s,s],[-s,s]],a,b));
+        box(g,m.brass,a,b,1.99,.84,.84,3.29,.1);
+        box(g,m.gold,a,b,3.65,.62,.62,.1);
+      }
+      plate(g,mini?m.burnt:m.socket,oct(w/2,h/2,.35),.4,depth,.115,holes);
+      box(g,m.ink,0,h/2+.68,2.75,6.24,1.35,4.8,.23);
+      box(g,m.grill,0,h/2+1.2,4.76,5.8,.51,.83,.18);
+      if(mini){
+        box(g,m.socket,0,h/2+1.4,2.91,10.3,2.7,4.8,.32);
+        box(g,m.void,0,h/2+1.4,5.34,8.45,1.68,.21);
+        for(let i=0;i<4;i++)box(g,m.gold,-3+2*i,h/2+1.4,5.47,.55,.55,.16);
+      }
+    }
+    function bracket(g,label,x,y,w,tw,mat=m.label){
+      print(g,mat,label,x,y,.38,tw,2.32);
+      for(const s of [-1,1]){
+        const r=w/2-tw/2-2.2;
+        box(g,m.muted,x+s*(w-r)/2,y,.37,r,.32,.05);
+        box(g,m.muted,x+s*w/2,y+.85,.37,.32,2,.05);
+      }
+    }
+    function modular(root){
+      const g=endFace(root,'Modular DC sockets',-1,-79.48);
+      plate(g,m.face,oct(74,41.23,1.3),-1.02,1.04,.25);
+      for(const x of [-69,69])for(const y of [-36,36])screw(g,x,y,.32,2.26,m.grill);
+      for(const [x,n] of [[-47,9],[-12.5,5],[17.5,4],[41,4]])socket(g,x,23,n);
+      bracket(g,'MOTHERBOARD',-29,14,75,28);
+      bracket(g,'CPU',29.25,14,42,7);
+      for(const x of [-55.5,-31.5,-7.5,16.5])socket(g,x,0,4);
+      bracket(g,'PCI-E / CPU',-19.5,-9.2,91,23);
+      socket(g,48,0,6,true);
+      bracket(g,'12V-2x6',48,-9.2,30,15,m.orange);
+      for(const x of [-58,-38,-18,2,22,42])socket(g,x,-23,3);
+      bracket(g,'SATA / PERIPHERAL',-8,-32.8,114,36);
+      const tag=group(g,'',60,22,.4);
+      tag.rotation.z=pi/2;
+      print(tag,m.orange,'DC OUT',0,0,0,15.25,2.74);
+      return g;
+    }
+
+    function capacitor(g,x,y,r,h,mat=m.ink){
+      disc(g,m.void,x,y,.63,r*1.03,1.16,28);
+      disc(g,mat,x,y,h/2,r,h,40);
+      disc(g,m.trim,x,y,h-.1,r*.97,.5,40,r*.89);
+      disc(g,m.titanium,x,y,h+.19,r*.82,.14,40);
+      ring(g,mat,x,y,h-.05,r*.9,r*.064,40);
+      for(const a of [.3,1.87])box(g,m.gun,x,y,h+.291,r*1.36,.21,.05).rotation.z=a;
+      if(r>6){
+        for(const z of [1.7,3,h-3])ring(g,m.carbon,x,y,z,r,.36,40);
+        const mark=group(g,'',x,y-r-.07,h*.48);
+        mark.rotation.x=pi/2;
+        print(mark,m.muted,'450 V',0,4,.06,10.3,3.4);
+        print(mark,m.muted,'470 uF',0,-2,.06,10.7,3.3);
+        for(let i=0;i<5;i++)box(g,m.muted,x-r*.88,y-r*.48,7+6*i,2,.36,3).rotation.z=-1.08;
+      }
+    }
+    function choke(g,x,y,r,turns,z=0){
+      const a=group(g,'Toroidal inductor',x,y,z+.45*r+1.6);
+      ring(a,m.pcb,0,0,0,r*.73,r*.346,64);
+      const pts=[];
+      for(let i=0;i<=turns*12;i++){
+        const t=i/(turns*12),u=t*tau*.951+.13,v=t*tau*turns;
+        const d=r*(.73+.416*Math.cos(v));
+        pts.push([d*Math.cos(u),d*Math.sin(u),r*.416*Math.sin(v)]);
+      }
+      pts.unshift([r*.95,r*.2,-.45*r-2]);
+      pts.push([r*.95,-r*.23,-.45*r-2]);
+      const geo=new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),turns*14,r*.071,8,false);
+      mesh(a,geo,m.coil);
+    }
+    function sink(g,x,y,len,h,sign){
+      const a=group(g,'Aluminium heat sink',x,y,1.6);
+      if(sign<0)a.rotation.z=pi;
+      box(a,m.grill,0,0,h/2,3.55,len,h,.45);
+      for(let i=0;i<Math.floor(len/3.2);i++)
+        box(a,m.gun,3.8,-len/2+1.6+3.2*i,h*.63,7.7,1.28,h*.74,.26);
+      for(let i=-len/2+7;i<len/2-5;i+=14){
+        box(a,m.silver,-2.25,i,15,1.1,10.3,16,.37);
+        box(a,m.ink,-3.62,i,12,3.2,10.35,11,.4);
+        const bolt=endFace(a,'',-1,-2.97);
+        screw(bolt,-i,20.11,0,1.8,m.steel);
+        for(let u=-1;u<=1;u++)box(a,m.silver,-3.5,i+u*2.65,3,1.1,.64,8);
+      }
+    }
+    function transformer(parent,x,y,k){
+      const g=group(parent,'Transformer',x,y,0);
+      g.scale.setScalar(k);
+      box(g,m.poly,0,0,3,33,35,5,1);
+      for(const d of [-1,1])for(let i=0;i<7;i++){
+        box(g,m.titanium,d*15,i*4-12,2,3.6,1.5,5,.25);
+        box(g,m.poly,d*13,i*4-12,5,4,3,3,.4);
+      }
+      box(g,m.yellow,0,0,18,31,31,29,4);
+      for(const y of [-14.4,14.4])box(g,m.amber,0,y,18,30,1.8,27,1);
+      for(const y of [-17,17])box(g,m.carbon,0,y,20,17,5,34,.67);
+      box(g,m.carbon,0,0,35,17,38,5,1.1);
+      box(g,m.trim,0,0,37.5,16.8,1.1,.3);
+      box(g,m.paper,0,0,37.71,13.7,18,.15);
+      print(g,m.ink,'VX-85',0,4,37.81,11,2.81);
+      print(g,m.ink,'TX 314',0,-1.5,37.81,10,2.2);
+      print(g,m.ink,'26A',0,-5.45,37.81,6,1.75);
+    }
+    function chip(g,x,y,n){
+      box(g,m.ink,x,y,1.27,7,n*1.33,2.4,.27);
+      disc(g,m.muted,x-2,y+(.5*n-1)*1.33,2.49,.51,.06,12);
+      for(const d of [-1,1])for(let i=0;i<n;i++)box(g,m.titanium,x+d*4.12,y+(i-(n-1)*.5)*1.33,.68,2,.61,1.16);
+    }
+    function circuit(root){
+      const g=group(root,'Power conversion board',0,0,-34);
+      plate(g,m.pcb,oct(70,68,3.6),-2.52,2.25,.27);
+      for(const x of [-65,65])for(const y of [-62,62]){
+        disc(g,m.brass,x,y,.11,3.4,.15,24);
+        screw(g,x,y,.21,2.3,m.silver);
+      }
+      for(let i=0;i<14;i++){
+        const y=-58+i*8.71;
+        stripe(g,m.wire,[[-64,y],[-46,y],[-40,y+6],[13,y+6],[23,y-4],[65,y-4]],.035,.55);
+        for(let j=0;j<12;j++)disc(g,m.steel,-60+j*10.75,y,-2.91,.76,.29,10,.83);
+      }
+      for(let i=0;i<50;i++){
+        const x=-58+(i%10)*12.45,y=-58+Math.floor(i/10)*26.36;
+        for(let j=0;j<3;j++){
+          const yy=y+2.6*j;
+          box(g,m.titanium,x,yy,.51,4.45,1.61,.91);
+          box(g,j===1?m.ceramic:m.ink,x,yy,.71,2.75,1.65,1.06);
+        }
+      }
+      const dc=endFace(g,'DC daughterboard',1,-64.7);
+      box(dc,m.pcb,0,21,0,130,45,2,.67);
+      for(const y of [11,31])for(let i=0;i<30;i++){
+        for(const d of [-2.1,2.1])disc(dc,m.titanium,-61+i*4.2,y+d,1.62,1.17,1.45,8,.61);
+      }
+      for(const y of [-49,-34,-19,-4,11,26,41,56]){
+        capacitor(g,-53,y,5.42,17+(y%3)*.32,m.poly);
+        capacitor(g,-41,y,4.51,13,m.blueCap);
+      }
+      sink(g,-31,5,84,33,1);
+      sink(g,14.6,4,62,39,1);
+      transformer(g,-6,4,.91);
+      transformer(g,-11,46,.57);
+      for(const x of [-7.5,22.4])capacitor(g,x,-46,13.3,45);
+      choke(g,44,-14,15.25,29);
+      choke(g,49,-48,10.85,21);
+      choke(g,-33,-51,8.06,19);
+      choke(g,14,50,9.87,19);
+      for(const y of [12,28,44,57]){
+        box(g,m.blueCap,34,y,9,14.3,8.7,17,1.4);
+        print(g,m.label,'X2',34,y,17.61,5,2.1);
+      }
+      for(const [x,y] of [[61,10],[51,10],[61,22],[51,22],[63,-31],[-28,57]])capacitor(g,x,y,4.32,14);
+      box(g,m.ink,60,45,1.79,13,30,3.5,1.1);
+      box(g,m.paper,59,45,5,5.4,22,5,2.2);
+      for(const y of [35,55])box(g,m.chrome,59,y,5,6.1,5,5.88,1.8);
+      for(const [x,y] of [[-23,-25],[-23,30],[2,54],[3,34],[53,-32]])chip(g,x,y,6);
+      for(const [i,mat] of [m.ink,m.red,m.blueCap].entries()){
+        pipe(g,mat,[[66,43+4*i,22],[57,43+4*i,22],[47,43+4*i,18],[43,43+4*i,13],[42,41+4*i,2]],1.44,16);
+      }
+      for(let j=0;j<3;j++)pipe(g,m.ink,[[-62,-57,32+j*3],[-57,-61,26+j*3],[-39,-63,11+j*3],[-22,-61,6+j*3],[-22,-52,1]],1.29,26);
+      return g;
+    }
+
+    function side(root,sign){
+      const g=group(root,sign===1?'Port panel':'Starboard panel',0,-74.27*sign,0);
+      g.rotation.order='ZXY';
+      g.rotation.z=sign===1?0:pi;
+      g.rotation.x=pi/2;
+      plate(g,m.shell,oct(78.94,41.15,1.16),-.91,1.12,.48);
+      for(const y of [-35.9,35.9])for(const x of [-72.9,72.9])screw(g,x,y,.71,2.13,m.grill);
+      for(const y of [-38.2,38.2])box(g,m.trim,0,y,.71,128,.73,.2,.08);
+      plate(g,m.trim,oct(74.16,28.4,4.4),.72,.49,.43);
+      plate(g,m.face,oct(72.68,26.85,3.68),1.6,.26,.12);
+      const face=2.02;
+      // Diagonal silk-screen pattern at the trailing edge of the nameplate.
+      for(let i=0;i<13;i++){
+        const x=26.5+i*3.64,b=Math.min(25,(71.5-x)*2.46-25);
+        if(b<-22)break;
+        plate(g,m.carbon,[[x,-25],[x+1.8,-25],[x+1.8+(b+25)/2.46,b],[x+(b+25)/2.46,b]],face,.02);
+      }
+      plate(g,m.orange,[[20,-25],[23,-25],[43,25],[40,25]],face,.041);
+      plate(g,m.burnt,[[16.8,-25],[18,-25],[38,25],[36.8,25]],face,.04);
+      logo(g,m.label,-58.5,14.8,face,.79);
+      print(g,m.label,'VECTOR',-31.8,14.5,face,32.9,5.48,.12,.28);
+      print(g,m.white,'VX',-47.9,-5,face,33.4,18.25,.2,.045);
+      print(g,m.label,'850',-7.6,-5,face,42.1,18.4,.2,.07);
+      print(g,m.muted,'FULLY MODULAR',-47.9,-20.5,face,32,2.45,0,.23);
+      print(g,m.muted,'ATX 3.1',-12.32,-20.5,face,14,2.43,0,.2);
+      box(g,m.orange,-25.42,-20.46,face,.55,2.5,.05);
+      const badge=group(g,'80 PLUS Gold',55,0,face+.12);
+      plate(badge,m.trim,oct(10.4,13.4,1.15),0,.22,.12);
+      plate(badge,m.gold,oct(9.7,12.7,.8),.35,.09);
+      plate(badge,m.ink,oct(9.08,12.08,.5),.45,.06);
+      box(badge,m.gold,0,2.96,.56,17.1,17.15,.08);
+      print(badge,m.ink,'80',0,6.3,.64,15.45,9.4,0,.055);
+      print(badge,m.ink,'PLUS',0,-2.04,.64,15.2,4.42,0,.09);
+      print(badge,m.gold,'GOLD',0,-8.92,.56,15.35,3.75,0,.12);
+      return g;
+    }
+
+    function base(root){
+      const g=group(root,'Lower chassis');
+      plate(g,m.shell,oct(79.25,74.25,1.45),-42.57,1.06,.44);
+      for(const y of [-62,62])for(const x of [-65,65])disc(g,m.brass,x,y,-38.4,3.8,6.2);
+      const b=group(g,'',0,0,-43.04);
+      b.rotation.x=pi;
+      box(b,m.ink,0,0,.08,124,86,.16,.08);
+      logo(b,m.white,-49,31,.24,1);
+      print(b,m.white,'VECTOR',-20,30,.24,34,6.3,.1);
+      print(b,m.orange,'VX850',39,30,.24,29,6.3,.14);
+      print(b,m.label,'AC INPUT    100 - 240 V     12 - 6 A     50 / 60 Hz',-15,17,.24,80,3);
+      const lines=[['DC OUTPUT','+3.3V','+5V','+12V','-12V','+5VSB'],['MAX CURRENT','20 A','20 A','70.8 A','0.3 A','3 A'],['POWER','120 W','','849.6 W','3.6 W','15 W']];
+      for(let i=0;i<4;i++)box(b,m.muted,0,11-i*9,.25,110,.4,.04);
+      lines.forEach((row,j)=>row.forEach((text,i)=>text&&print(b,m.label,text,i?-38.5+i*17+(j===2&&i===1?8.5:0):-42,6.5-j*9,.255,i?Math.min(12.6,text.length*2.33):21,2.57)));
+      for(const x of [-55,-30,-13,4,21,38,55])box(b,m.muted,x,x===-13?2:-2.5,.25,.4,x===-13?18:27,.04);
+      print(b,m.label,'TOTAL POWER    850 W',-32,-23,.24,45,3.3);
+      print(b,m.orange,'CAUTION    HIGH VOLTAGE',-32,-33,.24,45,2.8);
+      for(let i=0;i<70;i++)box(b,m.label,8+.66*i,-27,.25,.16+.12*((i*i+i*7)%5),9,.04);
+      print(b,m.label,'VX85A-3140098',31,-35,.24,40,2.2);
+      for(const y of [-64,64])for(const x of [-67,67])screw(b,x,y,0,2.54,m.gun);
+      return g;
+    }
+
+    const root=group(null,'Vector VX850');
+    const {cover,fan}=cooling(root);
+    const board=circuit(root);
+    const layers={tray:base(root),front:side(root,1),back:side(root,-1),outlet:exhaust(root),
+                  sockets:modular(root),board,lid:cover,frame:fan};
+    for(const [name,node] of Object.entries(layers))node.userData.layer=name;
+
+    // Only the exposed electronics receive full studio light.
+    const finishes=new Map();
+    board.traverse(node=>{
+      if(!node.isMesh)return;
+      const source=node.material;
+      if(!finishes.has(source))finishes.set(source,source.clone());
+      node.material=finishes.get(source);
     });
-    put(flat,surface(0xffffff,.22,.46,{map:legend}),0,-72.58,0,144,80,1,0,pi/2);
-    serial(0,0,-43.13,120,89,'ATX    750 W','AC INPUT 100–240 V    50 / 60 Hz',true);
-    const label=texture(1024,480,(c,W,H)=>{
-      c.fillStyle='#141618';c.fillRect(0,0,W,H);
-      c.fillStyle='#ab8749';c.fillRect(44,366,930,6);
-      text(c,'750 W',37,309,250,'#e5e4dd',700);
-      text(c,'ATX   •   FULL MODULAR',48,433,47,'#d3d1c9');
-    });
-    put(new T.PlaneGeometry(132,64).rotateZ(pi/2),surface(0xffffff,.25,.45,{map:label}),75.2,0,0,1,1,1,0,0,pi/2);
+    collectModel(root);
+    return function updatePSU(object,canvas,spread){
+      const exposure=T.MathUtils.smoothstep(canvas.lift+spread,0,.75);
+      for(const [source,mat] of finishes){
+        mat.color.copy(source.color).multiplyScalar(.23+.77*exposure);
+        mat.envMapIntensity=.28+.72*exposure;
+      }
+    };
   }
 
   function motherboard() {
@@ -6364,6 +6685,14 @@ async function studio() {
     object.position.copy(spec.pivot?new V(...spec.pivot):bounds.getCenter(new V())).negate();
     if(spec.flat)root.rotation.x=-pi/2;
     root.add(object);
+    if(id==='psu'){
+      // Raking light on both connector panels, in the local coordinate system.
+      for(const side of sides){
+        const fill=new T.DirectionalLight(0xf1f5ff,1.65);
+        fill.position.set(480*side,-160,85);
+        root.add(fill);
+      }
+    }
     const radius=bounds.getSize(new V()).length()/2;
     const {floor,material:shadow}=makeFloor(spec,object,root);
     const camera=new T.PerspectiveCamera(24,aspect);
@@ -6538,11 +6867,77 @@ async function studio() {
   }
 
   // The lid or heatsink clears the board before sliding to its resting place.
-  const slidingLayers=new Set(['lid','sink','pad']);
-  function slideOffset(spec,lift){
+  const slidingLayers=new Set(['lid','sink','pad','frame']);
+  const tiltAxis=new V(0,1,0);
+  function slidePose(spec,lift){
+    if(spec.slidePath){
+      const {x,z,tilt}=spec.slidePath(lift);
+      // Rotate the complete fan assembly about the centre of the lid.
+      const offset=new V(x,0,z).sub(new V(0,0,42).applyAxisAngle(tiltAxis,tilt));
+      return {offset,tilt,shadowX:x};
+    }
     const [x,y,arc]=spec.slide;
-    return new V(x*lift,y*lift,lift+arc*Math.sin(pi*lift));
+    return {offset:new V(x*lift,y*lift,lift+arc*Math.sin(pi*lift)),tilt:0,shadowX:x*lift};
   }
+  function psuMarks(canvas,eye,slide){
+    const spread=canvas.spread,open=canvas.lift>.5,split=spread>.5;
+    const marks=[];
+    // Use the moving panel bounds to hide labels on the far side of the enclosure.
+    const panels=[
+      ['lid',0,0,42,80,75,1],['frame',0,0,28,67,67,10],
+      ['front',0,-75,0,79,1,41],['back',0,75,0,79,1,41],
+      ['outlet',80,0,0,1,74,41],['sockets',-80,0,0,1,74,41],
+      ['tray',0,0,-42,80,75,1],['board',0,0,-35,70,68,1]
+    ].map(([layer,x,y,z,w,h,d])=>{
+      const box=new T.Box3().setFromCenterAndSize(new V(x,y,z),new V(w*2,h*2,d*2));
+      const offset=motion('psu',layer).multiplyScalar(spread);
+      const tilt=slidingLayers.has(layer)?slide.tilt:0;
+      if(slidingLayers.has(layer))offset.add(slide.offset);
+      const transform=new T.Matrix4().makeRotationY(tilt).setPosition(offset);
+      return {layer,box,inverse:transform.invert()};
+    });
+    function mark(name,layer,x,y,z){
+      const p=new V(x,y,z);
+      if(slidingLayers.has(layer))p.applyAxisAngle(tiltAxis,slide.tilt).add(slide.offset);
+      p.addScaledVector(motion('psu',layer),spread);
+      const ray=new T.Ray(p,eye.clone().sub(p).normalize());
+      if(!panels.some(item=>item.layer!==layer&&ray.clone().applyMatrix4(item.inverse).intersectsBox(item.box))){
+        marks.push([name,x,y,z,layer]);
+      }
+    }
+    if(split){
+      mark('Крышка','lid',-48,20,42);
+      mark('Вентилятор','frame',29,22,34);
+      mark('Разъёмы','sockets',-80,0,0);
+      mark('Плата','board',61,-44,-34);
+      mark('Боковина','front',-32,-76,0);
+      mark('Основание','tray',63,-60,-42);
+    }else if(open&&eye.z>42){
+      mark('Вентилятор','lid',-15,26,42);
+      mark('Решётка','lid',-37,-34,42);
+      mark('Радиатор','board',-31,20,1);
+      mark('Трансформатор','board',-6,4,1);
+      mark('Конденсаторы','board',-7,-46,11);
+      mark('Дроссель','board',44,-14,-19);
+    }else{
+      if(eye.z>42){
+        mark('Решётка','lid',-48,15,42);
+        mark('Вентилятор','lid',-18,-23,42);
+      }
+      if(eye.z<-43)mark('Характеристики','tray',0,0,-43);
+      if(eye.x>81){
+        mark('Сетевой вход','outlet',81,48,-13);
+        mark('Вентиляция','outlet',81,-37,-8);
+      }
+      if(eye.x<-81){
+        mark('Разъёмы','sockets',-84,40,23);
+        mark('12V-2x6','sockets',-84,-48,0);
+      }
+      if(Math.abs(eye.y)>76)mark('Маркировка',eye.y<0?'front':'back',eye.y<0?-24:24,Math.sign(eye.y)*77,-5);
+    }
+    return marks;
+  }
+
   function ssdMarks(id,canvas,eye){
     const view=canvas.spread>.5?'explode':canvas.lift>.5?'inside':'solid';
     const front=eye.z>0;
@@ -6617,7 +7012,7 @@ async function studio() {
   }
   // Distance sets the perspective. Height is the field of view in millimetres at the
   // orbit centre. Neither depends on the orientation or the size of the HTML element.
-  function orbit(model,spec,canvas,orientation,center,zoom,spread,extent){
+  function orbit(model,spec,canvas,orientation,center,zoom,spread,extent,slide){
     const {root,camera,floor,shadow}=model;
     const board=canvas.boardFocus;
     let distance=T.MathUtils.lerp(spec.distance,spec.splitDistance??spec.distance,spread);
@@ -6650,9 +7045,9 @@ async function studio() {
     if(spec.pcbView)floor.scale.x=T.MathUtils.lerp(1,spec.pcbView.shadowScale??1,board);
     if(spec.slide){
       const patch=floor.children[1];
-      patch.position.x=spec.slide[0]*canvas.lift;
+      patch.position.x=slide.shadowX;
       patch.position.z=-spec.slide[1]*canvas.lift;
-      patch.scale.x=spec.shadows[1][3]*canvas.lift;
+      patch.scale.x=spec.shadows[1][3]*canvas.lift*Math.max(.2,Math.cos(slide.tilt));
     }
     if(spec.pcbView)floor.position.x=spec.pcbView.center[0]*board;
   }
@@ -6664,11 +7059,14 @@ async function studio() {
     const spec=parts[id];
     const offset=spec.axis?new V(...spec.axis).multiplyScalar(spread):new V();
     canvas.spread=spread;
-    const slide=spec.slide&&slideOffset(spec,canvas.lift);
+    const slide=spec.slide&&slidePose(spec,canvas.lift);
     if(spec.rotors)seconds.value=performance.now()/1000;
     for(const mesh of object.children){
       mesh.position.copy(mesh.userData.motion).multiplyScalar(spread);
-      if(mesh.userData.slides)mesh.position.add(slide);
+      if(mesh.userData.slides){
+        mesh.position.add(slide.offset);
+        mesh.rotation.y=slide.tilt;
+      }
       // Each impeller rotates around its own axle, including in the exploded view.
       const pivot=mesh.userData.pivot;
       if(pivot){
@@ -6680,9 +7078,9 @@ async function studio() {
     if(id==='ram')parkRAM(object,canvas.boardFocus);
     const headAngle=model.update?.(object,canvas,spread);
     canvas.callouts=[];
-    const extent=radius+(spec.reach?spec.reach*spread:offset.length())+(slide?slide.length():0)
+    const extent=radius+(spec.reach?spec.reach*spread:offset.length())+(slide?slide.offset.length():0)
       +(spec.pcbView?spec.pcbView.reach*canvas.boardFocus+spec.pcbView.arc*Math.sin(pi*canvas.boardFocus):0);
-    orbit(model,spec,canvas,orientation,center,zoom,spread,extent+center.length());
+    orbit(model,spec,canvas,orientation,center,zoom,spread,extent+center.length(),slide);
     key.position.set(-340,515,510).setLength(extent*3);
     Object.assign(key.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:extent,far:extent*5});
     key.shadow.camera.updateProjectionMatrix();
@@ -6714,6 +7112,7 @@ async function studio() {
       const eye=camera.position.clone().applyQuaternion(root.quaternion.clone().invert()).sub(object.position);
       const backFacing=spec.back&&eye.z<0;
       const marks=id==='hdd'?driveMarks(canvas,eye,headAngle)
+                 :id==='psu'?psuMarks(canvas,eye,slide)
                  :spec.slide?ssdMarks(id,canvas,eye)
                  :spec.pcbView?componentMarks(id,eye,spread,canvas.boardFocus>.5,object)
                  :spec.moves?coolerMarks(id,eye,spread):backFacing?spec.back:spec.marks;
@@ -6721,7 +7120,7 @@ async function studio() {
         const [name,x,y,z,layer,internal,reference]=mark;
         const p=new V(x,y,z);
         if(slide&&slidingLayers.has(layer)){
-          p.add(slide);
+          p.applyAxisAngle(tiltAxis,slide.tilt).add(slide.offset);
           p.toArray(mark,1);
         }
         p.addScaledVector(motion(id,layer),spread).applyMatrix4(object.matrixWorld).project(camera);
@@ -6798,8 +7197,23 @@ const parts={
            hub:[0,0,34],heads:[27,0,17],yoke:[27,0,36],flex:[27,0,4]}
   },
   psu:{
-    flat:true,pose:[.6,-.44],pivot:[2,-6,1],distance:437,height:259,splitHeight:338,splitOffset:[4,8,16],shadows:[[0,-49,0,314,596]],
-    axis:[110,0,62],marks:[['Разъёмы',32,-74,10,-1],['Трансформатор',-4,-6,5,-1,true],['Конденсаторы',-46,27,7,-1,true],['Решётка',31,21,47,1],['Вентилятор',-26,-26,31,0]]},
+    flat:true,pivot:[0,0,0],distance:585,height:248,splitHeight:413,openHeight:270,
+    // Keep the orbit centred on the electronics while the cover moves aside.
+    lift:1,slide:[0,0,146],reach:192,drift:[0,0,0],splitOffset:[0,0,33],
+    shadows:[[0,-44,0,340,610],[0,-44,0,334,595]],
+    views:{solid:[.55,-.67],inside:[1.48,0],explode:[.39,-.62]},
+    moves:{tray:[0,0,-52],front:[0,-65,0],back:[0,65,0],outlet:[61,0,0],sockets:[-61,0,0],
+           board:[0,0,0],lid:[0,0,125],frame:[0,0,48]},
+    // Lift the fan clear of the wall before setting the cover on edge beside the case.
+    slidePath(t){
+      const smooth=(a,b)=>{const k=Math.min(1,Math.max(0,(t-a)/(b-a)));return k*k*(3-2*k)};
+      const turn=smooth(.43,.92);
+      const tilt=1.47*turn;
+      const x=-188*smooth(.16,.55)+68*smooth(.53,.98);
+      const z=42+38*smooth(0,.2)-43*smooth(.49,.94);
+      return {x,z,tilt};
+    }
+  },
   board:{
     pose:[.32,.43],distance:690,height:410,splitHeight:478,shadows:[[0,-162,0,431,201]],
     axis:[93,0,49],marks:[['Сокет CPU',-14,78,5,-1],['Слоты DIMM',64,88,11,-1],['Слот PCIe',-54,-85,11,-1],['SATA',110,-54,14,-1],['M.2 SSD',1,-5,3,-1],['Радиатор',65,-65,17,1]]}
@@ -6816,7 +7230,7 @@ function annotate(ctx,points,opacity,id){
   ctx.lineJoin=ctx.lineCap='round';
   const visible=points.filter(p=>p.opacity>.05&&p.x>0&&p.x<w&&p.y>0&&p.y<h).sort((a,b)=>a.orderX-b.orderX);
   // A wide card leaves space above and below it. Keep neighbouring leaders in screen order.
-  if(parts[id].pcbView||(parts[id].slide&&(id!=='hdd'||canvas.lift>.5))){
+  if(parts[id].pcbView||(parts[id].slide&&(!['hdd','psu'].includes(id)||canvas.lift>.5))){
     const sorted=visible.slice().sort((a,b)=>a.orderY-b.orderY);
     const upper=new Set(sorted.slice(0,Math.floor(sorted.length/2)));
     for(const top of [true,false]){
