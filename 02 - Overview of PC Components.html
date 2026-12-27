@@ -77,6 +77,10 @@
   background:radial-gradient(circle,light-dark(#32658a35,#9ccbea24) .85px,transparent 1px) center/26px 26px;
   mask-image:radial-gradient(ellipse,#000 35%,transparent 82%);
 }
+.coolant-key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font:500 13px/1.4 "Segoe UI",sans-serif}
+.coolant-key span{display:flex;align-items:center;gap:6px}
+.coolant-key span::before{content:"";width:18px;height:5px;border-radius:4px;background:#138de8}
+.coolant-key span+span::before{background:#ef653c}
 .model-actions{gap:6px}
 .model-actions button{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:7px}
 .model-actions svg{width:20px;height:20px}
@@ -1773,15 +1777,11 @@
       <hr>
       <h4 id="show-cooling-liquid">Жидкостное охлаждение</h4>
       <figure class="model" data-part="liquid">
-
         <canvas width="1080" height="640" tabindex="0" aria-label="Жидкостное охлаждение. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <div class="coolant-key"><span>После радиатора</span><span>После водоблока</span></div>
       </figure>
       <p>В <strong>системе жидкостного охлаждения (СЖО)</strong> тепло от процессора к радиатору переносит жидкость.</p>
       <p>Такая система состоит из нескольких основных компонентов.</p>
-      <div class="pending-visual" data-placeholder="water">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM10 9l5 3-5 3z"/></svg>
-        <span>Циркуляция жидкости в СЖО<small>Анимация в разработке</small></span>
-      </div>
       <ul>
         <li><strong>Водоблок (Water Block)</strong> — устройство, которое соприкасается с процессором и передаёт его тепло жидкости.</li>
         <li><strong>Помпа (Pump)</strong> — насос, который обеспечивает циркуляцию жидкости внутри системы.</li>
@@ -3744,23 +3744,9 @@ async function studio() {
       box(x+r*.62*Math.cos(a),y+r*.62*Math.sin(a),z-r*.18,r*.91,r*.083,r*.073,nylon,0,a-.16);
     });
   }
-  function fanFrame(x,y,z,r) {
-    const w=r*1.07,b=r*.11;
-    const frame=outline([[-w+b,-w],[w-b,-w],[w,-w+b],[w,w-b],[w-b,w],[-w+b,w],[-w,w-b],[-w,-w+b]]);
-    hole(frame,0,0,r);
-    const geo=cached('frame'+r,()=>new T.ExtrudeGeometry(frame,{depth:r*.385,bevelThickness:.48,bevelSize:.48,bevelSegments:2,curveSegments:48}));
-    put(geo,nylon,x,y,z-r*.195);
-    ring(x,y,z+r*.19,r*1.013,.84,carbon);
-    sides.forEach(a=>sides.forEach(b=>{
-      const X=x+a*r*.924,Y=y+b*r*.924;
-      disc(X,Y,z+r*.2,r*.126,1.12,rubber);
-      screw(X,Y,z+r*.219,r*.062,steel);
-    }));
-    fan(x,y,z,r,9);
-  }
-  // Air coolers use Y as the vertical axis. Flatten the construction groups into
-  // the same instanced batches as the other models, keeping each assembly movable.
-  function airCooler(id) {
+  // Air and liquid coolers share Y-up construction helpers and instanced hardware.
+  const seconds={value:0},rotatedPivot=new V();
+  function cooling(id) {
     const spec=parts[id];
     const vec=(...p)=>new V(...p);
     const laminate=surface(0xdce5ef,.965,.38,{vertexColors:true,envMapIntensity:.67});
@@ -4075,7 +4061,327 @@ async function studio() {
       return root;
     }
 
-    const model=id==='small'?compact():tower();
+    function liquidLoop(){
+      const shell=surface(0x292f38,.22,.35);
+      const led=surface(0x18caff,.21,.26);
+      led.emissive.set(0x00a7fc);
+      led.emissiveIntensity=.95;
+      const alloy=surface(0x35414e,.76,.28), rotorMat=surface(0x3d4550,.46,.32);
+      const nickel=surface(0x98a5b2,.96,.205);
+      const glass=new T.MeshPhysicalMaterial({color:0xceedff,transparent:true,opacity:.16,roughness:.085,metalness:.18,clearcoat:1,depthWrite:false});
+      const tint=glass.clone();
+      tint.opacity=.37;
+      tint.color.set(0x9ccde7);
+      const coolant=surface(0x00a2ed,.27,.17);
+      coolant.emissive.set(0x003d96);
+      const filled=surface(0x00a5ef,.19,.14);
+      water(coolant);
+      water(filled);
+      // Draw bubbles and coolant before the transparent lid and tube walls.
+      acrylic(glass,4);
+      acrylic(tint,3);
+      filled.userData.order=2;
+      filled.transparent=true;
+      filled.opacity=.82;
+      filled.depthWrite=false;
+      function emblem(g,y,r,m){
+        // Nested chevrons stamped into the stationary cap.
+        for(const k of [-1,1]){
+          const s=r*.45;
+          mesh(g,plate([[-s,0],[0,-.7*s],[s,0],[s,.41*s],[0,-.26*s],[-s,.41*s]],.18),m,0,y,k*s*.34);
+        }
+      }
+      function fan(g,rotorLayer){
+        const rotor=group(g,'Impeller');
+        rotor.userData.layer=rotorLayer;
+        const vane=cached('liquidVane',()=>blade(54,16,9));
+        repeat(rotor,9,a=>mesh(a,vane,rotorMat));
+        lathe(rotor,shell,[[0,-10],[15,-10],[16,-8],[16,8.5],[15.2,10],[0,10]]);
+        cyl(rotor,dark,0,10.2,0,14.9,.55,80);
+        ring(rotor,nickel,0,10.5,0,14,.42);
+        cyl(rotor,alloy,0,10.52,0,13.3,.4,80);
+        for(let i=0;i<7;i++)ring(rotor,bevel,0,10.73,0,9+i*.6,.08,64);
+        emblem(rotor,10.78,15,white);
+        cyl(g,rubber,0,-10,0,17,3);
+        cyl(g,bevel,0,-11.6,0,14,.38);
+        repeat(g,4,a=>{box(a,shell,35,-10,-5,43,3,5,.5).rotation.y=.29},.23);
+        lathe(g,dark,[[55,-12],[59,-12],[59,11],[58,12],[56,12],[55,10],[55,-12]],128);
+        ring(g,led,0,11.4,0,56.3,1.28,144);
+        ring(g,white,0,12.49,0,56.2,.23,144);
+        ring(g,bevel,0,12.1,0,58.4,.42,144);
+        ring(g,led,0,-8,0,55,.56,144);
+        const frame=plate(oct(59.45,59.45,6.4),3,.46,[[0,0,57.9,144]]);
+        for(const y of [-10.36,10.36])mesh(g,frame,shell,0,y,0);
+        repeat(g,4,a=>{
+          const cheek=[[22,59.35],[52.5,59.35],[59.35,52.5],[59.35,22],[56,22],[48,36],[36,48],[22,56]];
+          mesh(a,plate(cheek,20,.45),shell);
+          for(const s of [-1,1]){
+            mesh(a,plate([[39,59.25],[52,59.25],[59.25,52],[59.25,39],[54,39],[39,54]],1.65,.37),rubber,0,12*s,0);
+            for(let k=0;k<3;k++)box(a,bevel,33-2.7*k,s*11.97,55,1.2,.48,6,.17).rotation.y=-.42;
+          }
+          cyl(a,black,52.5,12.94,52.5,4.7,.29);
+          screw(a,52.5,13,52.5,3.35,steel);
+          for(let k=-1;k<=1;k++)box(a,bevel,44,k*4.25,59.65,13,1.05,.9,.35);
+        });
+      }
+      function radiator(root){
+        const r=group(root,'Cross-flow radiator',-56,64,-92);
+        // Flat coolant channels separated by folded fins.
+        const fin=surface(0x354353,.66,.44);
+        for(let j=-6;j<=6;j++){
+          const y=j*9;
+          box(r,dark,0,y,0,360,1.45,30);
+          if(j===6)continue;
+          for(let i=0;i<160;i++){
+            box(r,fin,(i-79.5)*2.23,y+4.5,0,.27,8.13,28).rotation.z=(i%2?1:-1)*.276;
+          }
+        }
+        for(const s of [-1,1]){
+          box(r,shell,195*s,0,0,31,122,39,5);
+          box(r,alloy,210*s,0,0,2,92,24,1);
+          for(let j=0;j<4;j++)box(r,dark,211*s,0,j*4-6,1,75,2,.35);
+          box(r,dark,180*s,0,0,1.8,122,38,.45);
+          box(r,dark,0,57*s,0,371,4,32,.6);
+          box(r,shell,0,61*s,0,414,5.6,40,1.25);
+          for(const t of [-1,1]){
+            box(r,alloy,0,56.7*s,t*19.1,366,11,1.8,.64);
+            box(r,bevel,0,61*s,t*19.9,369,.55,.32);
+            for(const x of [-172.5,-67.5,-52.5,52.5,67.5,172.5]){
+              const bolt=group(r,'',x,52.5*s,20*t);
+              bolt.rotation.x=t*pi/2;
+              if(t<0)screw(bolt,0,0,0,2.7,alloy);
+            }
+          }
+          for(const x of [-193,-136,136,193])screw(r,x,s*63.7,0,1.75,steel);
+          box(r,alloy,0,s*63.8,0,102,.4,23,.16);
+          for(let j=-5;j<=5;j++)box(r,dark,j*7.4,s*64,0,4,.32,14,.12).rotation.y=-.46;
+        }
+        for(const [layer,pivot] of Object.entries(spec.rotors)){
+          const f=group(root,'120 mm fan',...pivot);
+          f.userData.layer='fan';
+          f.rotation.x=pi/2;
+          fan(f,layer);
+        }
+      }
+      function grip(g,x,y,z,r,h,n=48,m=alloy){
+        const rim=group(g,'',x,y,z);
+        cyl(rim,m,0,0,0,r,h,n*2);
+        repeat(rim,n,a=>box(a,m,r,0,0,.54,h-.45,r*2.85/n));
+      }
+      function fitting(root,p,axis){
+        const f=group(root,'Compression fitting',...p);
+        f.quaternion.setFromUnitVectors(vec(0,1,0),axis);
+        cyl(f,rubber,0,.6,0,11.95,1.6);
+        cyl(f,nickel,0,2.4,0,12.1,2.55,72);
+        cyl(f,dark,0,5,0,11.75,3.4,64);
+        cyl(f,nickel,0,7.2,0,12.05,1.2,64);
+        grip(f,0,11,0,12.2,6.4,56,alloy);
+        cyl(f,nickel,0,14.9,0,12.3,1.7,64,11.57);
+        cyl(f,shell,0,15.8,0,11.55,.48,72);
+        ring(f,rubber,0,16.04,0,8.55,.67);
+        ring(f,bright,0,16.04,0,10.75,.22);
+        ring(f,led,0,4.9,0,11.73,.39);
+      }
+      function pump(root){
+        const g=group(root,'Pump',194,0,100);
+        for(const x of [-32,32])for(const z of [-32,32]){
+          cyl(g,rubber,x,2,z,6,4);
+          screw(g,x,9,z,3);
+        }
+        mesh(g,plate(oct(40,40,5),5,1),alloy,0,6.5,0);
+        cyl(g,rubber,0,10,0,34,4,88);
+        cyl(g,dark,0,26,0,35,31,96);
+        for(let i=0;i<6;i++)cyl(g,alloy,0,14+4.5*i,0,37,2.7,96);
+        cyl(g,nickel,0,40,0,36,2,96);
+        cyl(g,led,0,42,0,36,2.25,96);
+        cyl(g,shell,0,46,0,38,6,96,39);
+        mesh(g,plate(oct(37.4,37.4,16),27,1.4),alloy,0,61,0);
+        cyl(g,shell,0,76,0,38,4,96);
+        const port=group(g,'Service plug',0,61,38);
+        port.rotation.x=pi/2;
+        cyl(port,dark,0,.8,0,12,2.6);
+        ring(port,nickel,0,2.1,0,10.65,.85);
+        cyl(port,alloy,0,2.6,0,9.6,1.6,64);
+        cyl(port,black,0,3.5,0,4.85,.25,6);
+        cyl(port,dark,0,3.68,0,4.18,.17,6);
+        for(const a of [-1,1])for(const b of [-1,1])screw(g,a*25,74,b*25,2.3);
+        const tank=group(root,'Reservoir',194,0,100);
+        for(const [y,s] of [[78,1],[196,-1]]){
+          cyl(tank,dark,0,y,0,37,5,96);
+          cyl(tank,nickel,0,y+s*2,0,36.5,1.6,96);
+          cyl(tank,alloy,0,y+s*4,0,36,3.1,96);
+          ring(tank,led,0,y+s*5.5,0,34,.86);
+          ring(tank,steel,0,y+s*6.6,0,33.1,.42);
+          ring(tank,rubber,0,y+s*7.8,0,32,.89);
+        }
+        cyl(tank,shell,0,198.5,0,36,3,96,34);
+        cyl(tank,alloy,0,200,0,32,.55,96);
+        ring(tank,dark,0,200.3,0,29.5,.43);
+        for(let i=0;i<6;i++)screw(tank,25*Math.sin(i*pi/3),200.3,25*Math.cos(i*pi/3),2);
+        cyl(tank,glass,0,137,0,33,110,112);
+        cyl(tank,filled,0,124,0,30.8,83,112);
+        ring(tank,glass,0,165.45,0,30.4,.84);
+        cyl(tank,nickel,0,182,0,10,17);
+        cyl(tank,coolant,0,155,0,6,51);
+        cyl(tank,glass,0,155,0,8,51);
+        ring(tank,steel,0,130,0,7.7,.6);
+        cyl(tank,dark,0,89,0,20,11,64);
+        for(let k=0;k<3;k++)ring(tank,steel,0,85+k*4,0,20,.62);
+        repeat(tank,10,a=>box(a,alloy,13,95,0,13,3,2,.4));
+        const scale=group(tank,'Level scale');
+        scale.rotation.y=-.91;
+        for(let k=0;k<=20;k++){
+          const len=k%5===0?9:k%5===2?5:3.2;
+          const tick=group(scale,'');
+          tick.rotation.y=len/66;
+          box(tick,white,0,95+k*4,33.14,len,.65,.26);
+        }
+        const bubble=new T.SphereGeometry(1,10,8);
+        let seed=501;
+        const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+        const gas=glass.clone();
+        acrylic(gas,1);
+        gas.opacity=.56;
+        for(let i=0;i<64;i++){
+          const a=rand()*tau,r=10+rand()*19;
+          const size=.31+rand()**3*1.25;
+          mesh(tank,bubble,gas,r*Math.cos(a),96+rand()*68,r*Math.sin(a)).scale.setScalar(size);
+        }
+      }
+      function block(root){
+        const g=group(root,'CPU water block',-60,0,142);
+        const slab=(m,w,d,y,h,c,r=.6)=>mesh(g,plate(oct(w/2,d/2,c),h,r),m,0,y,0);
+        slab(copper,74,68,2.5,5,5);
+        slab(dark,82,76,6,2.6,7);
+        slab(alloy,90,79,9,4.3,8);
+        slab(nickel,83,75,11.7,1.6,6);
+        slab(copper,75,67,13.25,2,6);
+        for(let i=-25;i<=25;i++)box(g,copper,i*1.2,15.75,0,.61,4.1,43);
+        slab(filled,69,52,18,6.1,7);
+        slab(tint,82,74,19.45,13.8,6,1.2);
+        for(const s of [-1,1]){
+          box(g,led,0,13.7,s*35.5,64,1.4,1,.3);
+          box(g,shell,0,25.4,s*31,68,2.7,10,.74);
+          for(const t of [-1,1]){
+            screw(g,30*t,26.74,s*31,1.98);
+            const mount=group(g,'',s*45,0,t*41);
+            const foot=box(mount,alloy,-5*s,9,-5*t,18,4.3,29,2);
+            foot.rotation.y=s*t*pi/4;
+            cyl(mount,steel,0,8.2,0,3.3,16,32);
+            cyl(mount,dark,0,12,0,6.4,2);
+            cyl(mount,steel,0,18,0,3.85,12);
+            const turns=[];
+            for(let k=0;k<=100;k++){
+              const a=k*pi/10;
+              turns.push([4.6*Math.cos(a),13+k*.092,4.6*Math.sin(a)]);
+            }
+            tube(mount,nickel,turns,.77,105,8);
+            grip(mount,0,24,0,6.45,4.5,30);
+            screw(mount,0,26.25,0,4.84,nickel);
+          }
+          cyl(g,alloy,s*21,26,0,14.7,1.5,64);
+          ring(g,led,s*21,26.85,0,13.73,.48);
+        }
+        box(g,shell,0,26.63,31,29,1.42,12,.7);
+        emblem(g,27.45,11,led);
+      }
+      // Circular bends preserve the bore diameter and meet straight spans tangentially.
+      function route(points,r){
+        const path=new T.CurvePath();
+        let from=points[0];
+        for(let i=1;i<points.length-1;i++){
+          const corner=points[i];
+          const a=points[i-1].clone().sub(corner).normalize();
+          const b=points[i+1].clone().sub(corner).normalize();
+          const start=corner.clone().addScaledVector(a,r),end=corner.clone().addScaledVector(b,r);
+          path.add(new T.LineCurve3(from,start));
+          path.add(new T.CubicBezierCurve3(start,start.clone().addScaledVector(a,-.55228475*r),
+            end.clone().addScaledVector(b,-.55228475*r),end));
+          from=end;
+        }
+        path.add(new T.LineCurve3(from,points.at(-1)));
+        return path;
+      }
+      function plumbing(root){
+        function run(name,coords,r,hot=false){
+          const g=group(root,name);
+          const pts=coords.map(p=>vec(...p));
+          const path=route(pts,r);
+          fitting(g,coords[0],path.getTangent(0));
+          fitting(g,coords.at(-1),path.getTangent(1).negate());
+          const n=Math.ceil(path.getLength()/2);
+          const fluid=coolant.clone();
+          water(fluid,path.getLength(),hot);
+          mesh(g,new T.TubeGeometry(path,n,6.48,32),fluid);
+          mesh(g,new T.TubeGeometry(path,n,8,40),glass);
+        }
+        run('Pump to CPU',[[157,61,100],[76,61,100],[76,61,142],[-39,61,142],[-39,26.75,142]],17);
+        run('CPU to radiator',[[-81,26.75,142],[-81,87,142],[-251,87,142],[-251,87,-72.5]],23,true);
+        run('Radiator to reservoir',[[139,90,-72.5],[139,90,-11],[139,244,-11],[194,244,-11],[194,244,100],[194,200.3,100]],23);
+      }
+
+      // A thin acrylic wall has a strong rim and two narrow strip-light reflections.
+      // Keep the centre transparent so the standpipe and the waterline stay visible.
+      function acrylic(material,order){
+        material.userData.order=order;
+        material.onBeforeCompile=shader=>{
+          shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+            #include <opaque_fragment>
+            float v = clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+            vec3 R = reflect(-normalize(vViewPosition),normal);
+            float rim = pow(1.-v,2.);
+            float strip = 0.85*smoothstep(.94,.98,dot(R,normalize(vec3(-.94,.1,.5))))+
+              .85*smoothstep(.966,.985,dot(R,normalize(vec3(.8,.05,.6))));
+            strip += .6*smoothstep(.962,.98,dot(R,normalize(vec3(.05,.8,.6))));
+            float a = 1.-smoothstep(.007,.047,abs(R.x+.82));
+            float b = 1.-smoothstep(.01,.11,abs(R.y-.85));
+            strip = max(strip,max(a,b)*.54);
+            float highlight = max(strip,smoothstep(.22,.46,rim)*.6);
+            vec3 face = mix(vec3(.15,.38,.55),gl_FragColor.rgb,.26);
+            face = mix(face,vec3(.023,.097,.18),smoothstep(.01,.28,rim));
+            face = mix(face,vec3(1.2,1.4,1.6),highlight);
+            gl_FragColor.rgb=mix(face,vec3(.02,.09,.16),smoothstep(.47,.75,rim));
+            gl_FragColor.a=clamp(opacity*.65+rim*1.44+strip*.39,0.,.92);
+          `);
+        }
+      }
+      function water(material,length=0,hot=false){
+        material.onBeforeCompile=shader=>{
+          shader.uniforms.seconds=seconds;
+          shader.uniforms.hot={value:Number(hot)};
+          shader.uniforms.lengthMM={value:length};
+          shader.vertexShader='varying float segment;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+            #include <begin_vertex>
+            segment=uv.x;
+          `);
+          shader.fragmentShader='varying float segment; uniform float seconds, hot, lengthMM;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+            #include <opaque_fragment>
+            float v=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+            vec3 R=reflect(-normalize(vViewPosition),normal);
+            float edge=pow(1.-v,1.2);
+            float band=pow(max(0.,dot(R,normalize(vec3(-.62,.22,.65)))),4.);
+            gl_FragColor.rgb*=vec3(.28,.82,1.)*(.54+.62*v)*(1.-edge*.55);
+            gl_FragColor.rgb+=vec3(.0,.34,.46)*(.26+.72*band)*v;
+            if(lengthMM>0.){
+              gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.4,.13,.015)*(.4+.7*v),hot);
+              float s=segment*lengthMM;
+              float d=mod(s-seconds*53.+9.*sqrt(max(.0,1.-v*v)),53.);
+              float arrow=smoothstep(13.,14.,d)*(1.-smoothstep(18.,19.,d))*smoothstep(.36,.6,v);
+              gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(2.),arrow);
+            }
+          `);
+        }
+      }
+
+      const root=group(null,'Liquid cooling 360');
+      radiator(root);
+      pump(root);
+      block(root);
+      plumbing(root);
+      return root;
+    }
+
+    const model={small:compact,tower,liquid:liquidLoop}[id]();
     model.updateMatrixWorld(true);
     function collect(node,assembly){
       const current=node.userData.layer??assembly;
@@ -4083,35 +4389,6 @@ async function studio() {
       for(const child of node.children)collect(child,current);
     }
     collect(model,'fixed');
-  }
-  function liquid() {
-    box(-58,8,0,121,274,28,nylon,3);
-    box(-58,8,0,115,247,29,black,1);
-    repeat(146,i=>box(-58,-111+1.65*i,0,111,.56,30,dark));
-    repeat(13,i=>box(-111+8.84*i,8,0,1.5,237,30.9,carbon));
-    layer=1;
-    for(const y of [-52,68])fanFrame(-58,y,27,55.6);
-    layer=-1;
-    for(const y of [-119,135])sides.forEach(s=>screw(-58+s*50,y,14,2.8,steel));
-    const x=98,y=-41;
-    for(const a of sides)for(const b of sides){
-      box(x+a*29,y+b*29,-4,37,11,3,nickel,1.3,a*b*pi/4);
-      screw(x+a*39,y+b*39,-2,4);
-    }
-    disc(x,y,-7,31,6,copper,96);
-    disc(x,y,13,38,39,nylon,96);
-    disc(x,y,32,36.8,4,dark,96);
-    ring(x,y,34,32,.78,nickel);
-    disc(x,y,34,30,2,black,96);
-    ring(x,y,35,19,.3,steel);
-    for(const a of sides) {
-      const offset=a*12;
-      const path=[[-58+offset,134,17],[-57+offset,134,56],[-22+offset,118,76],[64+offset,98,74],[x+offset,48,42],[x+offset,-6,14]];
-      tube(path,5.96,rubber);
-      disc(-58+offset,134,24,7.4,20,carbon);
-      for(let j=0;j<5;j++)ring(-58+offset,134,17+3.5*j,7.43,.55,steel);
-      put(cached('fitting',()=>new T.CylinderGeometry(7.5,7.5,20,36)),dark,x+offset,1,17);
-    }
   }
 
   function edge(x,y,z,n,pitch,len,cut) {
@@ -4557,7 +4834,7 @@ async function studio() {
     repeat(30,i=>repeat(5,j=>disc(-113+j*4.5,5+i*4.56,-1.24,.86,1.24,tin,12)));
   }
 
-  const builders={cpu,small:airCooler,tower:airCooler,liquid,gpu:graphics,ram,hdd,sata,nvme,psu,board:motherboard};
+  const builders={cpu,small:cooling,tower:cooling,liquid:cooling,gpu:graphics,ram,hdd,sata,nvme,psu,board:motherboard};
   const models=new Map();
   function build(id) {
     batches=new Map();
@@ -4568,9 +4845,15 @@ async function studio() {
     for(const {geo,mat,layer,matrices} of batches.values()){
       const mesh=new T.InstancedMesh(geo,mat,matrices.length);
       matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
-      mesh.castShadow=mesh.receiveShadow=geo!==flat;
-      mesh.userData.layer=layer;
-      mesh.userData.motion=motion(id,layer);
+      const pivot=parts[id].rotors?.[layer];
+      mesh.castShadow=mesh.receiveShadow=geo!==flat&&!mat.userData.order;
+      if(pivot){
+        mesh.castShadow=false;
+        mesh.userData.pivot=new V(...pivot);
+      }
+      mesh.renderOrder=mat.userData.order??0;
+      mesh.userData.layer=pivot?'fan':layer;
+      mesh.userData.motion=motion(id,mesh.userData.layer);
       object.add(mesh);
     }
     batches.clear();
@@ -4595,6 +4878,16 @@ async function studio() {
   function coolerMarks(id,orientation,spread){
     const spec=parts[id],points=[];
     const eye=new V(0,0,1).applyQuaternion(orientation.clone().invert());
+    if(id==='liquid'){
+      const front=eye.z>0;
+      const marks=[
+        ['Радиатор',-99,eye.y>0?128:8,front?-93:-112,'fixed'],
+        ['Трубки',-168,87,142,'fixed'],['Водоблок',-60,eye.y>0?26:0,front?172:112,'fixed'],
+        ['Резервуар',194,146,front?131:69,'fixed'],['Помпа',194,60,front?138:62,'fixed']
+      ];
+      if(front||spread>.4)marks.push(['Вентиляторы',-176.6,64,front?-48:-71,'fan']);
+      return marks;
+    }
     const angle=Math.atan2(-eye.x,eye.z),pitch=Math.asin(T.MathUtils.clamp(eye.y,-1,1));
     function anchor(layer,x,y,z){
       const point=new V(x,y,z);
@@ -4666,15 +4959,27 @@ async function studio() {
     const hit=ray.intersectObject(root,true)[0];
     if(!hit)return null;
     const layer=hit.object.userData.layer;
-    const point=object.worldToLocal(hit.point.clone()).sub(hit.object.position).add(object.position);
+    const point=object.worldToLocal(hit.point.clone()).add(object.position);
+    point.addScaledVector(hit.object.userData.motion,-canvas.spread);
     return {point,layer};
   }
-  function render(canvas,id,orientation,zoom,spread,labels,center){
+  let shadowRoot;
+  function render(canvas,id,orientation,zoom,spread,labels,center,animationOnly){
     if(!models.has(id))models.set(id,build(id));
     const {root,object,radius,distance,lens}=models.get(id);
     const spec=parts[id];
     const offset=spec.axis?new V(...spec.axis).multiplyScalar(spread):new V();
-    for(const mesh of object.children)mesh.position.copy(mesh.userData.motion).multiplyScalar(spread);
+    canvas.spread=spread;
+    if(spec.rotors)seconds.value=performance.now()/1000;
+    for(const mesh of object.children){
+      mesh.position.copy(mesh.userData.motion).multiplyScalar(spread);
+      // Each impeller rotates around its own axle, including in the exploded view.
+      const pivot=mesh.userData.pivot;
+      if(pivot){
+        mesh.rotation.z=-seconds.value*1.15;
+        mesh.position.add(pivot).sub(rotatedPivot.copy(pivot).applyQuaternion(mesh.quaternion));
+      }
+    }
     root.quaternion.copy(orientation);
     root.position.copy(center).applyQuaternion(orientation).negate();
     if(spec.moves)zoom*=lens/(1+spread*spec.expand);
@@ -4696,6 +5001,9 @@ async function studio() {
     if(renderer.domElement.width!==width||renderer.domElement.height!==height){
       renderer.setSize(width,height,false);
     }
+    // Moving blades do not cast shadows. Reuse the static shadow map between gestures.
+    renderer.shadowMap.autoUpdate=!animationOnly||shadowRoot!==root;
+    shadowRoot=root;
     scene.add(root);
     renderer.render(scene,camera);
     scene.remove(root);
@@ -4737,7 +5045,7 @@ async function studio() {
   return {T,pick,render,motion};
 }
 
-// One shared WebGL context. The lesson keeps a still frame per figure between gestures.
+// One shared WebGL context. Only the visible liquid loop animates between gestures.
 // Callouts share the local coordinates and assembly layer of their part.
 const parts={
   cpu:{
@@ -4753,7 +5061,11 @@ const parts={
     pose:[.44,-.57,0],pivot:[0,70,14],frame:115,expand:.25,reach:64,drift:[0,5,-26],fan:[0,94,42.5],lid:[0,156.5,0],
     moves:{fixed:[0,0,0],fan:[0,0,64],lid:[0,26,0],pipes:[0,-37,0],leftClip:[-19,0,28],rightClip:[19,0,28]}
   },
-  liquid:{axis:[-72,0,68],marks:[['Вентилятор',-78,-51,28,1],['Радиатор',-108,133,14,-1],['Шланг',76,93,71,-1],['Помпа',98,-41,35,-1]]},
+  liquid:{
+    pose:[.52,.34,0],pivot:[-20,91,32],frame:214,expand:.12,reach:76,drift:[0,0,-35],
+    moves:{fixed:[0,0,0],fan:[0,0,76]},
+    rotors:{left:[-176.6,64,-59],middle:[-56,64,-59],right:[64.6,64,-59]}
+  },
   gpu:{axis:[5,105,24],marks:[['GPU',-37,0,4.2,-1],['VRAM',2,26,2.3,-1],['Видеовыходы',-137,20,11,-1],['PCIe',-86,-58,.8,-1],['Вентилятор',88,2,44,1],['Радиатор',99,6,22,0,true]]},
   ram:{axis:[0,34,13],marks:[['Радиатор',42,8,5,1],['DRAM',-41,3,2,0,true],['Контакты',-36,-13,.85,0],['Ключ',2,-11,1,0],['PMIC',0,5,2,0,true]]},
   nvme:{axis:[0,14,10],marks:[['Память NAND',-24,4,2,1],['Контроллер',10,1,2,1],['Разъём M.2',38,-5,1,-1],['Крепление',-38,-2,1,-1]]},
@@ -4781,6 +5093,7 @@ function annotate(ctx,points,opacity,id){
       ctx.globalAlpha=opacity*p.opacity;
       // A middle label stays alongside the dies instead of crossing the substrate.
       const row=cpu ? (items.length===2&&i===0?260:y<h/2?65:h-65)
+                    : id==='liquid'&&items.length===3&&i===1&&!right ? 185
                     : cooler&&items.length>1 ? 70+i*(h-88)/(items.length-1)
                     : items.length===1?(y<h/2?100:h-65):70+i*(h-116)/(items.length-1);
       const width=ctx.measureText(name).width+14;
@@ -4831,7 +5144,7 @@ for(const figure of hardware){
     },{once:true});
   }
 
-  function renderFrame(){
+  function renderFrame(animationOnly=false){
     if(!canvas.displayWidth)return;
     const width=Math.max(viewWidth,Math.round(canvas.displayWidth*devicePixelRatio));
     if(canvas.width!==width){
@@ -4840,7 +5153,7 @@ for(const figure of hardware){
     }
     canvas.panX=view.x;
     canvas.panY=view.y;
-    api.render(canvas,figure.dataset.part,current,view.zoom,spread,labels,center);
+    api.render(canvas,figure.dataset.part,current,view.zoom,spread,labels,center,animationOnly);
   }
   function draw(smooth=false){
     if(!api)return;
@@ -4872,6 +5185,12 @@ for(const figure of hardware){
       renderFrame();
       if(switching&&!reducedMotion.matches&&!figure.matches(".waiting,.placing"))canvas.animate({opacity:[0,1]},{duration:240,easing:'ease-out'});
       if(t<1||transition)frame=requestAnimationFrame(paint);
+      else if(live&&visible)frame=requestAnimationFrame(animate);
+    }
+    function animate(){
+      if(!visible)return;
+      renderFrame(true);
+      frame=requestAnimationFrame(animate);
     }
     frame=requestAnimationFrame(paint);
   }
@@ -4918,9 +5237,14 @@ for(const figure of hardware){
     reset();
     if(viewer.open)viewer.setAttribute('aria-label',canvas.getAttribute('aria-label').split('. Вращайте')[0]);
   }
+  // Keep the live loop on screen, including when the stage moves into the dialog.
+  const live=figure.dataset.part==='liquid';
+  let visible=false;
   const observer=new IntersectionObserver(async ([entry])=>{
-    if(!entry.isIntersecting)return;
-    observer.disconnect();
+    visible=entry.isIntersecting;
+    if(!visible)return;
+    if(!live)observer.disconnect();
+    if(api){draw();return}
     try{
       engine??=studio();
       api=await engine;
