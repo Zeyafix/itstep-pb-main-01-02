@@ -66,7 +66,7 @@
   stroke-linecap:initial;stroke-linejoin:initial
 }
 .model-stage{display:flow-root;transform-origin:0 0;font-size:15px}
-.model-stage canvas{display:block;width:100%;height:auto;margin:auto;cursor:grab;touch-action:none;filter:drop-shadow(1px 9px 8px #0b11172e)}
+.model-stage canvas{display:block;width:100%;height:auto;aspect-ratio:27/16;margin:auto;cursor:grab;touch-action:none;filter:drop-shadow(1px 9px 8px #0b11172e)}
 .model-stage canvas:active{cursor:grabbing}
 :is(.model[data-part=cpu],.model-panel:has(canvas[data-rendered=cpu])){
   background-image:radial-gradient(ellipse at 48% 42%,
@@ -3254,18 +3254,19 @@ for (const sketch of document.querySelectorAll('[data-pencil-seed]')) {
 <script type="module">
 // PC hardware. Millimetres, +Z towards the viewer. Load the 3D engine only on demand.
 const hardware = document.querySelectorAll('figure.model');
+// Keep labels, projected points and hit tests in the same logical coordinates at any pixel density.
+const viewWidth=1080,viewHeight=640,aspect=viewWidth/viewHeight;
 let engine;
 async function studio() {
   const [T, {RoundedBoxGeometry}] = await Promise.all([
     import('three'), import('three/addons/geometries/RoundedBoxGeometry.js')
   ]);
   const renderer = new T.WebGLRenderer({alpha:true, antialias:true});
-  renderer.setSize(1350,800,false);
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = .94;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
-  const scene = new T.Scene(), camera = new T.PerspectiveCamera(24,1350/800,0.1,4000);
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(24,aspect,0.1,4000);
   const V = T.Vector3, pi = Math.PI, tau = pi*2;
   const repeat = (n,fn) => { for(let i=0;i<n;i++) fn(i) };
   const sides = [-1,1];
@@ -4305,7 +4306,7 @@ async function studio() {
     if(label)return {point:new V(...label.mark.slice(1,4)).add(object.position),layer:label.mark[4],name:label.name};
     const chip=canvas.footprints.find(item=>canvas.getContext('2d').isPointInPath(item.path,x,y));
     if(chip)return {point:chip.point.clone().add(object.position),name:chip.name,layer:-1};
-    pointer.set(2*x/canvas.width-1,1-2*y/canvas.height);
+    pointer.set(2*x/viewWidth-1,1-2*y/viewHeight);
     camera.zoom=canvas.viewZoom;
     camera.position.z=models.get(id).distance;
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
@@ -4337,6 +4338,11 @@ async function studio() {
     camera.far=distance+extent*1.1;
     camera.updateProjectionMatrix();
     camera.position.z=distance;
+    // The same WebGL renderer serves both inline figures and the enlarged dialog.
+    const width=Math.max(1350,canvas.width),height=Math.max(800,canvas.height);
+    if(renderer.domElement.width!==width||renderer.domElement.height!==height){
+      renderer.setSize(width,height,false);
+    }
     scene.add(root);
     renderer.render(scene,camera);
     scene.remove(root);
@@ -4344,6 +4350,8 @@ async function studio() {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
     if(labels>0){
+      ctx.save();
+      ctx.scale(canvas.width/viewWidth,canvas.height/viewHeight);
       // On the assembled card show the chip footprints through the cooler.
       if(id==='gpu'&&spread<1){
         ctx.save();
@@ -4352,7 +4360,7 @@ async function studio() {
           const path=new Path2D();
           for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
             const p=new V(x+w*u/2,y+h*v/2,3).sub(offset).applyMatrix4(object.matrixWorld).project(camera);
-            path.lineTo((1+p.x)*canvas.width/2,(1-p.y)*canvas.height/2);
+            path.lineTo((1+p.x)*viewWidth/2,(1-p.y)*viewHeight/2);
           }
           path.closePath();
           canvas.footprints.push({path,point:new V(x,y,w===30?4.2:2.3),name:w===30?'GPU':'VRAM'});
@@ -4366,9 +4374,10 @@ async function studio() {
       const points=(backFacing?part.back:part.marks).map(mark=>{
         const [name,x,y,z,layer,internal]=mark;
         const p=new V(x,y,z).addScaledVector(offset,layer).applyMatrix4(object.matrixWorld).project(camera);
-        return {name,mark,opacity:internal?spread:1,x:(1+p.x)*canvas.width/2,y:(1-p.y)*canvas.height/2};
+        return {name,mark,opacity:internal?spread:1,x:(1+p.x)*viewWidth/2,y:(1-p.y)*viewHeight/2};
       });
       annotate(ctx,points,labels,id==='cpu');
+      ctx.restore();
     }
     canvas.dataset.rendered=id;
   }
@@ -4395,10 +4404,10 @@ const parts={
   board:{axis:[93,0,49],marks:[['Сокет CPU',-14,78,5,-1],['Слоты DIMM',64,88,11,-1],['Слот PCIe',-54,-85,11,-1],['SATA',110,-54,14,-1],['M.2 SSD',1,-5,3,-1],['Радиатор',65,-65,17,1]]}
 };
 function annotate(ctx,points,opacity,cpu=false){
-  const canvas=ctx.canvas,{width:w,height:h}=canvas;
+  const canvas=ctx.canvas,w=viewWidth,h=viewHeight;
   const style=getComputedStyle(canvas);
   const ink=style.getPropertyValue('--ink');
-  const scale=w/Math.max(1,canvas.clientWidth);
+  const scale=w/canvas.displayWidth;
   const fs=Math.max(24,Math.min(40,scale*13));
   ctx.save();
   ctx.font='500 '+fs+'px "Segoe UI",Arial,sans-serif';
@@ -4447,6 +4456,27 @@ for(const figure of hardware){
   let api,orientation,current,frame,origin,focus,center;
   let zoom=1,displayZoom=1,spread=0,labels=1,transition;
 
+  new ResizeObserver(([{contentRect:{width,height}}])=>{
+    // In landscape the canvas may be letterboxed by object-fit:contain.
+    canvas.displayWidth=Math.min(width,height*aspect);
+    if(current)renderFrame();
+  }).observe(canvas);
+  function watchDensity(){
+    matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change',()=>{
+      watchDensity();
+      if(current)renderFrame();
+    },{once:true});
+  }
+
+  function renderFrame(){
+    if(!canvas.displayWidth)return;
+    const width=Math.max(viewWidth,Math.round(canvas.displayWidth*devicePixelRatio));
+    if(canvas.width!==width){
+      canvas.width=width;
+      canvas.height=Math.round(width/aspect);
+    }
+    api.render(canvas,figure.dataset.part,current,displayZoom,spread,labels,center);
+  }
   function draw(smooth=false){
     if(!api)return;
     cancelAnimationFrame(frame);
@@ -4470,7 +4500,7 @@ for(const figure of hardware){
       center.set(0,0,0);
       if(focus)center.copy(focus.point).addScaledVector(axis,focus.layer*spread);
       center.lerp(initialCenter,1-f);
-      api.render(canvas,id,current,displayZoom,spread,labels,center);
+      renderFrame();
       if(switching&&!reducedMotion.matches&&!figure.matches(".waiting,.placing"))canvas.animate({opacity:[0,1]},{duration:240,easing:'ease-out'});
       if(t<1||transition)frame=requestAnimationFrame(paint);
     }
@@ -4508,6 +4538,7 @@ for(const figure of hardware){
     try{
       engine??=studio();
       api=await engine;
+      watchDensity();
       reset();
     }catch(error){
       console.error(error);
@@ -4672,9 +4703,9 @@ for(const figure of hardware){
     if(!pressed||!api||!current)return;
     pressed=null;
     const b=canvas.getBoundingClientRect();
-    const scale=Math.min(b.width/canvas.width,b.height/canvas.height);
-    const x=(e.clientX-b.left-b.width/2)/scale+canvas.width/2;
-    const y=(e.clientY-b.top-b.height/2)/scale+canvas.height/2;
+    const scale=Math.min(b.width/viewWidth,b.height/viewHeight);
+    const x=(e.clientX-b.left-b.width/2)/scale+viewWidth/2;
+    const y=(e.clientY-b.top-b.height/2)/scale+viewHeight/2;
     const hit=api.pick(canvas,figure.dataset.part,x,y);
     if(!hit){
       if(focus)reset();
