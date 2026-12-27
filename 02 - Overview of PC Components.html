@@ -77,14 +77,12 @@
 .coolant-key span::before{content:"";width:18px;height:5px;border-radius:4px;background:#138de8}
 .coolant-key span+span::before{background:#ef653c}
 .model-actions{gap:6px}
-.drive-views{display:flex;gap:inherit;margin-inline:5px}
+.drive-views,.part-views{display:flex;gap:inherit;margin-inline:5px}
 .model-actions button{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:7px}
 .model-actions svg{width:20px;height:20px}
-.model-actions .pcb-view{display:flex;width:auto;align-items:center;gap:5px;padding-inline:9px}
 .model-actions button:disabled{opacity:.45;cursor:default}
-@media(max-width:420px){.model-actions .pcb-view{padding-inline:5px;font-size:13px;gap:3px}}
 .model-actions button:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
-@media(max-width:420px){.model-actions{gap:3px}.model-actions button{width:34px}.drive-views{margin-inline:0}}
+@media(max-width:420px){.model-actions{gap:3px}.model-actions button{width:34px}.drive-views,.part-views{margin-inline:0}}
 .model-actions button[aria-pressed=true]{color:var(--paper);background:var(--pen)}
 .model-actions button:last-child{font-weight:600}
 .model-zoom{position:fixed;inset:0;padding:0;border:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;color:var(--ink);background:none;overscroll-behavior:contain}
@@ -105,7 +103,8 @@
   .model-panel canvas{grid-column:1;grid-row:1/4;max-height:86dvh;object-fit:contain}
   .model-panel .tools,.model-panel .variants{grid-column:2;margin:2px}
   .model-panel .model-stage:has(.drive-views){display:flow-root}
-  .model-panel canvas[data-view]{max-height:calc(100dvh - 72px)}
+  .model-panel .model-stage:has(.drive-views) canvas{max-height:calc(100dvh - 72px)}
+  .model-panel .model-stage:has(.drive-views) .variants + canvas{max-height:calc(100dvh - 124px)}
 }
 
 .drawing svg[role=img],.scene canvas,.badges{
@@ -1278,7 +1277,7 @@
       <h2>CPU</h2>
       <figure class="model" data-part="cpu">
 
-        <canvas width="1080" height="640" tabindex="0" aria-label="CPU NOVA X8. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <canvas data-view="solid" width="1080" height="640" tabindex="0" aria-label="CPU NOVA X8. Вращайте модель мышью или стрелками клавиатуры"></canvas>
       </figure>
       <p><strong>CPU</strong> (Central Processing Unit), или <strong>центральный процессор</strong>, — основной вычислительный компонент компьютера. Он исполняет программные инструкции, выполняет вычисления и управляет работой компьютера.</p>
       <p>CPU обладает многими характеристиками, но выделим только некоторые из них.</p>
@@ -1754,7 +1753,7 @@
       <h3 id="show-cooling-air">Воздушное охлаждение</h3>
       <figure class="model" data-part="small">
         <div class="variants"><button type="button" data-part="small" aria-pressed="true">Компактный кулер</button><button type="button" data-part="tower" aria-pressed="false">Башенный кулер</button></div>
-        <canvas width="1080" height="640" tabindex="0" aria-label="Компактный кулер. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <canvas data-view="solid" width="1080" height="640" tabindex="0" aria-label="Компактный кулер. Вращайте модель мышью или стрелками клавиатуры"></canvas>
       </figure>
       <p>Для воздушного охлаждения процессора используется <strong>кулер (Cooler)</strong>, который в простейшем виде состоит из двух основных компонентов.</p>
       <ul>
@@ -1779,7 +1778,7 @@
       <hr>
       <h4 id="show-cooling-liquid">Жидкостное охлаждение</h4>
       <figure class="model" data-part="liquid">
-        <canvas width="1080" height="640" tabindex="0" aria-label="Жидкостное охлаждение. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <canvas data-view="solid" width="1080" height="640" tabindex="0" aria-label="Жидкостное охлаждение. Вращайте модель мышью или стрелками клавиатуры"></canvas>
         <div class="coolant-key"><span>После радиатора</span><span>После водоблока</span></div>
       </figure>
       <p>В <strong>системе жидкостного охлаждения (СЖО)</strong> тепло от процессора к радиатору переносит жидкость.</p>
@@ -1874,7 +1873,7 @@
       <h2>GPU и видеокарта</h2>
       <figure class="model" data-part="gpu">
 
-        <canvas width="1080" height="640" tabindex="0" aria-label="Видеокарта. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <canvas data-view="solid" width="1080" height="640" tabindex="0" aria-label="Видеокарта. Вращайте модель мышью или стрелками клавиатуры"></canvas>
       </figure>
       <p>Представим, что мы запустили компьютерную игру. На экране отображаются персонажи, здания, деревья, вода, тени, отражения и множество других объектов. Каждое изображение на экране состоит из множества маленьких цветных точек — <strong>пикселей (Pixels)</strong>. Например, при разрешении Full HD (1920 × 1080) одно изображение состоит из <strong>2 073 600 пикселей</strong>.</p>
       <p>Чтобы понять, насколько это много, представим, что перед нами огромный лист бумаги в клетку, где каждая клетка — это один пиксель. Наша задача — вручную раскрасить каждую клетку в соответствующий цвет. Если на закрашивание одной клетки у нас будет уходить всего одна секунда, то на создание одного изображения потребуется <strong>24 дня непрерывной работы</strong> без сна, еды и отдыха.</p>
@@ -1974,7 +1973,7 @@
       <h2>RAM</h2>
       <figure class="model" data-part="ram">
 
-        <canvas width="1080" height="640" tabindex="0" aria-label="DDR5 с радиатором. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <canvas data-view="solid" width="1080" height="640" tabindex="0" aria-label="DDR5 с радиатором. Вращайте модель мышью или стрелками клавиатуры"></canvas>
       </figure>
       <p>Представим, что мы открыли текстовый редактор и начали писать документ. В процессе работы мы добавляем новые предложения, удаляем слова, изменяем размер и цвет текста. При этом мы ещё ни разу не сохранили документ.</p>
       <p>Где всё это время хранится написанный нами текст?</p>
@@ -2155,10 +2154,10 @@
       <hr>
       <h3 id="show-storage-hdd">HDD</h3>
       <figure class="model" data-part="hdd">
-        <canvas data-view="inside" width="1080" height="640" tabindex="0" aria-label="HDD. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <canvas data-view="solid" width="1080" height="640" tabindex="0" aria-label="HDD. Вращайте модель мышью или стрелками клавиатуры"></canvas>
         <div class="drive-views" role="group" aria-label="Вид HDD">
-          <button type="button" data-view="inside" data-icon="platter" title="Внутри" aria-pressed="true"></button>
-          <button type="button" data-view="solid" data-icon="drive" title="В сборе" aria-pressed="false"></button>
+          <button type="button" data-view="solid" data-icon="drive" title="В сборе" aria-pressed="true"></button>
+          <button type="button" data-view="inside" data-icon="platter" title="Внутри" aria-pressed="false"></button>
           <button type="button" data-view="explode" data-icon="split" title="В разборе" aria-pressed="false"></button>
           <button type="button" data-view="board" data-icon="pcb" title="Плата" aria-pressed="false"></button>
         </div>
@@ -2247,7 +2246,12 @@
       <h3 id="show-storage-ssd">SSD</h3>
       <figure class="model" data-part="sata">
         <div class="variants"><button type="button" data-part="sata" aria-pressed="true">2,5″ SATA SSD</button><button type="button" data-part="nvme" aria-pressed="false">M.2 NVMe SSD</button></div>
-        <canvas width="1080" height="640" tabindex="0" aria-label="2,5″ SATA SSD. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <canvas data-view="solid" width="1080" height="640" tabindex="0" aria-label="2,5″ SATA SSD. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <div class="drive-views" role="group" aria-label="Вид SSD">
+          <button type="button" data-view="solid" data-icon="drive" title="В сборе" aria-pressed="true"></button>
+          <button type="button" data-view="inside" data-icon="pcb" title="Внутри" aria-pressed="false"></button>
+          <button type="button" data-view="explode" data-icon="split" title="В разборе" aria-pressed="false"></button>
+        </div>
       </figure>
       <aside class="note definition">
         <h3><span>Определение</span></h3>
@@ -4442,7 +4446,7 @@ async function studio() {
       box(X,Y,z+10.2,.79,.79,.1,black);
     }));
   }
-  // Shared primitives for the graphics card, memory module and hard drive.
+  // Shared primitives for the graphics card, memory module and storage devices.
   function componentGeometry(){
     function add(parent,obj,x=0,y=0,z=0){
       if(parent)parent.add(obj);
@@ -5114,93 +5118,8 @@ async function studio() {
     collectModel(root);
   }
 
-  function nvme() {
-    const pcb=outline([[-40,-11],[34.8,-11],[34.8,-10.45],[40,-10.45],[40,5.55],[34.8,5.55],[34.8,6.65],[40,6.65],[40,10.45],[34.8,10.45],[34.8,11],[-40,11],[-40,2.1],...Array.from({length:25},(_,i)=>[-40+2.1*Math.sin(i*pi/24),2.1*Math.cos(i*pi/24)])]);
-    board(0,0,0,80,22,1.6,'#101b22',pcb);
-    for(const s of sides){
-      put(cached('mount',()=>new T.RingGeometry(2.12,3.65,48,1,-pi/2,pi)),gold,-40,0,s*.82,1,1,1,0,s<0?pi:0);
-      repeat(31,i=>{
-        if(i===24||i===25)return;
-        box(37.82,-9.83+.65*i,s*.87,4.36,.44,.14,gold);
-      });
-    }
-
-    for(const x of [-24,-7]){
-      layer=1;
-      ic(x,0,.82,14.75,17.6,'NAND');
-      layer=-1;
-      repeat(10,i=>smd(x+8.22,-8+1.78*i,1.08,.64));
-    }
-    layer=1;
-    ic(10,1,.82,12,12,'NVMe');
-    ic(26,3,.82,6.1,7.2);
-    layer=-1;
-    repeat(9,i=>repeat(3,j=>smd(4.7+3.4*i,-6.1-j*1.55,1.04,.66)));
-    repeat(5,i=>repeat(3,j=>smd(18.2+j*1.64,7.86-2.69*i,1.09,.71)));
-    serial(2,0,-.87,61,15,'1 TB   PCIe Gen4 ×4','M.2 2280   •   DC 3.3 V    NVMe SSD',true);
-  }
-  function sataPins(x,y,z) {
-    for(const n of [15,7]){
-      const w=n*1.27+3;
-      box(x+w/2,y,z,w+2.6,8,5,voidMat,.41);
-      box(x+w/2,y,z+1,w,7,1.24,nylon,.24);
-      box(x+.62,y,z+1.64,1.24,7,2.5,nylon,.24);
-      repeat(n,i=>box(x+2.7+1.27*i,y,z+1.67,.68,i%3?5:6,.14,gold));
-      x+=w+4;
-    }
-  }
-  function sata() {
-    box(0,2,-2.45,69.85,96.2,1.9,nylon,.8);
-    for(const x of [-34,34])box(x,2,.45,1.84,96,5.15,nylon,.32);
-    box(0,49,.45,68,2,5.15,nylon,.32);
-    for(const [x,w] of [[-30.65,5.6],[21.8,24.2]])box(x,-45,.45,w,2,5.15,nylon,.3);
-    box(-8,-44.9,2,44,2,1.2,nylon,.18);
-    board(0,-14,-.8,63,61,1.18);
-    for(const x of [-19,0,19])ic(x,-5,0,15,19);
-    ic(0,-28,0,16,16);
-    repeat(22,i=>smd(-27+i*2.5,-17,.1));
-    layer=1;
-    box(0,2,3.06,69.5,95.8,1.25,carbon,.56);
-    layer=-1;
-    sataPins(-25,-46.3,-.6);
-    for(const x of [-31,31])for(const y of [-38,44]){
-      layer=1;
-      screw(x,y,3.7,1.77,steel);
-      layer=-1;
-      disc(x,y,-3.51,1.89,.32,nickel);
-      disc(x,y,-3.7,1.31,.15,voidMat);
-    }
-    layer=1;
-    print(0,2,3.76,56,75,(c,W,H)=>{
-      c.fillStyle='#141618';c.fillRect(0,0,W,H);
-      const band=c.createLinearGradient(0,0,W,H);
-      band.addColorStop(0,'#42464c');band.addColorStop(.65,'#191a1d');band.addColorStop(1,'#65686b');
-      c.fillStyle=band;c.fillRect(0,390,W,560);
-      text(c,'SOLID STATE DRIVE',72,143,66,'#cfcecb',600);
-      text(c,'SSD',59,807,356,'#dededc',700);
-      text(c,'1 TB',65,1173,123,'#eee',700);
-      text(c,'2.5″    SATA    6 Gb/s',72,1280,62,'#aaa');
-    });
-    layer=-1;
-    serial(0,3,-3.48,56,37,'SSD  •  1 TB','SATA III   DC +5V   1.4A',true);
-  }
-  function hdd() {
-    const {group,box,disc,ring,plate,lettering,pipe,oct,circle}=componentGeometry();
-
-    const m={
-      void:surface(0x06080c,0,.86),ink:surface(0x10141a,.15,.57),poly:surface(0x191d24,.16,.45),
-      carbon:surface(0x262c34,.52,.32),gun:surface(0x47505c,.7,.31),
-      titanium:surface(0xc1c7d1,.72,.29),silver:surface(0xe2e6eb,.81,.24),chrome:surface(0xefeff2,.94,.15),
-      darkMetal:surface(0x343e4d,.81,.25), copper:surface(0xf0925a,.85,.26),
-      gold:surface(0xffcc69,.78,.28), white:surface(0xf4f7fc,.23,.29),
-      ceramic:surface(0x906142,.21,.56),
-      blue:surface(0x004eff,.4,.26),
-      platter:surface(0xd5d9df,.96,.16),edge:surface(0x939aa6,.94,.19),steel:surface(0xbfc7d0,.83,.34),
-      housing:surface(0x24272e,.63,.44),seal:surface(0x101114,.05,.63), amber:surface(0xdd6a11,.61,.31),
-      bronze:surface(0xa5420d,.72,.34),coil:surface(0xc35420,.79,.29),flex:surface(0xf49b2d,.53,.32),
-      mask:surface(0x08644e,.19,.38),wire:surface(0x37836c,.37,.36),paper:surface(0xf6f8f9,0,.62)
-    };
-
+  function driveGeometry(m){
+    const {box,disc,ring,plate,circle}=componentGeometry();
     function arc(x,y,r,start,end,n=56){
       return Array.from({length:n+1},(_,i)=>{
         const a=start+(end-start)*i/n;
@@ -5230,6 +5149,452 @@ async function studio() {
         box(g,mat,(a+x)/2,(b+y)/2,z,Math.hypot(a-x,b-y)+width*.35,width,depth).rotation.z=Math.atan2(b-y,a-x);
       }
     }
+    return {arc,annulus,sector,screw,stripe};
+  }
+
+  // Vector S2 and N4 share the same PCB components and finish.
+  function ssd(id){
+    const {group,box,disc,ring,plate,circle,lettering}=componentGeometry();
+    const m={
+      void:surface(0x06080c,0,.86),ink:surface(0x10141a,.15,.57),poly:surface(0x191d24,.16,.45),
+      carbon:surface(0x262c34,.52,.32),gun:surface(0x47505c,.7,.31),
+      titanium:surface(0xc1c7d1,.72,.29),silver:surface(0xe2e6eb,.81,.24),
+      gold:surface(0xffcc69,.78,.28), white:surface(0xf4f7fc,.23,.29),
+      ceramic:surface(0x906142,.21,.56),
+      shell:surface(0x303440,.75,.4), bevel:surface(0x8991a1,.89,.26),black:surface(0x171922,.45,.47),
+      pad:surface(0x69bdcf,.06,.73),pcb:surface(0x09473f,.34,.41),wire:surface(0x217063,.48,.39),land:surface(0x143630,.32,.38),
+      edge:surface(0x937347,.48,.52),silk:surface(0xc9ded9,.04,.58),solder:surface(0xbbc4ca,.79,.32),
+      goldPad:surface(0xffb947,.72,.27),bga:surface(0x24262b,.19,.56),etch:surface(0xb1b6bd,.32,.51),
+      capacitor:surface(0xc69159,.35,.39),label:surface(0xf0f1f3,.06,.64),slate:surface(0x505968,.53,.46),
+      indigo:surface(0x2637b7,.43,.33),azure:surface(0x1965ff,.36,.31),aqua:surface(0x41caff,.37,.29),
+      violet:surface(0x6745ec,.36,.32),night:surface(0x202967,.53,.32),paper:surface(0xdadce1,.1,.63)
+    };
+    const {arc,annulus,sector,screw,stripe}=driveGeometry(m);
+
+    // Dimensions in mm. All parts are built relative to the upper solder mask.
+    function via(g,x,y,r=.14,metal=m.solder){
+      disc(g,metal,x,y,.026,r,.026,12);
+      disc(g,m.void,x,y,.042,r*.57,.016,12);
+    }
+    function testPads(g,x,y,n,step=1.3,r=.42){
+      for(let i=0;i<n;i++){
+        disc(g,m.land,x+i*step,y,.034,r+.105,.04,20);
+        disc(g,m.goldPad,x+i*step,y,.065,r,.035,20);
+      }
+    }
+    function bus(g,x,y,n,dx,dy,end,pitch=.26){
+      for(let j=0;j<n;j++){
+        const b=y+j*pitch,a=x+dx-j*pitch*.44*Math.sign(dy);
+        stripe(g,m.wire,[[x,b],[a,b],[a+Math.abs(dy),b+dy],[end,b+dy]],.009,.112,.015);
+      }
+    }
+    function chip(g,x,y,w,h,brand,code,detail,type='nand'){
+      const p=group(g,brand,x,y),a=w/2,b=h/2,ctrl=type==='controller';
+      // Laminate substrate, solder balls, moulded package and pin-one dimple.
+      for(const s of [-1,1]){
+        for(let i=0;i<Math.floor(w/.72)-1;i++)
+          disc(p,m.solder,-a+.8+i*.72,s*(b-.35),.105,.185,.19,8);
+        for(let i=0;i<Math.floor(h/.72)-2;i++)
+          disc(p,m.solder,s*(a-.35),-b+1+i*.72,.105,.185,.19,8);
+        for(const t of [-1,1]){
+          const u=s*(a+.13),v=t*(b+.13);
+          stripe(p,m.silk,[[u-s*.87,v],[u,v],[u,v-t*.87]],.045,.105);
+        }
+      }
+      box(p,m.land,0,0,.26,w,h,.17,.065);
+      box(p,m.ink,0,0,.4,w-.08,h-.08,.16,.07);
+      box(p,ctrl?m.carbon:m.bga,0,0,.825,w-.18,h-.18,.84,.19);
+      const surface=ctrl?1.365:1.245;
+      if(ctrl){
+        box(p,m.bevel,0,0,1.244,w-1,h-1,.18,.08);
+        box(p,m.titanium,0,0,1.328,w-1.28,h-1.28,.074,.03);
+      }
+      const ink=ctrl?m.carbon:m.etch;
+      disc(p,ctrl?m.gun:m.poly,-a+1.26,b-1.26,surface+.009,.42,.018,28);
+      disc(p,ctrl?m.ink:m.gun,-a+1.26,b-1.26,surface+.023,.28,.017,28);
+      const s=w/14;
+      lettering(p,ink,brand,-a*.74,.9*s,surface+.025,1.52*s,.065);
+      lettering(p,ink,code,-a*.74,-1.13*s,surface+.025,.83*s,.1);
+      lettering(p,ink,detail,-a*.74,-2.58*s,surface+.025,.72*s,.13);
+      if(type==='nand'){
+        for(let j=0;j<3;j++)box(p,m.slate,-a*.72+j*.9,-b+1.8,surface+.014,.58,1.03,.022);
+      }
+    }
+    function passives(g,x,y,n,rows,stepX=1.94,stepY=1.09,vertical=false){
+      const bank=group(g,'SMD',x,y);
+      if(vertical)bank.rotation.z=pi/2;
+      for(let i=0;i<n;i++)for(let j=0;j<rows;j++){
+        const a=i*stepX,b=j*stepY,t=Math.sin((x+i)*21+y+j*54);
+        const r=t<-.15,h=r?.33:.56;
+        for(const side of [-1,1]){
+          box(bank,m.solder,a+side*.58,b,.108,.47,.65,.144);
+          box(bank,m.silver,a+side*.46,b,.13+h*.5,.276,.565,h);
+        }
+        if(t<-.94)continue;
+        box(bank,r?m.ink:t>.6?m.capacitor:m.ceramic,a,b,.132+h*.5,.76,.55,h);
+        if(r)box(bank,m.slate,a,b,.15+h,.1,.36,.028);
+      }
+    }
+    function power(g,x,y){
+      const p=group(g,'Power management',x,y);
+      box(p,m.ink,0,0,.48,4.25,4.25,.81,.13);
+      for(const side of [-1,1])for(let i=-3;i<=3;i++){
+        box(p,m.silver,side*2.14,i*.5,.19,.68,.21,.22);
+        box(p,m.silver,i*.5,side*2.14,.19,.21,.68,.22);
+      }
+      disc(p,m.gun,-1.54,1.54,.89,.23,.024,24);
+      lettering(p,m.etch,'PM84',-1.55,-.2,.902,.73);
+      for(const s of [-1,1]){
+        box(p,m.silver,s*1.63,-4.82,.16,2.87,2.77,.24);
+        box(p,m.gun,s*1.63,-4.82,.82,2.78,2.78,1.3,.22);
+        lettering(p,m.paper,'1R0',s*1.63-1.01,-5.22,1.48,.82);
+      }
+    }
+    function codeBars(g,x,y,z,w,h,mat=m.ink){
+      let i=0;
+      while(i<199){
+        const thick=1+(i*17%3);
+        box(g,mat,x+w*(i+thick*.5)/200,y,z,w*thick/200,h,.012);
+        i+=thick+1+(i%2);
+      }
+    }
+    function logo(g,x,y,z,s,mat=m.white){
+      const p=group(g,'Vector',x,y,z);
+      p.scale.set(s,s,1);
+      plate(p,mat,[[0,5],[1.8,5],[3.45,1.84],[5.2,5],[7,5],[4.23,0],[2.74,0]],0,.015);
+      plate(p,mat,[[2.45,5],[4.52,5],[3.45,3.08]],0,.015);
+      lettering(p,mat,'VECTOR',8.52,.37,.013,4.18,.115);
+    }
+
+    const perimeter=(w,h,r)=>[[w-r,h-r],[-w+r,h-r],[-w+r,-h+r],[w-r,-h+r]]
+      .flatMap(([x,y],i)=>arc(x,y,r,i*pi/2,(i+1)*pi/2,12));
+    const cut=[[-49.78,29.7],[-40.55,29.7],[-40.55,-15.7],[-49.78,-15.7]];
+    const profile=perimeter(49.78,34.71,3.15);
+    profile.splice(26,0,...cut);
+    const mounts=[[-36,-30.86],[-36,30.86],[40.6,-30.86],[40.6,30.86]];
+    const standoffs=[[-36,-26.2],[-36,26.2],[31.8,-26.2],[31.8,26.2]];
+    function body(root){
+      const base=group(root,'Aluminium tray');
+      plate(base,m.shell,profile,-3.29,.84,.19,mounts.map(([x,y])=>circle(x,y,1.52,32)));
+      // Side rails with drilled M3 holes. Their axes are parallel to the short side.
+      for(const s of [-1,1]){
+        const rail=group(base,'Side',0,s*32.46,.04);
+        rail.rotation.x=-s*pi/2;
+        const holes=[-36,40.6].map(x=>circle(x,0,1.48,48));
+        plate(rail,m.shell,[[-46.7,-2.28],[46.7,-2.28],[46.7,2.28],[-46.7,2.28]],0,2.29,.134,holes);
+        for(const x of [-36,40.6]){
+          for(let j=0;j<5;j++)ring(rail,m.gun,x,0,j*.38+.4,1.485,.099,36);
+          ring(rail,m.bevel,x,0,2.43,1.61,.093,48);
+          disc(rail,m.void,x,0,-.11,1.51,.11);
+        }
+        for(const x of [-46.64,46.64])disc(base,m.shell,x,31.56*s,.04,3.34,4.84);
+        box(base,m.shell,48.29,30.77*s,.04,3.3,1.95,4.84,.16);
+        for(const x of [-36,40.6]){
+          annulus(base,m.shell,x,s*30.86,-2.3,2.24,1.36,4.07,.09,40);
+          ring(base,m.bevel,x,s*30.86,-3.45,1.81,.074,44);
+          for(let j=0;j<5;j++)ring(base,m.gun,x,s*30.86,-3.16+j*.34,1.4,.084,36);
+        }
+      }
+      box(base,m.shell,48.37,0,.04,3.17,63.17,4.84,.15);
+      box(base,m.shell,-48.42,-23.63,.04,3.08,15.87,4.84,.15);
+      for(const [x,y] of standoffs){
+        disc(base,m.shell,x,y,-1.88,2.66,1.13,40,2.38);
+        annulus(base,m.bevel,x,y,-1.36,2.24,.95,.34,.06,48);
+      }
+      for(const x of [38,42.5])box(base,m.carbon,x,0,-1.81,1.8,56,.97,.32);
+      const bottom=group(base,'Label',0,0,-3.48);
+      bottom.rotation.x=pi;
+      box(bottom,m.label,4,0,.06,66,45,.118,.058);
+      logo(bottom,-25.6,12.6,.137,.98,m.carbon);
+      lettering(bottom,m.ink,'1 TB',17,12.74,.14,4.59);
+      box(bottom,m.carbon,4,9.64,.136,59.5,.29,.017);
+      lettering(bottom,m.carbon,'S2   SOLID STATE DRIVE',-25.55,4,.14,2.52);
+      lettering(bottom,m.ink,'MODEL    VS2-1000      SATA   6 Gb/s',-25.55,-.55,.14,1.59);
+      codeBars(bottom,-25.55,-6.98,.14,41.34,7.3);
+      lettering(bottom,m.carbon,'SN    S2A064815923',-25.55,-14.45,.14,1.78);
+      lettering(bottom,m.carbon,'DC  5 V    1.2 A',-25.55,-19.26,.14,1.66);
+      for(let j=0;j<21;j++)for(let k=0;k<21;k++){
+        if(Math.sin(j*5.7+k*3.91+j*k)>.01)box(bottom,m.carbon,21+k*.55,-17.65+j*.55,.142,.56,.56,.018);
+      }
+      return base;
+    }
+    function cover(root){
+      const lid=group(root,'Removable cover');
+      plate(lid,m.black,profile,2.48,.125,.041);
+      plate(lid,m.shell,profile,2.78,.44,.178);
+      // Bright machined chamfer, with a graphite face inset in the rim.
+      plate(lid,m.bevel,profile,3.256,.084,.073);
+      const face=perimeter(49.57,34.5,3.01);
+      face.splice(26,0,[-49.57,29.91],[-40.34,29.91],[-40.34,-15.91],[-49.57,-15.91]);
+      plate(lid,m.black,face,3.34,.095,.05);
+      for(const x of [-36,45.5])for(const s of [-1,1]){
+        const head=group(lid,'Flush torx',x,s*30.59,3.483);
+        head.scale.z=.24;
+        screw(head,0,0,0,1.61,m.gun);
+      }
+      const art=group(lid,'Anodised graphics',0,0,3.493);
+      // Screen-printed diagonal ribbons. Clip their ends to the top and right edges.
+      const ribbon=(mat,a,b,z=.005)=>{
+        const edge=u=>u+26>49.42?[49.42,(49.42-u)*34.32/26]:[u+26,34.32];
+        const pts=[[a-26,-34.32],[b-26,-34.32],edge(b)];
+        if(b+26>49.42&&a+26<49.42)pts.push([49.42,34.32]);
+        pts.push(edge(a));
+        plate(art,mat,pts,z,.008);
+      }
+      ribbon(m.night,15.6,21.45);
+      ribbon(m.indigo,21.5,26.7);
+      ribbon(m.azure,26.74,33.7);
+      ribbon(m.aqua,33.74,35.09);
+      for(let i=0;i<17;i++)ribbon(i<7?m.azure:m.violet,36+i*1.24,36.86+i*1.215);
+      for(let i=0;i<5;i++)ribbon(m.slate,10.8+i*.94,11.06+i*.94);
+      logo(art,-33.76,17.58,.035,1.12);
+      lettering(art,m.white,'S2',-33.45,-7.03,.038,13.92,.064);
+      lettering(art,m.white,'1 TB',-33.1,-19.8,.038,4.28,.074);
+      lettering(art,m.etch,'SATA  6 Gb/s',-33.05,-25.67,.038,2,.12);
+      return lid;
+    }
+    function connector(g,y,n,side){
+      const p=group(g,'SATA '+n,-45,y,-.36);
+      const w=n*1.27+1.77;
+      box(p,m.ink,4.35,0,.22,2.14,w+2.64,5.89,.18);
+      box(p,m.poly,.1,0,-2.19,9.72,w+2.64,1.04,.16);
+      for(const s of [-1,1])box(p,m.poly,.1,s*(w*.5+1.14),.22,9.82,1.02,5.81,.13);
+      box(p,m.poly,.27,0,.28,9.53,w,1.36,.21);
+      box(p,m.poly,.28,side*(w/2-.49),1.48,9.49,1.01,1.77,.112);
+      for(let i=0;i<n;i++){
+        const offset=(i-(n-1)/2)*1.27;
+        const len=(n===7?[0,3,6]:[3,11]).includes(i)?7.4:6.62;
+        box(p,m.goldPad,3.31-len/2,offset,.991,len,.792,.129,.062);
+        box(p,m.solder,7.18,offset,.37,3.97,.69,.21,.089);
+      }
+    }
+    function board(root){
+      const g=group(root,'SATA board');
+      const shape=perimeter(36.48,28.5,2).map(([x,y])=>[x-2,y]);
+      plate(g,m.pcb,shape,-1.02,1,.016,standoffs.map(([x,y])=>circle(x,y,1.17,28)));
+      for(const [x,y] of standoffs){
+        annulus(g,m.goldPad,x,y,.01,2.12,1.17,.067,.01,32);
+        screw(g,x,y,.052,1.51,m.silver);
+      }
+      const back=group(g,'Back side',0,0,-1.02);
+      back.rotation.x=pi;
+      for(const s of [-1,1]){
+        for(let i=0;i<6;i++){
+          bus(g,-34,s*(1.35+i*3.62),9,9+i*2,-s*3,28,.29);
+          bus(back,-33,s*(2.4+i*3.72),10,16+i*2.3,-s*4.28,27,.26);
+        }
+        for(let i=0;i<38;i++)via(g,-32+i*1.59,s*27.76,.21,m.gold);
+        for(const x of [2.25,20.71]){
+          chip(g,x,11.58*s,16.46,20.34,'NAND','VX256G-3D','S2  246A');
+          for(let k=0;k<7;k++){
+            for(let j=0;j<12;j++)via(back,x+(j-5.5)*.91,s*(6+k*1.55),.155,m.solder);
+          }
+        }
+        passives(g,32.39,s>0?3.95:-21.95,9,2,2.25,1.16,true);
+      }
+      chip(g,-20.13,1.1,15.1,15.1,'VECTOR','S2-5120','SATA  III','controller');
+      chip(g,-18.94,17.87,13.09,12.54,'DRAM','D3-04G','F4  924A','dram');
+      power(g,-26.8,-14.77);
+      power(g,-16.91,-14.77);
+      passives(g,-29.96,-9.04,9,2);
+      passives(g,-29.46,-23.86,9,2);
+      passives(g,-31.4,-20.52,4,1,2.07,1,true);
+      passives(g,-30.75,-5.26,12,2,2.14,1.24,true);
+      passives(g,-10.87,-20.5,16,1,2,1.22,true);
+      passives(g,-27.43,10.24,8,1);
+      passives(g,-27.45,16.31,4,1,2,1,true);
+      lettering(g,m.silk,'VECTOR    VS2    R04',-8.1,-26.12,.046,1.63);
+      lettering(g,m.silk,'SATA   6G',-7.16,24.3,.046,1.65);
+      testPads(g,11.5,25,11,1.59,.57);
+      testPads(g,21.3,-25.2,5,1.62,.56);
+      // Reference designators, fiducials, and the decoupling rows between NAND packages.
+      for(const [x,y,id] of [[-27,25.18,'U2'],[-27,-11.73,'U3'],[-17,-11.73,'U4'],[-30.23,7.58,'U1'],[30.2,-1,'C48']])
+        lettering(g,m.silk,id,x,y,.042,.82);
+      for(const sign of [-1,1]){
+        passives(g,11.49,sign>0?2.94:-20.54,9,1,2.2,1,true);
+        passives(g,-7.67,sign>0?2.94:-20.54,9,2,2.2,1,true);
+        for(const x of [-4.8,13.59]){
+          for(let i=0;i<11;i++)via(g,x+i*1.21,sign*22.72,.163,m.solder);
+        }
+        testPads(g,-35.81,sign*22.01,3,1.47,.45);
+      }
+      passives(g,-4.7,.07,17,1);
+      testPads(back,-31,-24.6,19,2,.71);
+
+      const ports=group(g,'15-pin power and 7-pin data');
+      connector(ports,15.88,15,-1);
+      connector(ports,-5.63,7,1);
+
+      return g;
+    }
+    function sata(){
+      const root=group(null,'Vector S2 - SATA 2.5');
+      return {root,base:body(root),board:board(root),lid:cover(root)};
+    }
+
+    function cooling(root){
+      // A compressible adhesive sheet conforms to the taller controller package.
+      const pad=group(root,'Thermal interface');
+      box(pad,m.pad,4,0,1.87,58,17.8,.94,.1);
+      box(pad,m.pad,10.28,0,1.324,45.44,17.79,.156,.06);
+
+      const sink=group(root,'Anodized aluminium heatsink');
+      const base=[[-32,-8.8],[-30.6,-10.2],[31.6,-10.2],[33,-8.8],[33,8.8],[31.6,10.2],[-30.6,10.2],[-32,8.8]];
+      plate(sink,m.shell,base,2.53,1.15,.19);
+      plate(sink,m.carbon,base,3.86,.16,.04);
+      for(const side of [-1,1]){
+        box(sink,m.azure,.5,side*10.35,3.13,61.8,.12,.32,.045);
+        // Mirror the fin rake across the longitudinal spine.
+        const bank=group(sink,'Fins');
+        if(side<0)bank.rotation.z=pi;
+        for(let j=0;j<24;j++){
+          const x=side*.5-29.92+j*2.48;
+          const fin=[[x,3.35],[x+1.04,3.35],[x+3.1,9.96],[x+2.06,9.96]];
+          const height=8.36-.58*Math.max(0,2-j,j-21);
+          plate(bank,m.shell,fin,4.12,height-4.31,.13);
+          plate(bank,j===3||j===4?m.azure:m.slate,fin,height-.16,.085,.067);
+        }
+      }
+      const spine=[[-31.75,-2.94],[29.46,-2.94],[32.75,2.94],[-28.46,2.94]];
+      plate(sink,m.carbon,spine,4.12,4.11,.17);
+      plate(sink,m.bevel,spine,8.37,.055,.066);
+      plate(sink,m.black,spine,8.47,.065,.022);
+      for(let j=0;j<3;j++){
+        const x=6.86+j*2.13;
+        plate(sink,[m.indigo,m.azure,m.aqua][j],[[x,-2.92],[x+1.26,-2.92],[x+4.53,2.92],[x+3.27,2.92]],8.56,.014);
+      }
+      logo(sink,-25.3,-1.69,8.57,.67);
+      lettering(sink,m.white,'N4',18.65,-1.51,8.57,3.02,.074);
+      return {pad,sink};
+    }
+
+    function contacts(g,back){
+      // 75 possible positions shared by the two faces. Positions 59–66 form the M key.
+      for(let pin=back?2:1;pin<=75;pin+=2){
+        if(pin>=59&&pin<=66)continue;
+        const y=(38-pin)*.25*(back?-1:1);
+        const len=pin%8<2?3.35:3.69;
+        box(g,m.goldPad,-36.11-len/2,y,.028,len,.35,.055,.025);
+        stripe(g,m.wire,[[-36.12,y],[-35.55,y],[-34.83,y*.92],[-33.4,y*.92]],.012,.123,.019);
+        if(pin%4<2)via(g,-34.93,y*.92,.105,m.gold);
+      }
+      // Copper land follows the half-round screw relief on both faces.
+      sector(g,m.goldPad,40,0,.008,pi/2,pi*1.5,1.82,3.53,.036,0);
+      for(let i=-4;i<=4;i++){
+        const angle=i*.32;
+        via(g,40-2.83*Math.cos(angle),2.83*Math.sin(angle),.156,m.gold);
+      }
+      for(const s of [-1,1]){
+        for(let i=0;i<46;i++)via(g,-33.28+i*1.54,10.61*s,.114,m.wire);
+        for(let i=0;i<3;i++)testPads(g,34.2+i*1.52,9.64*s,1,1,.46);
+        stripe(g,m.silk,[[36.7,s*8.5],[38.8,s*8.5],[38.8,s*4.1]],.044,.125);
+      }
+    }
+    function nvme(){
+      const root=group(null,'Vector N4 - M.2 2280');
+      const board=group(root,'NVMe module');
+      const pcb=group(board,'M-key PCB');
+      const outline=[[-40,-9.67],[-39.65,-10.02],[-35.95,-10.02],[-35.95,-11],
+        [39.5,-11],[40,-10.5],...arc(40,0,1.8,-pi/2,-pi*1.5),[40,10.5],[39.5,11],
+        [-35.95,11],[-35.95,10.02],[-39.65,10.02],[-40,9.67],
+        [-40,-5.465],...arc(-36.62,-6.125,.66,pi/2,-pi/2,28),[-40,-6.785]];
+      plate(pcb,m.edge,outline,-.73,.66);
+      for(const z of [-.8,-.07])plate(pcb,m.pcb,outline,z,.07);
+      const rear=group(pcb,'Reverse',0,0,-.8);
+      rear.rotation.x=pi;
+      contacts(pcb,false);
+      contacts(rear,true);
+      for(const s of [-1,1]){
+        for(let i=0;i<4;i++){
+          bus(pcb,-32,s*(2+i*1.92),6,5,s*1.08,-18,.23);
+          bus(rear,-34,s*(2+i*1.91),6,9,-s*1.6,-14,.23);
+        }
+        bus(pcb,-20,s*6.96,10,13,-s*1.82,31,.253);
+        bus(pcb,-17,s*2.9,10,16,s*1.85,32,.232);
+        for(let i=0;i<5;i++)bus(rear,-21,s*i*1.97,6,18+i*2.7,s*1.04,34,.224);
+        for(const x of [-21,-4,10.4,26]){
+          for(let i=-5;i<=5;i++){
+            via(rear,x+i*.67,8.64*s,.135,m.wire);
+            via(rear,x+i*.67,7.96*s,.12,m.solder);
+          }
+        }
+        for(const x of [2.32,18.1,33.2])for(let j=0;j<9;j++)via(pcb,x,s*(.6+j*.93),.13,m.gold);
+      }
+      lettering(pcb,m.silk,'N4   M.2  2280    REV 1.2',-14.4,9.04,.046,.93);
+      lettering(pcb,m.silk,'U1',-24.54,7.12,.046,.79);
+      lettering(pcb,m.silk,'PCIe 4.0 x4',-25.17,-10.04,.046,.94);
+      lettering(pcb,m.silk,'1 TB',34.12,-8,.046,1.37);
+      lettering(pcb,m.silk,'N4',34.64,5.32,.046,1.5);
+      testPads(pcb,-15.14,-9.59,9,1.35,.406);
+      testPads(pcb,-33.13,-9.33,5,1.43,.48);
+      for(const x of [3.85,19.7]){
+        for(let i=0;i<8;i++)box(pcb,m.silk,x+i*.59,9.91,.035,.29,.53,.024);
+      }
+      for(const x of [6,21.6]){
+        lettering(pcb,m.silk,x===6?'U3':'U4',x,-10.47,.044,.87);
+        testPads(pcb,x+3.2,-9.94,5,1.26,.33);
+        for(let j=0;j<4;j++)via(pcb,x+6.54+j*.86,9.83,.19,m.solder);
+      }
+      lettering(pcb,m.silk,'1',-35.3,9.23,.044,.78);
+      lettering(pcb,m.silk,'75',-35.6,-10.14,.044,.78);
+      for(let i=0;i<12;i++)via(pcb,-33.24+i*.6,-7.57,.145,m.gold);
+
+      const ic=group(board,'Controller, DRAM and NAND');
+      chip(ic,-18.86,0,12.32,12.32,'VECTOR','N4-8001','NVMe  1.4','controller');
+      chip(ic,-5.03,0,10.56,13.08,'DRAM','D4-08G','K2  248A','dram');
+      for(const x of [10.13,25.85])chip(ic,x,0,13.71,18.04,'NAND','VX512G-3D','2268  M4A');
+
+      const smd=group(board,'Power and decoupling');
+      power(smd,-30.31,.12);
+      passives(smd,-33.5,3.38,4,3,1.88,1.04);
+      passives(smd,-33.48,7.29,4,2);
+      passives(smd,-26.05,-5.92,7,1,1.94,1.05,true);
+      passives(smd,-23.8,9.46,5,1);
+      passives(smd,-21.65,7.57,4,1);
+      passives(smd,-23.84,-7.56,7,1);
+      passives(smd,-11.48,-5.34,7,1,1.79,1,true);
+      passives(smd,-9.5,7.6,6,1);
+      passives(smd,-9.5,-7.71,6,1);
+      passives(smd,1.34,-5.6,7,1,1.87,1,true);
+      passives(smd,35.44,-4.46,5,2,2.12,1.05,true);
+
+      const back=group(board,'Identification label',0,0,-.8);
+      back.rotation.x=pi;
+      box(back,m.label,1,0,.105,51,14.05,.125,.062);
+      logo(back,-22.8,2.61,.184,.58,m.ink);
+      lettering(back,m.ink,'N4    NVMe    1 TB',-1.2,2.82,.19,1.96);
+      codeBars(back,-22.7,-1.1,.19,29,3.7);
+      lettering(back,m.ink,'SN   N4A852041893',-22.72,-5.26,.188,1.25);
+      lettering(back,m.ink,'M.2  2280',9,-1.82,.188,1.23);
+      lettering(back,m.ink,'3.3 V    2.5 A',9,-4.86,.188,1.13);
+      for(let j=0;j<10;j++)testPads(back,31.3+(j%2)*1.52,5.6-j*1.22,2,3.04,.414);
+
+      return {root,board,...cooling(root)};
+    }
+
+    const {root,...layers}=id==='sata'?sata():nvme();
+    for(const [name,node] of Object.entries(layers))node.userData.layer=name;
+    collectModel(root);
+  }
+
+  function hdd() {
+    const {group,box,disc,ring,plate,lettering,pipe,oct,circle}=componentGeometry();
+
+    const m={
+      void:surface(0x06080c,0,.86),ink:surface(0x10141a,.15,.57),poly:surface(0x191d24,.16,.45),
+      carbon:surface(0x262c34,.52,.32),gun:surface(0x47505c,.7,.31),
+      titanium:surface(0xc1c7d1,.72,.29),silver:surface(0xe2e6eb,.81,.24),chrome:surface(0xefeff2,.94,.15),
+      darkMetal:surface(0x343e4d,.81,.25), copper:surface(0xf0925a,.85,.26),
+      gold:surface(0xffcc69,.78,.28), white:surface(0xf4f7fc,.23,.29),
+      ceramic:surface(0x906142,.21,.56),
+      blue:surface(0x004eff,.4,.26),
+      platter:surface(0xd5d9df,.96,.16),edge:surface(0x939aa6,.94,.19),steel:surface(0xbfc7d0,.83,.34),
+      housing:surface(0x24272e,.63,.44),seal:surface(0x101114,.05,.63), amber:surface(0xdd6a11,.61,.31),
+      bronze:surface(0xa5420d,.72,.34),coil:surface(0xc35420,.79,.29),flex:surface(0xf49b2d,.53,.32),
+      mask:surface(0x08644e,.19,.38),wire:surface(0x37836c,.37,.36),paper:surface(0xf6f8f9,0,.62)
+    };
+
+    const {arc,annulus,sector,screw,stripe}=driveGeometry(m);
 
     // Radial tooling marks, broad studio reflections and a narrow diffraction fringe.
     // Use the world-space radius so the lighting stays put while the spindle turns.
@@ -5698,7 +6063,6 @@ async function studio() {
       flex.bend(angle);
       for(const mesh of object.children){
         const layer=mesh.userData.layer;
-        if(layer==='lid')mesh.position.z+=canvas.lift;
         const head=layer==='heads';
         if(!head&&layer!=='lower'&&layer!=='upper'&&layer!=='hub')continue;
         const pivot=head?bearing:spindleAxis;
@@ -5929,7 +6293,7 @@ async function studio() {
     repeat(30,i=>repeat(5,j=>disc(-113+j*4.5,5+i*4.56,-1.24,.86,1.24,tin,12)));
   }
 
-  const builders={cpu,small:cooling,tower:cooling,liquid:cooling,gpu:graphics,ram,hdd,sata,nvme,psu,board:motherboard};
+  const builders={cpu,small:cooling,tower:cooling,liquid:cooling,gpu:graphics,ram,hdd,sata:ssd,nvme:ssd,psu,board:motherboard};
   const models=new Map();
   function build(id) {
     batches=new Map();
@@ -5941,6 +6305,7 @@ async function studio() {
       const mesh=new T.InstancedMesh(geo,mat,matrices.length);
       matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
       const pivot=parts[id].rotors?.[layer];
+      mesh.userData.slides=!!parts[id].slide&&slidingLayers.has(layer);
       // The CPU substrate and lid each use an array of materials.
       mesh.renderOrder=mat.userData?.order??0;
       mesh.castShadow=mesh.receiveShadow=geo!==flat&&!mesh.renderOrder;
@@ -6034,23 +6399,59 @@ async function studio() {
     return points;
   }
 
-  function componentMarks(id,eye,spread,boardOnly){
+  // Clear the PCB before turning the cooler and the backplate edge-on.
+  // The shroud and heatsink move together and retain their true dimensions.
+  function parkGPU(object,t){
+    const arc=Math.sin(pi*t),sweep=1-(1-t)**3;
+    for(const mesh of object.children){
+      const layer=mesh.userData.layer;
+      if(layer==='pcb')continue;
+      const back=layer==='back';
+      const angle=(back?-1.64:-1.684)*t;
+      const pivotZ=back?-28:0;
+      mesh.rotation.y=angle;
+      mesh.position.x+=(back?-196:141)*sweep+(back?-21:88)*arc-pivotZ*Math.sin(angle);
+      mesh.position.z+=-163*t+(back?-139:166)*arc+pivotZ*(1-Math.cos(angle));
+    }
+  }
+
+  // Separate the two heat spreaders from the chips before folding them back.
+  function parkRAM(object,t){
+    const arc=Math.sin(pi*t),sweep=1-(1-t)**3;
+    for(const mesh of object.children){
+      const layer=mesh.userData.layer;
+      if(layer==='pcb')continue;
+      const front=layer==='front';
+      mesh.rotation.y=(front?1.32:pi-1.32)*t;
+      mesh.position.x+=(front?92:-92)*sweep;
+      mesh.position.z+=(front?43:-48)*arc-68*t*t;
+    }
+  }
+
+  function componentMarks(id,eye,spread,boardOnly,object){
     const marks=[];
     const direction=eye.clone().sub(new V(...parts[id].pivot)).normalize();
     const front=eye.z>0,side=eye.x<0?-1:1;
     // Occlusion between layers changes with both viewing angle and separation.
-    const volumes=boardOnly?[]:(id==='ram'?[
+    const volumes=(id==='ram'?[
       ['front',[-64,7.5,2],[64,37.3,5]],['pcb',[-66.7,0,-.64],[66.7,31.25,1.75]],['back',[-64,7.5,-5],[64,37.3,-2]]
     ]:[
       ['fan',[-150,-54,11],[150,54,28]],['sink',[-146,-50,-12],[146,50,10]],
       ['pcb',[-149,-54,-21],[78,53,-14]],['back',[-148,-53,-31],[148,53,-26]]
-    ]).map(([layer,lo,hi])=>[layer,new T.Box3(new V(...lo),new V(...hi)).translate(motion(id,layer).multiplyScalar(spread))]);
+    ]).map(([layer,lo,hi])=>{
+      // Test in the layer's own frame, including rotated cooling parts.
+      const mesh=object.children.find(m=>m.userData.layer===layer);
+      return {layer,matrix:mesh.matrix,box:new T.Box3(new V(...lo),new V(...hi)),inverse:mesh.matrix.clone().invert()};
+    });
     function visible(name,layer,...anchors){
+      const {matrix}=volumes.find(v=>v.layer===layer);
       for(const xyz of anchors){
-        const origin=new V(...xyz).addScaledVector(motion(id,layer),spread);
+        const origin=new V(...xyz).applyMatrix4(matrix);
         const ray=new T.Ray(origin,eye.clone().sub(origin).normalize());
-        if(!volumes.some(([key,bounds])=>key!==layer&&ray.intersectsBox(bounds))){
-          marks.push([name,...xyz,layer]);
+        if(!volumes.some(v=>v.layer!==layer&&ray.clone().applyMatrix4(v.inverse).intersectsBox(v.box))){
+          // Projection and picking apply the exploded offset separately.
+          origin.addScaledVector(motion(id,layer),-spread);
+          marks.push([name,...origin.toArray(),layer]);
           return;
         }
       }
@@ -6095,9 +6496,47 @@ async function studio() {
     return marks;
   }
 
+  // The lid or heatsink clears the board before sliding to its resting place.
+  const slidingLayers=new Set(['lid','sink','pad']);
+  function slideOffset(spec,lift){
+    const [x,y,arc]=spec.slide;
+    return new V(x*lift,y*lift,lift+arc*Math.sin(pi*lift));
+  }
+  function ssdMarks(id,canvas,eye){
+    const view=canvas.spread>.5?'explode':canvas.lift>.5?'inside':'solid';
+    const front=eye.z>0;
+    const nvme=id==='nvme';
+    if(view==='explode')return nvme?[
+      ['Радиатор',-18,0,8.56,'sink'],['Термопрокладка',16,1,2.34,'pad'],
+      ['Контроллер',-19,0,1.4,'board'],['Память NAND',24,3,1.3,'board']
+    ]:[
+      ['Крышка',-23,10,3.5,'lid'],['Плата',18,-7,1.3,'board'],
+      ['Разъёмы SATA',-45,4,.7,'board'],['Основание',24,-23,-2.4,'base']
+    ];
+    if(!front)return nvme?[
+      ['Контакты',-38,3,-.86,'board'],['Маркировка',3,0,-1,'board'],['Крепление',37.4,0,-.83,'board']
+    ]:[
+      ['Маркировка',-4,0,-3.62,'base'],['Крепление',40.6,-30.86,-3.46,'base']
+    ];
+    if(view==='inside')return nvme?[
+      ['Радиатор',-6,2.4,8.56,'sink'],['Контроллер',-19,0,1.4,'board'],
+      ['Память NAND',24,3,1.3,'board'],['Буфер DRAM',-5,-2,1.3,'board']
+    ]:[
+      ['Буфер DRAM',-19,18,1.3,'board'],['Контроллер',-20,1,1.42,'board'],
+      ['Память NAND',20,-11,1.3,'board'],['Крышка',10,12,3.5,'lid']
+    ];
+    return nvme?[
+      ['Радиатор',-4,2.4,8.56,'sink'],['Рёбра',11,-9,8.31,'sink'],
+      ['Ключ M',-36.7,-6.125,.1,'board'],['Крепление',37.6,0,.08,'board']
+    ]:[
+      ['Питание',-45,16,.72,'board'],['Данные',-45,-5.63,.72,'board'],
+      ['Крышка',22,12,3.6,'lid'],['Крепление',40.6,-34.94,0,'base']
+    ];
+  }
+
   function driveMarks(canvas,eye,angle){
     const covered=canvas.lift<parts.hdd.lift/2;
-    const lidZ=14+canvas.lift;
+    const lidZ=14;
     if(covered&&canvas.dataset.view==='explode')return [
       ['Крышка',-32,0,lidZ,'lid'],['Шпиндель',-22,0,8,'hub'],['Пластины',-51,-9,5.4,'upper'],
       ['Привод',42,-39,8,'yoke'],['Корпус',-52,-46,11,'base'],['Плата',39,-22,-9,'pcb']
@@ -6112,7 +6551,7 @@ async function studio() {
       ['Крепление',-68,-45,lidZ-1,'lid'],['Корпус',72,-43,8,'base']
     ];
     return [
-      ['Крышка',-56,12,lidZ,'lid'],['Маркировка',28,20,lidZ,'lid'],
+      ['Крышка',30,-30,lidZ,'lid'],['Маркировка',20,23,lidZ,'lid'],
       ['Пластина',-48,19,5.4,'upper'],['Шпиндель',-22,0,8,'hub'],
       // Sort by a fixed place on the seek arc so labels never swap as the arm moves.
       ['Головка',32+45.4*Math.cos(angle),-21+45.4*Math.sin(angle),6.1,'heads',false,[16,21,6.1]],
@@ -6128,8 +6567,7 @@ async function studio() {
     if(label)return {point:new V(...label.mark.slice(1,4)).add(object.position),layer:label.mark[4],name:label.name};
     pointer.set(2*x/viewWidth-1,1-2*y/viewHeight);
     ray.setFromCamera(pointer,camera);
-    // Raycaster also visits invisible meshes. Exclude the cooler when inspecting the PCB.
-    const hit=ray.intersectObjects(object.children.filter(m=>m.visible),false)[0];
+    const hit=ray.intersectObjects(object.children,false)[0];
     if(!hit)return null;
     const layer=hit.object.userData.layer;
     const point=object.worldToLocal(hit.point.clone()).add(object.position);
@@ -6140,10 +6578,18 @@ async function studio() {
   // orbit centre. Neither depends on the orientation or the size of the HTML element.
   function orbit(model,spec,canvas,orientation,center,zoom,spread,extent){
     const {root,camera,floor,shadow}=model;
-    const t=canvas.boardOnly?0:spread;
-    const distance=T.MathUtils.lerp(spec.distance,spec.splitDistance??spec.distance,t);
-    let height=canvas.boardOnly?spec.pcbView.height:T.MathUtils.lerp(spec.height,spec.splitHeight,t);
+    const board=canvas.boardFocus;
+    let distance=T.MathUtils.lerp(spec.distance,spec.splitDistance??spec.distance,spread);
+    let height=T.MathUtils.lerp(spec.height,spec.splitHeight,spread);
+    if(spec.pcbView){
+      const pcb=spec.pcbView;
+      height+=(pcb.height-spec.height)*board;
+      distance+=(pcb.distance-spec.distance)*board;
+      // Widen the shot while the long edges swing past the board.
+      height+=pcb.clearance*Math.sin(pi*board)*(1-.52*spread);
+    }
     if(spec.lift)height+=(spec.openHeight-spec.height)*canvas.lift/spec.lift;
+    if(spec.slide)height+=spec.slide[2]*Math.sin(pi*canvas.lift);
     camera.fov=2*Math.atan(height/(2*distance))*180/pi;
     camera.zoom=canvas.viewZoom=zoom;
     camera.quaternion.copy(orientation).invert();
@@ -6158,16 +6604,16 @@ async function studio() {
     rim.intensity=dark?3.1:2.5;
     scene.environmentIntensity=dark?.82:.69;
     shadow.color.setHex(dark?0x182032:0xffffff);
-    shadow.opacity=T.MathUtils.clamp((camera.position.y-floor.children[0].position.y)/distance*6,0,1)*(1-t);
+    shadow.opacity=T.MathUtils.clamp((camera.position.y-floor.children[0].position.y)/distance*6,0,1)*(1-spread);
     floor.visible=shadow.opacity>0;
-    floor.scale.x=canvas.boardOnly?(spec.pcbView.shadowScale??1):1;
-    if(spec.pcbView){
-      floor.position.set(0,0,0);
-      if(canvas.boardOnly){
-        floor.position.fromArray(spec.moves.pcb).add(new V(...spec.drift)).multiplyScalar(spread);
-        floor.position.x+=spec.pcbView.center[0];
-      }
+    if(spec.pcbView)floor.scale.x=T.MathUtils.lerp(1,spec.pcbView.shadowScale??1,board);
+    if(spec.slide){
+      const patch=floor.children[1];
+      patch.position.x=spec.slide[0]*canvas.lift;
+      patch.position.z=-spec.slide[1]*canvas.lift;
+      patch.scale.x=spec.shadows[1][3]*canvas.lift;
     }
+    if(spec.pcbView)floor.position.x=spec.pcbView.center[0]*board;
   }
   let shadowRoot,shadowSpread,shadowBoard,shadowLift;
   function render(canvas,id,orientation,zoom,spread,labels,center){
@@ -6177,10 +6623,11 @@ async function studio() {
     const spec=parts[id];
     const offset=spec.axis?new V(...spec.axis).multiplyScalar(spread):new V();
     canvas.spread=spread;
+    const slide=spec.slide&&slideOffset(spec,canvas.lift);
     if(spec.rotors)seconds.value=performance.now()/1000;
     for(const mesh of object.children){
-      if(spec.pcbView)mesh.visible=!canvas.boardOnly||mesh.userData.layer==='pcb';
       mesh.position.copy(mesh.userData.motion).multiplyScalar(spread);
+      if(mesh.userData.slides)mesh.position.add(slide);
       // Each impeller rotates around its own axle, including in the exploded view.
       const pivot=mesh.userData.pivot;
       if(pivot){
@@ -6188,9 +6635,12 @@ async function studio() {
         mesh.position.add(pivot).sub(rotatedPivot.copy(pivot).applyQuaternion(mesh.quaternion));
       }
     }
+    if(id==='gpu')parkGPU(object,canvas.boardFocus);
+    if(id==='ram')parkRAM(object,canvas.boardFocus);
     const headAngle=model.update?.(object,canvas,spread);
     canvas.callouts=[];
-    const extent=radius+(spec.reach?spec.reach*spread:offset.length())+canvas.lift;
+    const extent=radius+(spec.reach?spec.reach*spread:offset.length())+(slide?slide.length():0)
+      +(spec.pcbView?spec.pcbView.reach*canvas.boardFocus+spec.pcbView.arc*Math.sin(pi*canvas.boardFocus):0);
     orbit(model,spec,canvas,orientation,center,zoom,spread,extent+center.length());
     key.position.set(-340,515,510).setLength(extent*3);
     Object.assign(key.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:extent,far:extent*5});
@@ -6202,12 +6652,12 @@ async function studio() {
       renderer.setSize(width,height,false);
     }
     // Reuse depth maps for stationary parts. The HDD arm casts a moving shadow.
-    renderer.shadowMap.autoUpdate=canvas.lift>0||shadowRoot!==root||shadowSpread!==spread||
-      shadowBoard!==canvas.boardOnly||shadowLift!==canvas.lift;
+    renderer.shadowMap.autoUpdate=(id==='hdd'&&canvas.lift>0)||shadowRoot!==root||shadowSpread!==spread||
+      shadowBoard!==canvas.boardFocus||shadowLift!==canvas.lift;
     shadowLift=canvas.lift;
     shadowRoot=root;
     shadowSpread=spread;
-    shadowBoard=canvas.boardOnly;
+    shadowBoard=canvas.boardFocus;
     scene.add(root,floor);
     renderer.render(scene,camera);
     scene.remove(root,floor);
@@ -6215,17 +6665,25 @@ async function studio() {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
     if(spec.lift)labels*=Math.abs(2*canvas.lift/spec.lift-1);
+    if(spec.slide)labels*=Math.abs(2*spread-1);
+    if(spec.pcbView)labels*=1-T.MathUtils.smoothstep(Math.min(canvas.boardFocus,1-canvas.boardFocus),0,.18);
     if(labels>0){
       ctx.save();
       ctx.scale(canvas.width/viewWidth,canvas.height/viewHeight);
       const eye=camera.position.clone().applyQuaternion(root.quaternion.clone().invert()).sub(object.position);
       const backFacing=spec.back&&eye.z<0;
       const marks=id==='hdd'?driveMarks(canvas,eye,headAngle)
-                 :spec.pcbView?componentMarks(id,eye,spread,canvas.boardOnly)
+                 :spec.slide?ssdMarks(id,canvas,eye)
+                 :spec.pcbView?componentMarks(id,eye,spread,canvas.boardFocus>.5,object)
                  :spec.moves?coolerMarks(id,eye,spread):backFacing?spec.back:spec.marks;
       const points=marks.map(mark=>{
         const [name,x,y,z,layer,internal,reference]=mark;
-        const p=new V(x,y,z).addScaledVector(motion(id,layer),spread).applyMatrix4(object.matrixWorld).project(camera);
+        const p=new V(x,y,z);
+        if(slide&&slidingLayers.has(layer)){
+          p.add(slide);
+          p.toArray(mark,1);
+        }
+        p.addScaledVector(motion(id,layer),spread).applyMatrix4(object.matrixWorld).project(camera);
         const order=reference?new V(...reference).applyMatrix4(object.matrixWorld).project(camera):p;
         return {name,mark,opacity:internal?spread:1,x:(1+p.x)*viewWidth/2,y:(1-p.y)*viewHeight/2,
                 orderX:order.x,orderY:-order.y};
@@ -6266,29 +6724,35 @@ const parts={
     rotors:{left:[-176.6,64,-59],middle:[-56,64,-59],right:[64.6,64,-59]}
   },
   gpu:{
-    pcbView:{title:'Печатная плата видеокарты',center:[-28,6,-17],pose:[.19,.18],height:197,shadowScale:.78},
+    pcbView:{title:'Печатная плата видеокарты',center:[-26,6,-17],pose:[.125,.035],height:222,distance:1460,shadowScale:.78,clearance:315,reach:300,arc:155},
     pose:[.36,.56],pivot:[-12,-12,0],splitPose:[.68,.98],splitOffset:[4,-15,0],
     distance:820,height:236,splitHeight:477,shadows:[[4,-83,-2,512,256]],
     reach:135,drift:[0,0,0],
     moves:{fan:[0,0,135],sink:[0,0,49],pcb:[0,0,-32],back:[0,0,-124]}
   },
   ram:{
-    pcbView:{title:'Печатная плата DDR5',center:[6.5,-1.6,0],pose:[.15,.14],height:155/aspect},
+    pcbView:{title:'Печатная плата DDR5',center:[8,-1.2,0],pose:[.11,0],height:208/aspect,distance:650,clearance:82,reach:120,arc:70},
     pose:[.36,.55],pivot:[-8,16.8,0],splitPose:[.811,.39],splitOffset:[5,-6.8,0],
     distance:218,splitDistance:325,height:148/aspect,splitHeight:158,shadows:[[1,-4,-1,222,76]],
     reach:42,drift:[0,0,0],
     moves:{front:[0,0,42],pcb:[0,0,0],back:[0,0,-42]}
   },
   nvme:{
-    flat:true,pose:[.74,-.32],distance:141,height:58,splitHeight:90,splitOffset:[0,-2,-2],shadows:[[0,-4,0,150,122]],
-    axis:[0,14,10],marks:[['Память NAND',-24,4,2,1],['Контроллер',10,1,2,1],['Разъём M.2',38,-5,1,-1],['Крепление',-38,-2,1,-1]]},
+    flat:true,pivot:[0,0,0],distance:290,height:65,splitHeight:77,openHeight:87,
+    lift:1,slide:[0,34,7],reach:18,drift:[0,0,0],shadows:[[0,-1.5,0,124,125],[0,-1.5,0,103,108]],
+    views:{solid:[.77,.48],inside:[1.07,.19],explode:[.37,.24]},
+    moves:{board:[0,0,-16],pad:[0,0,0],sink:[0,0,16]}
+  },
   sata:{
-    flat:true,pose:[.72,.62],pivot:[0,-4,-3],distance:223,height:125,splitHeight:190,splitOffset:[0,-4,-3],shadows:[[0,-7,0,144,395]],
-    axis:[37,0,24],marks:[['Крышка',16,22,3.7,1],['Питание',-14,-48,1,-1],['Данные',8,-48,1,-1],['Крепление',31,-38,4,1]]},
+    flat:true,pivot:[0,0,0],distance:450,height:123,splitHeight:165,openHeight:154,
+    lift:1,slide:[112,0,13],reach:42,drift:[0,0,0],shadows:[[0,-5,0,158,338],[0,-5,0,158,338]],
+    views:{solid:[.835,.54],inside:[1.12,.15],explode:[.32,.29]},
+    moves:{base:[0,0,-42],board:[0,0,0],lid:[0,0,42]}
+  },
   hdd:{
-    flat:true,pivot:[0,0,0],distance:475,height:170,splitHeight:258,lift:85,openHeight:198,
-    splitOffset:[7,0,0],shadows:[[0,-14,0,287,425]],reach:74,drift:[0,0,0],
-    views:{inside:[.47,-.42],solid:[.8,-.48],explode:[.36,-.45],board:[-1.22,-.12]},
+    flat:true,pivot:[0,0,0],distance:475,height:170,splitHeight:258,lift:1,slide:[165,0,16],openHeight:228,
+    splitOffset:[7,0,0],shadows:[[0,-14,0,287,425],[0,-14,0,255,400]],reach:74,drift:[0,0,0],
+    views:{inside:[.908,-.18],solid:[.8,-.48],explode:[.36,-.45],board:[-1.22,-.12]},
     moves:{base:[0,0,-41],lid:[0,0,67],pcb:[0,0,-72],lower:[0,0,-13],upper:[0,0,8],
            hub:[0,0,34],heads:[27,0,17],yoke:[27,0,36],flex:[27,0,4]}
   },
@@ -6311,8 +6775,8 @@ function annotate(ctx,points,opacity,id){
   ctx.lineJoin=ctx.lineCap='round';
   const visible=points.filter(p=>p.opacity>.05&&p.x>0&&p.x<w&&p.y>0&&p.y<h).sort((a,b)=>a.orderX-b.orderX);
   // A wide card leaves space above and below it. Keep neighbouring leaders in screen order.
-  if(parts[id].pcbView){
-    const sorted=visible.slice().sort((a,b)=>a.y-b.y);
+  if(parts[id].pcbView||(parts[id].slide&&(id!=='hdd'||canvas.lift>.5))){
+    const sorted=visible.slice().sort((a,b)=>a.orderY-b.orderY);
     const upper=new Set(sorted.slice(0,Math.floor(sorted.length/2)));
     for(const top of [true,false]){
       const row=visible.filter(p=>upper.has(p)===top);
@@ -6393,12 +6857,13 @@ for(const figure of hardware){
   canvas.setAttribute('aria-description','Для вращения потяните мышью или пальцем. Для перемещения удерживайте Shift или правую кнопку мыши. Откройте «Рассмотреть» кнопкой или клавишей Enter. В этом режиме меняйте масштаб колёсиком, двумя пальцами или клавишами плюс и минус. Нажмите на деталь или подпись, чтобы приблизить её. Home возвращает исходный вид.');
   let api,current,frame,focus,center;
   const pcbView=parts[figure.dataset.part].pcbView;
+  canvas.boardFocus=0;
   if(pcbView)canvas.boardOnly=false;
   let spread=0,labels=1,transition;
   const liftHeight=parts[figure.dataset.part].lift??0;
   canvas.lift=canvas.dataset.view==='inside'?liftHeight:0;
   function startTransition(){
-    transition={start:spread,ink:labels,lift:canvas.lift,time:performance.now()};
+    transition={start:spread,ink:labels,lift:canvas.lift,board:canvas.boardFocus,time:performance.now()};
   }
   const view={pitch:0,yaw:0,zoom:1,x:0,y:0},target={...view};
   const pointers=new Map();
@@ -6436,29 +6901,46 @@ for(const figure of hardware){
     // Take the short path back to the initial heading after any number of turns.
     const turn=target.yaw-from.yaw;
     from.yaw=target.yaw-Math.atan2(Math.sin(turn),Math.cos(turn));
+    const movingDrive=parts[id].slide&&transition&&(
+      transition.start!==Number(canvas.dataset.view==='explode')||transition.lift!==Number(canvas.dataset.view==='inside')
+    );
+    const movingBoard=pcbView&&transition&&transition.board!==Number(canvas.boardOnly);
+    const moving=movingDrive||movingBoard;
+    const duration=movingDrive?920:movingBoard?1100:240;
     const initialCenter=center.clone();
+    const spec=parts[id];
+    function assemblyCenter(point){
+      point.set(0,0,0);
+      if(spec.splitOffset)point.set(...spec.splitOffset).multiplyScalar(spread);
+      if(spec.slide){
+        point.x+=spec.slide[0]*canvas.lift/2;
+        point.y+=spec.slide[1]*canvas.lift/2;
+      }
+      if(pcbView)point.addScaledVector(new api.T.Vector3(...pcbView.center),canvas.boardFocus);
+      return point;
+    }
+    if(moving)initialCenter.sub(assemblyCenter(new api.T.Vector3()));
     const travel=focus?api.motion(id,focus.layer):null;
     function paint(now){
-      const t=smooth&&!switching&&!reducedMotion.matches?Math.min(1,Math.max(0,(now-start)/240)):1;
-      const f=1-(1-t)**3;
+      const t=smooth&&!switching&&!reducedMotion.matches?Math.min(1,Math.max(0,(now-start)/duration)):1;
+      const f=moving?t*t*(3-2*t):1-(1-t)**3;
       for(const key in view)view[key]=t===1?target[key]:from[key]+(target[key]-from[key])*f;
       // Orbit around a fixed vertical axis, then set elevation in screen space.
       current.setFromEuler(new api.T.Euler(view.pitch,view.yaw,0,'XYZ'));
       if(transition){
-        const k=reducedMotion.matches?1:Math.min(1,Math.max(0,(now-transition.time)/420));
+        const k=reducedMotion.matches?1:Math.min(1,Math.max(0,(now-transition.time)/(moving?duration:420)));
         const ease=k*k*(3-2*k);
         spread=transition.start+(Number(split.ariaPressed==='true')-transition.start)*ease;
         labels=transition.ink+(Number(names.ariaPressed==='true')-transition.ink)*ease;
         const lift=canvas.dataset.view==='inside'?liftHeight:0;
         canvas.lift=transition.lift+(lift-transition.lift)*ease;
+        if(pcbView)canvas.boardFocus=transition.board+(Number(canvas.boardOnly)-transition.board)*ease;
         if(k===1)transition=null;
       }
-      center.set(0,0,0);
-      if(parts[id].splitOffset)center.set(...parts[id].splitOffset).multiplyScalar(spread);
-      center.z+=canvas.lift*.53;
-      if(canvas.boardOnly)center.set(...pcbView.center).addScaledVector(api.motion(id,'pcb'),spread);
+      assemblyCenter(center);
       if(focus)center.copy(focus.point).addScaledVector(travel,spread);
-      center.lerp(initialCenter,1-f);
+      if(moving)center.addScaledVector(initialCenter,1-f);
+      else center.lerp(initialCenter,1-f);
       renderFrame();
       if(switching&&!reducedMotion.matches&&!figure.matches(".waiting,.placing"))canvas.animate({opacity:[0,1]},{duration:240,easing:'ease-out'});
       if(t<1||transition)frame=requestAnimationFrame(paint);
@@ -6513,7 +6995,7 @@ for(const figure of hardware){
   }
   // Keep the live loop on screen, including when the stage moves into the dialog.
   const live=figure.dataset.part==='liquid'||figure.dataset.part==='hdd';
-  const running=()=>live&&visible&&(!canvas.dataset.view||canvas.dataset.view==='inside');
+  const running=()=>live&&visible&&(figure.dataset.part==='liquid'||canvas.dataset.view==='inside');
   let visible=false;
   const observer=new IntersectionObserver(async ([entry])=>{
     visible=entry.isIntersecting;
@@ -6607,28 +7089,31 @@ for(const figure of hardware){
   }
   control('Исходный вид','cube',reset);
   const names=control('Подписи','label');
-  const views=stage.querySelector('.drive-views');
+  let views=stage.querySelector('.drive-views');
+  const fullTitle=canvas.getAttribute('aria-label').split('. Вращайте')[0];
+  if(!views&&canvas.dataset.view){
+    views=document.createElement('div');
+    views.className='part-views';
+    views.setAttribute('role','group');
+    views.setAttribute('aria-label','Вид модели');
+    function addView(view,title,icon){
+      const b=document.createElement('button');
+      b.type='button';
+      b.dataset.view=view;
+      b.dataset.icon=icon;
+      b.title=title;
+      b.ariaPressed=String(view===canvas.dataset.view);
+      views.append(b);
+    }
+    addView('solid','В сборе','drive');
+    addView('explode','В разборе','split');
+    if(pcbView)addView('board','Плата','pcb');
+  }
   if(views){
     for(const button of views.querySelectorAll('button'))tool(button,button.title,button.dataset.icon);
     actions.append(views);
   }
   const split=views?.querySelector('[data-view="explode"]')??control('Разобрать','split');
-  if(pcbView){
-    const fullTitle=canvas.getAttribute('aria-label').split('. Вращайте')[0];
-    const pcb=control('Плата','pcb',()=>{
-      const only=!canvas.boardOnly;
-      canvas.boardOnly=only;
-      pcb.ariaPressed=String(only);
-      split.disabled=only;
-      const title=only?pcbView.title:fullTitle;
-      canvas.setAttribute('aria-label',title+'. Вращайте модель мышью или стрелками клавиатуры');
-      if(viewer.open)viewer.setAttribute('aria-label',title);
-      reset();
-    });
-    pcb.append('Плата');
-    pcb.className='pcb-view';
-    pcb.ariaPressed='false';
-  }
   const expand=control('Рассмотреть','expand');
   names.ariaPressed='true';split.ariaPressed='false';
   function setSplit(separated){
@@ -6639,6 +7124,12 @@ for(const figure of hardware){
   if(views){
     for(const button of views.querySelectorAll('button'))button.onclick=()=>{
       canvas.dataset.view=button.dataset.view;
+      if(pcbView){
+        canvas.boardOnly=button.dataset.view==='board';
+        const title=canvas.boardOnly?pcbView.title:fullTitle;
+        canvas.setAttribute('aria-label',title+'. Вращайте модель мышью или стрелками клавиатуры');
+        if(viewer.open)viewer.setAttribute('aria-label',title);
+      }
       for(const b of views.querySelectorAll('button'))b.ariaPressed=String(b===button);
       startTransition();
       reset();
@@ -6739,7 +7230,7 @@ for(const figure of hardware){
     if(focus&&focus.point.distanceTo(hit.point)<1.5&&focus.layer===hit.layer){reset();return}
     focus=hit;
     if(hit.name==='M.2 SSD'&&split.ariaPressed==='false')split.click();
-    if(pcbView&&hit.name==='Плата')return stage.querySelector('.pcb-view').click();
+    if(pcbView&&hit.name==='Плата')return views.querySelector('[data-view="board"]').click();
     target.x=target.y=0;
     target.zoom=canvas.boardOnly?3.7:hit.name==='Разъёмы'?1.94:2.45;
     draw(true);
