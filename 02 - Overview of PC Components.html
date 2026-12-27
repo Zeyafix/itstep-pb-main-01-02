@@ -77,13 +77,14 @@
 .coolant-key span::before{content:"";width:18px;height:5px;border-radius:4px;background:#138de8}
 .coolant-key span+span::before{background:#ef653c}
 .model-actions{gap:6px}
+.drive-views{display:flex;gap:inherit;margin-inline:5px}
 .model-actions button{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:7px}
 .model-actions svg{width:20px;height:20px}
 .model-actions .pcb-view{display:flex;width:auto;align-items:center;gap:5px;padding-inline:9px}
 .model-actions button:disabled{opacity:.45;cursor:default}
 @media(max-width:420px){.model-actions .pcb-view{padding-inline:5px;font-size:13px;gap:3px}}
 .model-actions button:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
-@media(max-width:420px){.model-actions{gap:3px}.model-actions button{width:34px}}
+@media(max-width:420px){.model-actions{gap:3px}.model-actions button{width:34px}.drive-views{margin-inline:0}}
 .model-actions button[aria-pressed=true]{color:var(--paper);background:var(--pen)}
 .model-actions button:last-child{font-weight:600}
 .model-zoom{position:fixed;inset:0;padding:0;border:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;color:var(--ink);background:none;overscroll-behavior:contain}
@@ -103,6 +104,8 @@
   .model-panel .model-stage{display:grid;grid-template-columns:minmax(0,1fr) 160px;align-items:center}
   .model-panel canvas{grid-column:1;grid-row:1/4;max-height:86dvh;object-fit:contain}
   .model-panel .tools,.model-panel .variants{grid-column:2;margin:2px}
+  .model-panel .model-stage:has(.drive-views){display:flow-root}
+  .model-panel canvas[data-view]{max-height:calc(100dvh - 72px)}
 }
 
 .drawing svg[role=img],.scene canvas,.badges{
@@ -2152,8 +2155,13 @@
       <hr>
       <h3 id="show-storage-hdd">HDD</h3>
       <figure class="model" data-part="hdd">
-
-        <canvas width="1080" height="640" tabindex="0" aria-label="HDD. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <canvas data-view="inside" width="1080" height="640" tabindex="0" aria-label="HDD. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <div class="drive-views" role="group" aria-label="Вид HDD">
+          <button type="button" data-view="inside" data-icon="platter" title="Внутри" aria-pressed="true"></button>
+          <button type="button" data-view="solid" data-icon="drive" title="В сборе" aria-pressed="false"></button>
+          <button type="button" data-view="explode" data-icon="split" title="В разборе" aria-pressed="false"></button>
+          <button type="button" data-view="board" data-icon="pcb" title="Плата" aria-pressed="false"></button>
+        </div>
       </figure>
       <aside class="note definition">
         <h3><span>Определение</span></h3>
@@ -4434,7 +4442,7 @@ async function studio() {
       box(X,Y,z+10.2,.79,.79,.1,black);
     }));
   }
-  // Shared primitives for the graphics card and memory module.
+  // Shared primitives for the graphics card, memory module and hard drive.
   function componentGeometry(){
     function add(parent,obj,x=0,y=0,z=0){
       if(parent)parent.add(obj);
@@ -4475,11 +4483,20 @@ async function studio() {
       });
       mesh(g,flat,ink,x+w/2,y+h/2,z).scale.set(w,h*1.33,1);
     }
-    return {group,mesh,box,disc,ring,plate,lettering};
+    function pipe(g,m,points,r,n=64){
+      const path=new T.CatmullRomCurve3(points.map(p=>new V(...p)));
+      return mesh(g,new T.TubeGeometry(path,n,r,14),m);
+    }
+    const oct=(a,b,c)=>[[-a+c,-b],[a-c,-b],[a,-b+c],[a,b-c],[a-c,b],[-a+c,b],[-a,b-c],[-a,-b+c]];
+    const shift=(points,x,y)=>points.map(([a,b])=>[a+x,b+y]);
+    function circle(x,y,r,n=128){
+      return Array.from({length:n},(_,i)=>[x+r*Math.cos(tau*i/n),y+r*Math.sin(tau*i/n)]);
+    }
+    return {group,mesh,box,disc,ring,plate,lettering,pipe,oct,shift,circle};
   }
   // Vector X3. The cooler, PCB and backplate use the same coordinates in every view.
   function graphics() {
-    const {group,mesh,box,disc,ring,plate,lettering}=componentGeometry();
+    const {group,mesh,box,disc,ring,plate,lettering,pipe,oct,shift,circle}=componentGeometry();
     const m={
       void:surface(0x06080c,0,.86),ink:surface(0x10141a,.15,.57),poly:surface(0x191d24,.16,.45),
       rotor:surface(0x30343b,.44,.29), carbon:surface(0x262c34,.52,.32),gun:surface(0x47505c,.7,.31),
@@ -4492,15 +4509,6 @@ async function studio() {
     m.led.emissive.set(0x009dff);
     for(const metal of [m.gun,m.titanium,m.carbon])metal.map=brushed;
     m.rotor.map=powder;
-    function pipe(g,m,points,r,n=64){
-      const path=new T.CatmullRomCurve3(points.map(p=>new V(...p)));
-      return mesh(g,new T.TubeGeometry(path,n,r,14),m);
-    }
-    const oct=(a,b,c)=>[[-a+c,-b],[a-c,-b],[a,-b+c],[a,b-c],[a-c,b],[-a+c,b],[-a,b-c],[-a,-b+c]];
-    const shift=(points,x,y)=>points.map(([a,b])=>[a+x,b+y]);
-    function circle(x,y,r,n=128){
-      return Array.from({length:n},(_,i)=>[x+r*Math.cos(tau*i/n),y+r*Math.sin(tau*i/n)]);
-    }
     function screw(g,x,y,z,r=1.8,head=m.titanium){
       disc(g,m.ink,x,y,z+.08,r*1.26,.19,24);
       disc(g,head,x,y,z+.39,r,.58,24,r*.83);
@@ -5177,53 +5185,528 @@ async function studio() {
     serial(0,3,-3.48,56,37,'SSD  •  1 TB','SATA III   DC +5V   1.4A',true);
   }
   function hdd() {
-    box(0,2,0,101.6,140,19,carbon,3.6);
-    box(0,3,9,97,134,4,dark,1.95);
-    sataPins(-42,-69,-5);
-    const platter=surface(0xe6e7ea,.99,.17,{map:texture(1024,1024,c=>{
-      c.fillStyle='#dfdfdf';c.fillRect(0,0,1024,1024);
-      repeat(540,i=>{
-        c.strokeStyle='rgba(255,255,255,'+random()*.42+')';
-        c.beginPath();c.arc(512,512,i,0,tau);c.stroke();
+    const {group,box,disc,ring,plate,lettering,pipe,oct,circle}=componentGeometry();
+
+    const m={
+      void:surface(0x06080c,0,.86),ink:surface(0x10141a,.15,.57),poly:surface(0x191d24,.16,.45),
+      carbon:surface(0x262c34,.52,.32),gun:surface(0x47505c,.7,.31),
+      titanium:surface(0xc1c7d1,.72,.29),silver:surface(0xe2e6eb,.81,.24),chrome:surface(0xefeff2,.94,.15),
+      darkMetal:surface(0x343e4d,.81,.25), copper:surface(0xf0925a,.85,.26),
+      gold:surface(0xffcc69,.78,.28), white:surface(0xf4f7fc,.23,.29),
+      ceramic:surface(0x906142,.21,.56),
+      blue:surface(0x004eff,.4,.26),
+      platter:surface(0xd5d9df,.96,.16),edge:surface(0x939aa6,.94,.19),steel:surface(0xbfc7d0,.83,.34),
+      housing:surface(0x24272e,.63,.44),seal:surface(0x101114,.05,.63), amber:surface(0xdd6a11,.61,.31),
+      bronze:surface(0xa5420d,.72,.34),coil:surface(0xc35420,.79,.29),flex:surface(0xf49b2d,.53,.32),
+      mask:surface(0x08644e,.19,.38),wire:surface(0x37836c,.37,.36),paper:surface(0xf6f8f9,0,.62)
+    };
+
+    function arc(x,y,r,start,end,n=56){
+      return Array.from({length:n+1},(_,i)=>{
+        const a=start+(end-start)*i/n;
+        return [x+r*Math.cos(a),y+r*Math.sin(a)];
       });
-      const shine=c.createConicGradient(.8,512,512);
-      repeat(13,i=>shine.addColorStop(i/12,i%2?'#ffffff22':'#36415c77'));
-      c.fillStyle=shine;c.fillRect(0,0,1024,1024);
-    })});
-    disc(0,21,11,48,2.3,black,96);
-    layer=0;
-    for(const z of [13,16])disc(0,21,z,47.2,1.21,platter,128);
-    ring(0,21,16.57,47.12,.22,nickel);
-    disc(0,21,17.63,14.8,2.2,silver,96);
-    disc(0,21,18.8,7,1.17,steel);
-    ring(0,21,19,6.8,.42,nickel);
-    repeat(6,i=>screw(11*Math.cos(i*pi/3),21+11*Math.sin(i*pi/3),18.9,1.42));
-    screw(0,21,19.5,2.86);
-    layer=1;
-    disc(35,-28,14,10,7,black);
-    plate(outline([[12,-58],[16,-37],[33,-30],[45,-36],[45,-49],[32,-60]]),17,7,steel,.79);
-    const arm=outline([[40,-22],[5,3],[2,1],[28,-34],[31,-49],[40,-46],[43,-32]]);
-    hole(arm,24,-17,3.62);hole(arm,17,-11,2.52);hole(arm,11.2,-5.4,1.49);
-    plate(arm,19,1.35,silver,.22);
-    disc(35,-28,20,7.56,3,nickel);
-    screw(35,-28,21.61,3.7,steel);
-    box(2.7,2,18.1,2.25,8,.77,nickel,.18,.79);
-    for(const x of [19,39])screw(x,-48,20.61,2.3);
-    layer=-1;
-    for(const x of [-46,46])for(const y of [-60,-9,67])screw(x,y,11,2);
-    for(let i=0;i<6;i++)tube([[-32,-45+i,13],[-18,-39+i,18],[3,-37+i,20],[19,-31+i,14],[28,-34+i,16]],.64,copper);
-    box(-32,-42,14,9,21,4,black,1);
-    repeat(19,i=>box(-32,-51+i,16.3,6,.49,.77,gold));
-    repeat(4,i=>box(-13+i*4,-51,13,1.74,17,3,carbon,.66));
-    for(const x of [-27,27])screw(x,-60,11,1.96);
-    board(0,-31,-10.25,95,63,1.64);
-    for(const x of [-29,0,29])box(x,-29,-12,16,17,1.95,chip,.48);
-    repeat(36,i=>smd(-40+i*2.2,-48,-11.36));
-    disc(0,21,-10,21,3,dark);
-    disc(0,21,-11.5,11,2,nickel);
-    repeat(8,i=>disc(8*Math.sin(i*pi/4),21+8*Math.cos(i*pi/4),-12.63,1.16,.4,steel));
-    for(const x of [-40,40])for(const y of [-54,-6])disc(x,y,-11.34,2.63,.8,nickel);
-    repeat(16,i=>repeat(3,j=>smd(-28+3.6*i,-13+j*2,-11.35,.92)));
+    }
+    function annulus(g,mat,x,y,z,r,hole,h,b=.05,n=96){
+      plate(g,mat,circle(x,y,r,n),z,h,b,[circle(x,y,hole,n)]);
+    }
+    function sector(g,mat,x,y,z,a,b,r1,r2,h,bevel=.08){
+      plate(g,mat,[...arc(x,y,r2,a,b),...arc(x,y,r1,b,a)],z,h,bevel);
+    }
+    function screw(g,x,y,z,r=1.8,head=m.silver){
+      disc(g,m.void,x,y,z+.028,r*1.22,.09,40);
+      disc(g,m.gun,x,y,z+.1,r*1.1,.13,40);
+      disc(g,head,x,y,z+.27,r,.3,40,r*.85);
+      ring(g,head,x,y,z+.404,r*.77,.038,40);
+      const star=circle(0,0,r*.4,36).map(([a,b],i)=>{
+        const scale=1+.21*Math.sin(i*pi/3+x+y);
+        return [x+a*scale,y+b*scale];
+      });
+      plate(g,m.ink,star,z+.414,.018);
+    }
+    function stripe(g,mat,pts,z,width=.16,depth=.025){
+      for(let i=1;i<pts.length;i++){
+        const [x,y]=pts[i-1], [a,b]=pts[i];
+        box(g,mat,(a+x)/2,(b+y)/2,z,Math.hypot(a-x,b-y)+width*.35,width,depth).rotation.z=Math.atan2(b-y,a-x);
+      }
+    }
+
+    // Radial tooling marks, broad studio reflections and a narrow diffraction fringe.
+    // Use the world-space radius so the lighting stays put while the spindle turns.
+    function polish(materials){
+      const material=materials.platter;
+      material.onBeforeCompile=shader=>{
+        shader.vertexShader='varying vec3 surface;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\n surface=(modelMatrix * instanceMatrix * vec4(position,1.)).xyz;');
+        shader.fragmentShader='varying vec3 surface;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+          vec2 p=surface.xz+vec2(22.,0.);
+          vec3 V=normalize(cameraPosition-surface);
+          float angle=atan(p.y,p.x) - atan(V.z,V.x)*.5 - .17;
+          float r=length(p);
+          float lobe=cos(2.*angle+.42);
+          float rim=pow(abs(sin(angle+1.2)),10.);
+          float softbox=smoothstep(.15,.95,lobe);
+          float shine=.14+.33*(lobe*.5+.5)+.34*softbox+.31*rim+.13*sin(angle*4.+.3);
+          vec3 tint=mix(vec3(.61,.73,.92),vec3(1.05,1.02,.96),.5+.5*sin(angle*2.+1.8));
+          float band=sin(angle+2.21);
+          vec3 spectrum=.5+.5*cos(6.283185*(band*2.35+vec3(.0,.34,.67)+r*.0016));
+          vec3 film=vec3(shine)*tint + .21*exp(-band*band*16.)*(spectrum-.28);
+          float groove=fract(sin(floor(r*15.)*42.6)*672.9);
+          film*=.944+.095*groove+.021*sin(r*20.);
+          film*=.6+.4*smoothstep(14.,18.,r);
+          film*=1.-.18*smoothstep(44.9,47.5,r);
+          outgoingLight=film*.83+outgoingLight*.09;
+          #include <opaque_fragment>
+        `);
+      };
+      for(const [name,mat] of Object.entries(materials)){
+        const compile=mat.onBeforeCompile;
+        const steel=['titanium','steel','silver','edge','chrome'].includes(name);
+        mat.customProgramCacheKey=()=>name==='platter'?'disk':steel?'metal':'paint';
+        mat.onBeforeCompile=shader=>{compile(shader);finishMetal(shader,steel);};
+      }
+    }
+    function finishMetal(shader,metal){
+      shader.vertexShader='varying vec3 toolPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n toolPosition=(instanceMatrix*vec4(position,1.)).xyz;');
+      shader.fragmentShader='varying vec3 toolPosition;\n'+shader.fragmentShader
+        .replace('#include <shadowmap_pars_fragment>','#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
+        .replace('#include <opaque_fragment>',`
+          float upper=smoothstep(-.2,.2,(vec4(normal,0.)*viewMatrix).y);
+          outgoingLight*=mix(1.7,.47+.53*getShadowMask(),upper);
+          ${metal?`
+          vec3 R=reflect(-normalize(vViewPosition),normal);
+          float bands=smoothstep(.0,.23,abs(R.x+.42*R.y+.14));
+          float grain=fract(sin(dot(floor(toolPosition.xy*vec2(.45,9.)),vec2(5.9,17.2)))*8758.);
+          outgoingLight*= (.39+.33*bands+.098*grain);
+          `:''}
+          #include <opaque_fragment>
+        `);
+    }
+
+    const shell=oct(72.9,50.1,4);
+    const bolts=[[-68,-45],[-68,45],[7,46.3],[7,-46.3],[68,-45],[68,45],[69,0]];
+    const cavity=[
+      ...arc(-22,0,48.65,pi*.88,pi*1.62,125),
+      [2,-42],[6,-40],[11,-41],[16,-46],[21,-47],[58,-47],[63,-42],
+      [64,-22],[67,-19],[67,-8],[63,-4],[63,5],[67,9],[67,38],[60,45],[23,45],[12,40],[4,40],
+      ...arc(-22,0,48.65,pi*.33,pi*.85,88)
+    ];
+    function chassis(root){
+      const g=group(root,'Die-cast base');
+      plate(g,m.housing,shell,-7,2.1,.67);
+      plate(g,m.housing,shell,-4.85,14.8,.53,[cavity]);
+      plate(g,m.edge,oct(73.22,50.42,4.2),10.4,.35,.13,[cavity.map(([x,y])=>[x*1.006,y*1.008])]);
+      plate(g,m.seal,oct(72.26,49.74,4.45),10.77,.26,.08,[cavity.map(([x,y])=>[x*1.015,y*1.015])]);
+      // Recessed gasket channel and corner pockets on the flange.
+      plate(g,m.gun,oct(71.39,49.04,4.57),11.054,.075,.025,[oct(71.04,48.69,4.47)]);
+      for(const sx of [-1,1])for(const sy of [-1,1]){
+        const hole=(x,y,r)=>{
+          disc(g,m.ink,x,y,11.115,r,.112);
+          ring(g,m.gun,x,y,11.154,r,.1);
+          disc(g,m.void,x,y,11.184,r*.74,.08);
+        };
+        hole(62.4*sx,46.51*sy,.91);
+        if(sx<0)hole(67.21*sx,32.5*sy,1.85);
+      }
+      plate(g,m.carbon,cavity,-4.96,.28);
+      for(const [x,y] of bolts){
+        disc(g,m.gun,x,y,11.07,2.95,.16);
+        disc(g,m.void,x,y,11.18,1.75,.09);
+        ring(g,m.steel,x,y,11.24,1.85,.14);
+        ring(g,m.ink,x,y,11.14,2.85,.15);
+      }
+      // Rails, tapped side holes and strengthening ribs.
+      for(const sign of [-1,1]){
+        box(g,m.housing,-1,sign*47.65,-9.2,137,5.8,6.7,.6);
+        for(const x of [-50,-9,50]){
+          const face=group(g,'',x,sign*50.51,-6);
+          face.rotation.x=-sign*pi/2;
+          disc(face,m.gun,0,0,.04,3.63,.18,48);
+          ring(face,m.steel,0,0,.14,2.34,.27);
+          disc(face,m.void,0,0,.15,2.22,.09,48);
+          for(let k=0;k<3;k++)ring(face,m.darkMetal,0,0,.19,1.2+k*.27,.074);
+          disc(g,m.steel,x,sign*47.5,-12.55,2.08,.13);
+          disc(g,m.void,x,sign*47.5,-12.64,1.55,.09);
+        }
+        for(const x of [-64,-30,18,35,63]){
+          box(g,m.ink,x,sign*50.53,1.35,Math.abs(x)===30?24:11,.28,13.9,.13);
+          box(g,m.carbon,x,sign*50.68,7.99,Math.abs(x)===30?23:10,.13,.37,.05);
+        }
+      }
+      box(g,m.housing,-70,0,-9.5,6,89,5.8,.48);
+      for(let i=0;i<13;i++){
+        const a=i*pi/12+pi/2,x=-22+32*Math.cos(a),y=32*Math.sin(a);
+        box(g,m.housing,x,y,-8.4,32,1.65,2.7,.34).rotation.z=a;
+      }
+      for(const r of [18,21])annulus(g,m.housing,-22,0,-9.82,r,r-1.5,2.3,.15);
+      for(const r of [42,45])sector(g,m.housing,-22,0,-9.82,1.15,pi*2-1.15,r-1.45,r,2.36,.15);
+      disc(g,m.gun,-22,0,-9.8,17.8,4.65);
+      disc(g,m.steel,-22,0,-12.1,14.8,.38,96);
+      disc(g,m.ink,-22,0,-12.3,5.4,.15);
+      for(const [x,y] of circle(-22,0,11,6))disc(g,m.ink,x,y,-12.32,1.3,.22);
+      // Recirculation filter in the corner and a ramp for unloading the heads.
+      const filter=group(g,'', -59.3,36.3,2.6);
+      filter.rotation.z=-.79;
+      box(filter,m.poly,0,0,3,5.65,17,12,.7);
+      box(filter,m.white,0,0,8.98,4.1,15,.4,.19);
+      for(let i=-6;i<=6;i++)box(filter,m.titanium,0,i,9.21,3.86,.19,.082);
+      const ramp=group(g,'',19,32.5,0);
+      ramp.rotation.z=.66;
+      box(ramp,m.white,3,0,1,6.4,9.6,11,.55);
+      for(const z of [-3.46,1.7,6.8]){
+        box(ramp,m.white,-1,0,z,7.4,9.4,.84,.34);
+        box(ramp,m.white,-2,-4.6,z-.3,5,2,.65,.22).rotation.x=.33;
+      }
+      screw(ramp,3.5,0,7.3,1.34);
+      for(const [x,y] of [[-60,-37],[54,38],[57,-38],[35,39],[61,25]]){
+        disc(g,m.housing,x,y,1,3.75,11);
+        screw(g,x,y,6.48,2,m.gun);
+      }
+      for(const r of [50.2,51.6,53])sector(g,m.gun,-22,0,11.075,3.74,4.11,r,r+.44,.084,.02);
+      // Cast reinforcement around the spindle well and the feedthrough.
+      for(const [a,b] of [[-.99,-.57],[-.19,.82]]) {
+        sector(g,m.housing,-22,0,-4.5,a,b,48.54,50.2,6.3,.27);
+        sector(g,m.gun,-22,0,1.78,a,b,48.95,49.83,.13,.09);
+      }
+      for(const y of [1,36]){
+        box(g,m.housing,45,y,-3.47,36,1.89,2.54,.44);
+        box(g,m.housing,59,y-6,-3.36,2,14,2.62,.42);
+      }
+      plate(g,m.housing,[[29,4],[44,4],[45,14],[39,20],[32,17],[28,12]],-4.65,2.6,.51);
+      disc(g,m.ink,35,9,-1.81,4.18,.34);
+      screw(g,35,9,-1.59,2.79,m.steel);
+      box(g,m.ink,59.3,-10,-2.34,6.8,13,4.5,.58);
+      for(let i=0;i<7;i++)box(g,m.gun,59.36,-15+i*1.6,.03,5.58,.49,.42,.15);
+      // Spindle stator and twelve visible copper windings when disassembled.
+      disc(g,m.ink,-22,0,-4,17,1.45);
+      disc(g,m.gun,-22,0,-3.1,14,1);
+      for(const [x,y] of circle(-22,0,11,12)){
+        const pole=group(g,'',x,y,-2.5);
+        pole.rotation.z=Math.atan2(y,x+22);
+        box(pole,m.coil,0,0,0,5.5,4.25,1.7,.52);
+        for(let i=-4;i<=4;i++)box(pole,m.copper,i*.52,0,.8,.21,3.95,.14,.064);
+      }
+      return g;
+    }
+    function cover(root){
+      const g=group(root,'Stamped steel cover');
+      plate(g,m.steel,shell,11.37,.75,.24,bolts.map(([x,y])=>circle(x,y,1.96,32)));
+      const emboss=oct(65,41.5,9);
+      plate(g,m.titanium,emboss,12.24,.74,.45);
+      for(const [x,y] of bolts)screw(g,x,y,12.44,2.75);
+      for(const [x,y] of [[-22,0],[32,-21]]){
+        disc(g,m.steel,x,y,13.48,8,.25);
+        screw(g,x,y,13.64,2.15,m.gun);
+      }
+      for(const x of [-59,59])for(const y of [-24,24])box(g,m.silver,x,y,13,4,18,2.2,1.08);
+      for(const y of [-44,44])for(const x of [-31,35])box(g,m.titanium,x,y,12.32,42,2.4,1.38,.68);
+      const label=group(g,'',0,0,14.22);
+      box(label,m.paper,0,0,0,103,73,.26,.11);
+      box(label,m.blue,-47,22,.15,3,21,.049);
+      lettering(label,m.ink,'HDD',-42,17,.15,12,.041);
+      lettering(label,m.ink,'2 TB',18,18,.15,9,.05);
+      lettering(label,m.blue,'DESKTOP   /   SATA',-41,11.4,.15,2.45);
+      for(const y of [8,-17])box(label,m.ink,0,y,.15,96,.35,.027);
+      lettering(label,m.poly,'MODEL   HD35-2000   /   3.5 INCH',-47,1.4,.17,3);
+      lettering(label,m.poly,'S/N: 7A36E2198P    FW: 01.23',-47,-4,.17,2.1);
+      lettering(label,m.poly,'5V   0.65A     12V   0.48A',-47,-13,.17,2.2);
+      for(let i=0;i<108;i++)box(label,m.ink,-47+i*.67,-24,.18,.12+(i*13%9)*.05,9,.03);
+      lettering(label,m.gun,'7 A 3 6 E 2 1 9 8 P',-46,-33,.17,2);
+      for(let i=0;i<19;i++)for(let j=0;j<19;j++){
+        const marker=(i<7||i>11)&&(j<7||j>11)&&!(i>11&&j<7);
+        const d=Math.max(Math.abs((i%12)-3),Math.abs((j%12)-3));
+        if(marker?d!==2:Math.sin(i*496+j*412+i*j*16)>0)
+          box(label,m.ink,30+i,-32+j,.16,1,1,.036);
+      }
+      disc(g,m.ink,61,0,13.53,1.33,.23);
+      ring(g,m.gun,61,0,13.68,2,.21);
+      return g;
+    }
+
+    function chip(g,x,y,w,h,name,code,leads){
+      const base=group(g,'',x,y,.08);
+      box(base,m.ink,0,0,.94,w,h,1.66,.32);
+      box(base,m.poly,0,0,1.78,w-.8,h-.8,.15,.07);
+      disc(base,m.gun,-w*.38,h*.38,1.87,.57,.09);
+      lettering(base,m.steel,name,-w*.38,.34,1.877,w*.097,.08);
+      lettering(base,m.gun,code,-w*.38,-2.82,1.877,w*.068,.11);
+      for(const side of [-1,1]){
+        for(let j=0;j<leads;j++){
+          const t=(j+.5)/leads-.5;
+          box(base,m.titanium,w*.536*side,t*h*.88,.24,1.41,.31,.34);
+          box(base,m.titanium,t*w*.88,h*.54*side,.24,.31,1.31,.34);
+        }
+      }
+    }
+    function sata(board,y,pins){
+      const g=group(board,'SATA',67.1,y,.05);
+      const len=pins*1.27+2.8;
+      box(g,m.ink,-4.3,0,1.71,4,len+2.6,4.3,.3);
+      box(g,m.poly,1,0,-.19,10.45,len+2.6,1.15,.18);
+      box(g,m.poly,1.2,0,1.57,10.12,len,1.33,.22);
+      box(g,m.ink,1,-len/2,2.61,10.2,1.33,2.44,.15);
+      for(const sign of [-1,1])box(g,m.poly,.48,sign*(len/2+1.29),1.49,11.5,1.2,5.01,.18);
+      for(let i=0;i<pins;i++){
+        const dy=(i-(pins-1)/2)*1.27;
+        box(g,m.gold,1.6,dy,2.29,i%3===0?8.86:8.24,.8,.19,.071);
+        box(g,m.silver,-7.3,dy,.23,3.5,.68,.34,.13);
+      }
+    }
+    function electronics(root){
+      const g=group(root,'Controller PCB',0,0,-8.94);
+      g.rotation.x=pi;
+      const outline=[[-2,-41],[2,-44],[59,-44],[63,-39],[63,39],[59,44],[2,44],[-2,40],[-2,21],[4,15],[4,-14],[-2,-20]];
+      plate(g,m.mask,outline,-1.08,1.08,.014);
+      // Back-side test pads and the two feedthroughs to motor and head assembly.
+      for(const [x,y,n] of [[51,-20,14],[9,0,4]]){
+        box(g,m.ink,x,y,-1.18,6,n*1.5+.9,.18,.08);
+        for(let i=0;i<n;i++)box(g,m.gold,x,y+1.5*(i-(n-1)/2),-1.34,4.9,.78,.22,.07);
+      }
+      for(let i=0;i<15;i++){
+        const x=11+i*2.55;
+        for(const side of [-1,1]){
+          const y=side*(18+i*.8);
+          disc(g,m.gold,x,y,-1.13,.48,.09,16);
+          stripe(g,m.wire,[[x,y],[x+6,y-6*side],[x+6,-y/4]],-1.113,.21);
+        }
+      }
+      // Parallel buses with diagonal bends between the controller and memory.
+      for(const s of [-1,1]){
+        for(let i=0;i<21;i++){
+          const y=s*(.62+i*.54),x=18+i*.54;
+          stripe(g,m.wire,[[x,y],[x+6,y],[x+9,y+3*s],[43,y+3*s],[50,y+10*s],[60,y+10*s]],.031,.224);
+          stripe(g,m.wire,[[x,0],[x,14*s],[x+5,19*s],[x+5,34*s],[x+10,39*s]],.029,.215);
+          stripe(g,m.wire,[[7+i*.39,2*s],[7+i*.39,22*s],[13+i*.39,28*s],[13+i*.39,36*s]],.032,.17);
+        }
+        for(let i=0;i<11;i++)stripe(g,m.wire,[[31,s*(22+i*.76)],[42,s*(22+i*.76)],[51,s*(31+i*.76)],[57,s*(31+i*.76)]],.04,.23);
+        for(let i=0;i<38;i++){
+          const x=6+i*1.24;
+          disc(g,m.gold,x,40*s,.121,.32,.07,12);
+          disc(g,m.ink,x,40*s,.16,.17,.05,12);
+        }
+        for(const x of [3,57]){
+          disc(g,m.gold,x,s*37,.14,3.05,.11);
+          screw(g,x,s*37,.22,2.13);
+        }
+      }
+      chip(g,22,0,18,18,'SATA','HD-3208',23);
+      chip(g,26,27,16,11,'DRAM','D28-16',15);
+      chip(g,26,-26,13,13,'VCM','MX-13',16);
+      chip(g,47,3,9.6,8,'ROM','25P40',8);
+      let seed=213;
+      function rand(){seed=seed*16807%2147483647;return seed/2147483647;}
+      for(const [cx,cy,n,rows] of [[10,25,3,7],[10,-25,3,7],[24,-14,8,2],[24,15,9,2],[36,0,2,8],[46,-8,5,2],[45,25,5,5],[45,-31,5,4],[47,13,5,2],[9,0,1,8]]){
+        for(let i=0;i<n;i++)for(let j=0;j<rows;j++){
+          if(rand()<.17)continue;
+          const x=cx+(i-(n-1)*.5)*3.21,y=cy+(j-(rows-1)*.5)*2.16;
+          box(g,m.silver,x,y,.28,2.42,1.05,.37);
+          box(g,rand()>.51?m.ceramic:m.ink,x,y,.54,1.54,1.09,.78,.1);
+        }
+      }
+      for(const x of [40,48]){
+        box(g,m.gun,x,-19,1.32,6.44,6.6,2.4,.37);
+        lettering(g,m.silver,'4R7',x-2.1,-19.4,2.54,1.37);
+      }
+      lettering(g,m.white,'HD35   REV.03',12,35,.14,1.54);
+      lettering(g,m.white,'J1',57,-34,.16,1.32);
+      lettering(g,m.white,'U1',10,12,.16,1.17);
+      for(let i=0;i<6;i++)disc(g,m.gold,8+i*2.43,-37,.12,.91,.15,32);
+      sata(g,-12,15);
+      sata(g,10,7);
+      box(g,m.ink,65,29,1.32,6,15,4.8,.45);
+      for(let j=0;j<4;j++)for(let k=0;k<2;k++)box(g,m.gold,70,24.62+j*2.72,k*2.37,6,.63,.64,.14);
+      return g;
+    }
+
+    function disk(root,i){
+      const g=group(root,'Platter '+(i+1),0,0,i*5.2-.4);
+      annulus(g,m.platter,0,0,-.59,47.38,12.55,1.18,.044,256);
+      ring(g,m.chrome,0,0,.51,47.36,.1,256);
+      ring(g,m.chrome,0,0,-.51,47.36,.1,256);
+      for(const r of [15.7,16.1,46.06,46.64,47.18]){
+        for(const z of [-.637,.637])ring(g,r===46.64?m.silver:m.edge,0,0,z,r,.025,256);
+      }
+      if(!i)annulus(g,m.steel,0,0,.69,14.53,12.4,3.76,.054);
+      return g;
+    }
+    function spindle(root){
+      const g=group(root,'Spindle and clamp');
+      disc(g,m.darkMetal,0,0,-1.87,15.34,1.32,108);
+      disc(g,m.steel,0,0,1.86,12.49,8.1,120);
+      disc(g,m.ink,0,0,5.57,15.24,.38,128);
+      disc(g,m.edge,0,0,5.95,14.98,.55,128,14.66);
+      annulus(g,m.silver,0,0,6.28,14.54,6.46,.94,.13,128);
+      for(const r of [6.96,12.9,13.24,14.14])ring(g,r===12.9?m.gun:m.chrome,0,0,7.34,r,.083);
+      disc(g,m.gun,0,0,6.73,6.32,1.07,96);
+      disc(g,m.titanium,0,0,7.32,5.72,.4,96,5.4);
+      ring(g,m.chrome,0,0,7.51,4.9,.13);
+      screw(g,0,0,7.54,2.38,m.steel);
+      for(const [x,y] of circle(0,0,10.04,6)){
+        screw(g,x,y,7.37,1.86);
+        const a=Math.atan2(y,x)+pi/6;
+        disc(g,m.gun,11.35*Math.cos(a),11.35*Math.sin(a),7.37,.66,.07,24);
+        disc(g,m.ink,11.35*Math.cos(a),11.35*Math.sin(a),7.42,.49,.077,24);
+      }
+      return g;
+    }
+    function suspension(g,z,side){
+      // The leaf spring tapers to a ceramic slider over each recording surface.
+      const s=group(g,'',0,0,z);
+      if(side<0)s.rotation.x=pi;
+      plate(s,m.steel,[[26,-2.5],[32,-2.6],[44,-.99],[47,-.78],[47,.78],[44,.99],[32,2.6],[26,2.5]],-.08,.17,.038,
+        [circle(30,0,1.15,28),[[33,-1.16],[39,-.37],[39,.37],[33,1.16]]]);
+      for(const sign of [-1,1]){
+        stripe(s,m.chrome,[[31,sign*2.48],[44,sign*.98]],.22,.21,.37);
+        stripe(s,m.amber,[[26,sign*2.21],[32,sign*2.18],[42,sign*.6],[45,sign*.55]],.13,.22,.035);
+      }
+      disc(s,m.gun,30,0,.14,1.34,.25);
+      disc(s,m.ink,30,0,.29,.93,.064);
+      box(s,m.gold,43,0,.16,4.5,.92,.13,.05);
+      box(s,m.ink,45.4,0,-.26,2.13,1.49,.42,.11);
+      box(s,m.white,45.5,0,-.49,1.64,1.33,.14,.06);
+      for(let i=-2;i<=2;i++)box(s,m.gold,46.63,i*.25,-.27,.32,.14,.25);
+      box(s,m.silver,47.78,0,.2,2.47,.49,.35,.1).rotation.y=-.21;
+    }
+    function arm(root){
+      const g=group(root,'Head stack',32,-21,0);
+      const outline=[[-7,-5.4],[0,-7.6],[9,-6.6],[25,-3.8],[31,-3],[32.6,-1.82],[32.6,1.82],[31,3],[25,3.8],[9,6.6],[0,7.6],[-7,5.4]];
+      const windows=[circle(12.1,0,3.85,48),circle(20.21,0,2.68,44),circle(26.18,0,1.61,36)];
+      for(const z of [-2.51,2.2,6.89]){
+        plate(g,m.silver,outline,z-.53,1.06,.16,windows);
+        for(const sign of [-1,1])stripe(g,m.chrome,[[6,sign*6.61],[26,sign*3.24]],z+.7,.16,.08);
+      }
+      for(const z of [-.4,4.8]){
+        suspension(g,z+1.26,1);
+        suspension(g,z-1.26,-1);
+      }
+      for(let i=0;i<4;i++)pipe(g,i%2?m.gold:m.bronze,[[31,-2.55,6.22],[22,-4.62,6.56],[10,-6.7,6.56],[4,-7.58,5+i*.25],[-1,-8.22,4.2+i*.55]],.117,24);
+      disc(g,m.edge,0,0,2.24,7.84,11.9,96);
+      disc(g,m.steel,0,0,8.26,7.58,.48,96,7.29);
+      disc(g,m.darkMetal,0,0,8.61,6.86,.32,96);
+      ring(g,m.chrome,0,0,8.78,6.26,.28);
+      ring(g,m.ink,0,0,8.78,5.45,.34);
+      disc(g,m.silver,0,0,8.84,4.95,.69,96,4.68);
+      screw(g,0,0,9.2,2.78,m.gun);
+      for(const [x,y] of circle(0,0,3.8,3))disc(g,m.ink,x,y,9.21,.49,.12,24);
+      // Moving coil and its moulded carrier, on the opposite side of the bearing.
+      plate(g,m.poly,[[-4,6],[-10,7],[-19,10],[-22,9],[-24,3],[-24,-3],[-22,-9],[-19,-10],[-10,-7],[-4,-6]],.3,3.7,.25,
+        [[[-10,2],[-20,6],[-21,0],[-20,-6],[-10,-2]]]);
+      for(let k=0;k<11;k++){
+        const d=k*.195;
+        const path=[[-10+d,2+d,4.24],[-19,6.36+d,4.24],[-20-d,6+d,4.24],[-21.3-d,0,4.24],[-20-d,-6-d,4.24],[-19,-6.36-d,4.24],[-10+d,-2-d,4.24],[-9+d,0,4.24],[-10+d,2+d,4.24]];
+        pipe(g,k%3===1?m.copper:m.coil,path,.118,72);
+      }
+      box(g,m.bronze,0,-8.1,2.1,9.5,1.22,9.54,.39);
+      return g;
+    }
+    function magnets(root){
+      const g=group(root,'Voice coil magnets');
+      const x=32,y=-21;
+      for(const [z,r0,r1] of [[-3.4,11.7,26],[5.67,16.6,26]]){
+        sector(g,m.gun,x,y,z,-1.57,-.086,r0,r1,2.05,.24);
+        sector(g,m.silver,x,y,z+2,-1.57,-.086,r0+.3,r1-.13,.56,.18);
+        sector(g,m.edge,x,y,z+2.6,-1.46,-.18,r0+1.8,r1-1.8,.21,.12);
+        sector(g,m.steel,x,y,z+2.83,-1.38,-.26,r0+2.5,r1-2.48,.12);
+      }
+      for(const [a,b] of [[31,-43],[55,-22],[51,-39]]){
+        disc(g,m.gun,a,b,1.5,3.77,12.5);
+        disc(g,m.silver,a,b,7.78,3.64,1.6);
+        screw(g,a,b,8.6,2.12,m.gun);
+      }
+      disc(g,m.ink,x,y,-3.67,9,1.28);
+      return g;
+    }
+    function cable(root){
+      const g=group(root,'Flex circuit');
+      // Vertical curved polyimide ribbon. Successive foil traces follow its bend.
+      const curve=[[38.86,-16.7],[45,-12],[52,-6],[55,1],[53,7],[48,10],[40,10],[35,13],[34,20],[37,26],[42,29],[49,29]];
+      const path=new T.CatmullRomCurve3(curve.map(([x,y])=>new V(x,y,0)));
+      const edge=offset=>path.getSpacedPoints(80).map(({x,y},i)=>{
+        const t=path.getTangentAt(i/80);
+        return [x-offset*t.y,y+offset*t.x];
+      });
+      const outline=[...edge(.23),...edge(-.23).reverse()];
+      plate(g,m.amber,outline,-1.65,8.18);
+      for(const z of [-1.62,6.53])pipe(g,m.flex,curve.map(([x,y])=>[x,y,z]),.23,80);
+      // Stack identical thin copper traces with the same curvature as the substrate.
+      const foil=plate(g,m.bronze,[...edge(.265),...edge(-.265).reverse()],-1.08,.13);
+      for(let i=1;i<18;i++){
+        const trace=foil.clone();
+        trace.position.z+=.413*i;
+        if(i%3===0)trace.material=m.flex;
+        g.add(trace);
+      }
+      const bend=driveFlex(g);
+      box(g,m.poly,51,19,-2.32,15,28,4,.89);
+      box(g,m.bronze,51,19,-.19,14.3,27,.54,.22);
+      box(g,m.amber,50,20,.14,13.13,23,.21,.1);
+      box(g,m.amber,49,21,3.3,.9,15.55,7.18,.14);
+      box(g,m.poly,49.56,21,3.6,.37,10.55,4.7,.13);
+      for(let i=0;i<14;i++){
+        const y=13.91+i*.94;
+        stripe(g,m.gold,[[49,y],[53.6,y],[55,y+1.34]],.29,.3,.09);
+        box(g,m.gold,55,y+1.34,.42,1.9,.55,.22);
+        box(g,m.gold,49.68,y,6.13,.2,.47,1.35);
+      }
+      for(const y of [8.7,31]){
+        screw(g,52,y,.39,1.85);
+        box(g,m.ink,47.5,y,.73,2,2,.91,.1);
+      }
+      return {g,bend};
+    }
+    // Deform only the free end of the ribbon, leaving its board connector fixed.
+    function driveFlex(flex){
+      const bends=[];
+      for(const geometry of new Set(flex.children.map(obj=>obj.geometry))){
+        const pos=geometry.attributes.position;
+        const weights=[];
+        for(let i=0;i<pos.count;i++){
+          const x=pos.getX(i),y=pos.getY(i);
+          if(y<-6)weights.push([i,x,y,Math.min(1,(-6-y)/10)]);
+        }
+        if(weights.length)bends.push({pos,weights});
+      }
+      return angle=>{
+        const dx=8.1*Math.sin(angle)-6.86,dy=-8.1*Math.cos(angle)-4.3;
+        for(const {pos,weights} of bends){
+          for(const [i,x,y,w] of weights)pos.setXY(i,x+dx*w,y+dy*w);
+          pos.needsUpdate=true;
+        }
+      };
+    }
+
+    polish(m);
+    const root=group(null,'HDD 3.5');
+    const rotor=group(root,'Rotor',-22,0,0);
+    const heads=arm(root),flex=cable(root);
+    heads.rotation.z=2.13;
+    const layers={
+      base:chassis(root),lid:cover(root),pcb:electronics(root),
+      lower:disk(rotor,0),upper:disk(rotor,1),hub:spindle(rotor),
+      heads,yoke:magnets(root),flex:flex.g
+    };
+    for(const [name,node] of Object.entries(layers))node.userData.layer=name;
+    collectModel(root);
+
+    // The rotating layers share a spindle. The head stack swings about a separate bearing.
+    const spindleAxis=new V(-22,0,0),bearing=new V(32,-21,0);
+    return function updateDrive(object,canvas,spread){
+      const time=canvas.lift>0?performance.now()/1000:0;
+      const seek=(.153*Math.sin(time*1.8)+.079*Math.sin(time*3.61))*(1-spread);
+      const angle=2.13+seek;
+      flex.bend(angle);
+      for(const mesh of object.children){
+        const layer=mesh.userData.layer;
+        if(layer==='lid')mesh.position.z+=canvas.lift;
+        const head=layer==='heads';
+        if(!head&&layer!=='lower'&&layer!=='upper'&&layer!=='hub')continue;
+        const pivot=head?bearing:spindleAxis;
+        mesh.rotation.z=head?seek:-time*3.3;
+        mesh.position.add(pivot).sub(rotatedPivot.copy(pivot).applyQuaternion(mesh.quaternion));
+      }
+      return angle;
+    };
   }
 
   function psu() {
@@ -5452,7 +5935,7 @@ async function studio() {
     batches=new Map();
     seed=47;
     layer=-1;
-    builders[id](id);
+    const update=builders[id](id);
     const object=new T.Group(),root=new T.Group();
     for(const {geo,mat,layer,matrices} of batches.values()){
       const mesh=new T.InstancedMesh(geo,mat,matrices.length);
@@ -5478,7 +5961,7 @@ async function studio() {
     const radius=bounds.getSize(new V()).length()/2;
     const {floor,material:shadow}=makeFloor(spec,object,root);
     const camera=new T.PerspectiveCamera(24,aspect);
-    return {root,object,radius,camera,floor,shadow};
+    return {root,object,radius,camera,floor,shadow,update};
   }
   // Most models separate along one axis. The fan, clips and heat pipes move independently.
   function motion(id,layer){
@@ -5612,6 +6095,31 @@ async function studio() {
     return marks;
   }
 
+  function driveMarks(canvas,eye,angle){
+    const covered=canvas.lift<parts.hdd.lift/2;
+    const lidZ=14+canvas.lift;
+    if(covered&&canvas.dataset.view==='explode')return [
+      ['Крышка',-32,0,lidZ,'lid'],['Шпиндель',-22,0,8,'hub'],['Пластины',-51,-9,5.4,'upper'],
+      ['Привод',42,-39,8,'yoke'],['Корпус',-52,-46,11,'base'],['Плата',39,-22,-9,'pcb']
+    ];
+    if(eye.z<0)return [
+      ['Двигатель',-22,0,-12.5,'base'],['Контроллер',22,0,-11,'pcb'],
+      ['Буфер',26,-27,-11,'pcb'],['Драйвер',26,26,-11,'pcb'],
+      ['Данные SATA',70,-10,-11,'pcb'],['Питание',70,12,-11,'pcb']
+    ];
+    if(covered)return [
+      ['Крышка',-58,20,lidZ,'lid'],['Маркировка',25,20,lidZ,'lid'],
+      ['Крепление',-68,-45,lidZ-1,'lid'],['Корпус',72,-43,8,'base']
+    ];
+    return [
+      ['Крышка',-56,12,lidZ,'lid'],['Маркировка',28,20,lidZ,'lid'],
+      ['Пластина',-48,19,5.4,'upper'],['Шпиндель',-22,0,8,'hub'],
+      // Sort by a fixed place on the seek arc so labels never swap as the arm moves.
+      ['Головка',32+45.4*Math.cos(angle),-21+45.4*Math.sin(angle),6.1,'heads',false,[16,21,6.1]],
+      ['Ось',32,-21,9.8,'heads'],['Шлейф',54,3,6,'flex'],['Привод',46,-37,8.6,'yoke']
+    ];
+  }
+
   const ray=new T.Raycaster(),pointer=new T.Vector2();
   // Keep the last projection with each device so another visible figure cannot change its hit test.
   function pick(canvas,id,x,y){
@@ -5634,7 +6142,8 @@ async function studio() {
     const {root,camera,floor,shadow}=model;
     const t=canvas.boardOnly?0:spread;
     const distance=T.MathUtils.lerp(spec.distance,spec.splitDistance??spec.distance,t);
-    const height=canvas.boardOnly?spec.pcbView.height:T.MathUtils.lerp(spec.height,spec.splitHeight,t);
+    let height=canvas.boardOnly?spec.pcbView.height:T.MathUtils.lerp(spec.height,spec.splitHeight,t);
+    if(spec.lift)height+=(spec.openHeight-spec.height)*canvas.lift/spec.lift;
     camera.fov=2*Math.atan(height/(2*distance))*180/pi;
     camera.zoom=canvas.viewZoom=zoom;
     camera.quaternion.copy(orientation).invert();
@@ -5660,7 +6169,7 @@ async function studio() {
       }
     }
   }
-  let shadowRoot,shadowSpread,shadowBoard;
+  let shadowRoot,shadowSpread,shadowBoard,shadowLift;
   function render(canvas,id,orientation,zoom,spread,labels,center){
     if(!models.has(id))models.set(id,build(id));
     const model=models.get(id);
@@ -5679,8 +6188,9 @@ async function studio() {
         mesh.position.add(pivot).sub(rotatedPivot.copy(pivot).applyQuaternion(mesh.quaternion));
       }
     }
+    const headAngle=model.update?.(object,canvas,spread);
     canvas.callouts=[];
-    const extent=radius+(spec.reach?spec.reach*spread:offset.length());
+    const extent=radius+(spec.reach?spec.reach*spread:offset.length())+canvas.lift;
     orbit(model,spec,canvas,orientation,center,zoom,spread,extent+center.length());
     key.position.set(-340,515,510).setLength(extent*3);
     Object.assign(key.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:extent,far:extent*5});
@@ -5691,8 +6201,10 @@ async function studio() {
     if(renderer.domElement.width!==width||renderer.domElement.height!==height){
       renderer.setSize(width,height,false);
     }
-    // Only the assembly changes the shadow casters. The camera and spinning blades do not.
-    renderer.shadowMap.autoUpdate=shadowRoot!==root||shadowSpread!==spread||shadowBoard!==canvas.boardOnly;
+    // Reuse depth maps for stationary parts. The HDD arm casts a moving shadow.
+    renderer.shadowMap.autoUpdate=canvas.lift>0||shadowRoot!==root||shadowSpread!==spread||
+      shadowBoard!==canvas.boardOnly||shadowLift!==canvas.lift;
+    shadowLift=canvas.lift;
     shadowRoot=root;
     shadowSpread=spread;
     shadowBoard=canvas.boardOnly;
@@ -5702,17 +6214,21 @@ async function studio() {
     const ctx=canvas.getContext('2d');
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
+    if(spec.lift)labels*=Math.abs(2*canvas.lift/spec.lift-1);
     if(labels>0){
       ctx.save();
       ctx.scale(canvas.width/viewWidth,canvas.height/viewHeight);
       const eye=camera.position.clone().applyQuaternion(root.quaternion.clone().invert()).sub(object.position);
       const backFacing=spec.back&&eye.z<0;
-      const marks=spec.pcbView?componentMarks(id,eye,spread,canvas.boardOnly)
+      const marks=id==='hdd'?driveMarks(canvas,eye,headAngle)
+                 :spec.pcbView?componentMarks(id,eye,spread,canvas.boardOnly)
                  :spec.moves?coolerMarks(id,eye,spread):backFacing?spec.back:spec.marks;
       const points=marks.map(mark=>{
-        const [name,x,y,z,layer,internal]=mark;
+        const [name,x,y,z,layer,internal,reference]=mark;
         const p=new V(x,y,z).addScaledVector(motion(id,layer),spread).applyMatrix4(object.matrixWorld).project(camera);
-        return {name,mark,opacity:internal?spread:1,x:(1+p.x)*viewWidth/2,y:(1-p.y)*viewHeight/2};
+        const order=reference?new V(...reference).applyMatrix4(object.matrixWorld).project(camera):p;
+        return {name,mark,opacity:internal?spread:1,x:(1+p.x)*viewWidth/2,y:(1-p.y)*viewHeight/2,
+                orderX:order.x,orderY:-order.y};
       });
       annotate(ctx,points,labels,id);
       ctx.restore();
@@ -5770,8 +6286,12 @@ const parts={
     flat:true,pose:[.72,.62],pivot:[0,-4,-3],distance:223,height:125,splitHeight:190,splitOffset:[0,-4,-3],shadows:[[0,-7,0,144,395]],
     axis:[37,0,24],marks:[['Крышка',16,22,3.7,1],['Питание',-14,-48,1,-1],['Данные',8,-48,1,-1],['Крепление',31,-38,4,1]]},
   hdd:{
-    flat:true,pose:[.78,.56],pivot:[0,-8,1],distance:314,height:188,splitHeight:278,splitOffset:[-7,-13,-15],shadows:[[0,-17,0,213,551]],
-    axis:[75,0,32],marks:[['Пластина',-28,40,16,0],['Шпиндель',0,21,19,0],['Головка',2,3,18,1],['Привод',35,-28,20,1]]},
+    flat:true,pivot:[0,0,0],distance:475,height:170,splitHeight:258,lift:85,openHeight:198,
+    splitOffset:[7,0,0],shadows:[[0,-14,0,287,425]],reach:74,drift:[0,0,0],
+    views:{inside:[.47,-.42],solid:[.8,-.48],explode:[.36,-.45],board:[-1.22,-.12]},
+    moves:{base:[0,0,-41],lid:[0,0,67],pcb:[0,0,-72],lower:[0,0,-13],upper:[0,0,8],
+           hub:[0,0,34],heads:[27,0,17],yoke:[27,0,36],flex:[27,0,4]}
+  },
   psu:{
     flat:true,pose:[.6,-.44],pivot:[2,-6,1],distance:437,height:259,splitHeight:338,splitOffset:[4,8,16],shadows:[[0,-49,0,314,596]],
     axis:[110,0,62],marks:[['Разъёмы',32,-74,10,-1],['Трансформатор',-4,-6,5,-1,true],['Конденсаторы',-46,27,7,-1,true],['Решётка',31,21,47,1],['Вентилятор',-26,-26,31,0]]},
@@ -5789,7 +6309,7 @@ function annotate(ctx,points,opacity,id){
   ctx.save();
   ctx.font='500 '+fs+'px "Segoe UI",Arial,sans-serif';
   ctx.lineJoin=ctx.lineCap='round';
-  const visible=points.filter(p=>p.opacity>.05&&p.x>0&&p.x<w&&p.y>0&&p.y<h).sort((a,b)=>a.x-b.x);
+  const visible=points.filter(p=>p.opacity>.05&&p.x>0&&p.x<w&&p.y>0&&p.y<h).sort((a,b)=>a.orderX-b.orderX);
   // A wide card leaves space above and below it. Keep neighbouring leaders in screen order.
   if(parts[id].pcbView){
     const sorted=visible.slice().sort((a,b)=>a.y-b.y);
@@ -5812,7 +6332,7 @@ function annotate(ctx,points,opacity,id){
   const half=cpu&&visible.length===3?1:Math.ceil(visible.length/2);
   for(const right of [false,true]){
     const items=right?visible.slice(half):visible.slice(0,half);
-    items.sort((a,b)=>a.y-b.y).forEach((p,i)=>{
+    items.sort((a,b)=>a.orderY-b.orderY).forEach((p,i)=>{
       const {y,name}=p;
       // A middle label stays alongside the dies instead of crossing the substrate.
       const row=cpu ? (items.length===2&&i===0?260:y<h/2?65:h-65)
@@ -5875,6 +6395,11 @@ for(const figure of hardware){
   const pcbView=parts[figure.dataset.part].pcbView;
   if(pcbView)canvas.boardOnly=false;
   let spread=0,labels=1,transition;
+  const liftHeight=parts[figure.dataset.part].lift??0;
+  canvas.lift=canvas.dataset.view==='inside'?liftHeight:0;
+  function startTransition(){
+    transition={start:spread,ink:labels,lift:canvas.lift,time:performance.now()};
+  }
   const view={pitch:0,yaw:0,zoom:1,x:0,y:0},target={...view};
   const pointers=new Map();
 
@@ -5921,22 +6446,26 @@ for(const figure of hardware){
       current.setFromEuler(new api.T.Euler(view.pitch,view.yaw,0,'XYZ'));
       if(transition){
         const k=reducedMotion.matches?1:Math.min(1,Math.max(0,(now-transition.time)/420));
-        spread=transition.start+(Number(split.ariaPressed==='true')-transition.start)*k*k*(3-2*k);
-        labels=transition.ink+(Number(names.ariaPressed==='true')-transition.ink)*k*k*(3-2*k);
+        const ease=k*k*(3-2*k);
+        spread=transition.start+(Number(split.ariaPressed==='true')-transition.start)*ease;
+        labels=transition.ink+(Number(names.ariaPressed==='true')-transition.ink)*ease;
+        const lift=canvas.dataset.view==='inside'?liftHeight:0;
+        canvas.lift=transition.lift+(lift-transition.lift)*ease;
         if(k===1)transition=null;
       }
       center.set(0,0,0);
       if(parts[id].splitOffset)center.set(...parts[id].splitOffset).multiplyScalar(spread);
+      center.z+=canvas.lift*.53;
       if(canvas.boardOnly)center.set(...pcbView.center).addScaledVector(api.motion(id,'pcb'),spread);
       if(focus)center.copy(focus.point).addScaledVector(travel,spread);
       center.lerp(initialCenter,1-f);
       renderFrame();
       if(switching&&!reducedMotion.matches&&!figure.matches(".waiting,.placing"))canvas.animate({opacity:[0,1]},{duration:240,easing:'ease-out'});
       if(t<1||transition)frame=requestAnimationFrame(paint);
-      else if(live&&visible)frame=requestAnimationFrame(animate);
+      else if(running())frame=requestAnimationFrame(animate);
     }
     function animate(){
-      if(!visible)return;
+      if(!running())return;
       renderFrame();
       frame=requestAnimationFrame(animate);
     }
@@ -5954,6 +6483,7 @@ for(const figure of hardware){
     if(!api)return;
     const id=figure.dataset.part;
     const spec=parts[id];
+    if(spec.views)return home(spec.views[canvas.dataset.view]);
     if(canvas.boardOnly)return home(pcbView.pose);
     home(split.ariaPressed==='true'&&spec.splitPose?spec.splitPose:spec.pose);
   }
@@ -5982,7 +6512,8 @@ for(const figure of hardware){
     if(viewer.open)viewer.setAttribute('aria-label',canvas.getAttribute('aria-label').split('. Вращайте')[0]);
   }
   // Keep the live loop on screen, including when the stage moves into the dialog.
-  const live=figure.dataset.part==='liquid';
+  const live=figure.dataset.part==='liquid'||figure.dataset.part==='hdd';
+  const running=()=>live&&visible&&(!canvas.dataset.view||canvas.dataset.view==='inside');
   let visible=false;
   const observer=new IntersectionObserver(async ([entry])=>{
     visible=entry.isIntersecting;
@@ -6054,6 +6585,8 @@ for(const figure of hardware){
   stage.append(actions);
   const paths={
     label:'M3 4h9l9 9-8 8-10-10zM8 8a1 1 0 1 0 0 .1',
+    platter:'M20 11a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM13 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm1 3 5 5m3 1a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+    drive:'M2 14l3.5-9h13l3.5 9v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 14h20M6 17h.1M10 17h.1',
     split:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
     cube:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
     expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
@@ -6073,7 +6606,13 @@ for(const figure of hardware){
     return button;
   }
   control('Исходный вид','cube',reset);
-  const names=control('Подписи','label'),split=control('Разобрать','split');
+  const names=control('Подписи','label');
+  const views=stage.querySelector('.drive-views');
+  if(views){
+    for(const button of views.querySelectorAll('button'))tool(button,button.title,button.dataset.icon);
+    actions.append(views);
+  }
+  const split=views?.querySelector('[data-view="explode"]')??control('Разобрать','split');
   if(pcbView){
     const fullTitle=canvas.getAttribute('aria-label').split('. Вращайте')[0];
     const pcb=control('Плата','pcb',()=>{
@@ -6095,9 +6634,16 @@ for(const figure of hardware){
   function setSplit(separated){
     split.ariaPressed=String(separated);
     tool(split,separated?'Собрать':'Разобрать','split');
-    transition={start:spread,ink:labels,time:performance.now()};
+    startTransition();
   }
-  split.onclick=()=>{
+  if(views){
+    for(const button of views.querySelectorAll('button'))button.onclick=()=>{
+      canvas.dataset.view=button.dataset.view;
+      for(const b of views.querySelectorAll('button'))b.ariaPressed=String(b===button);
+      startTransition();
+      reset();
+    };
+  }else split.onclick=()=>{
     const separate=split.ariaPressed!=='true';
     setSplit(separate);
     if(parts[figure.dataset.part].splitPose)return reset();
@@ -6105,7 +6651,7 @@ for(const figure of hardware){
   };
   names.onclick=()=>{
     names.ariaPressed=String(names.ariaPressed!=='true');
-    transition={start:spread,ink:labels,time:performance.now()};
+    startTransition();
     draw();
   };
   expand.setAttribute('aria-haspopup','dialog');
