@@ -68,11 +68,11 @@
 .model-stage{display:flow-root;transform-origin:0 0;font-size:15px}
 .model-stage canvas{display:block;width:100%;height:auto;aspect-ratio:27/16;margin:auto;cursor:grab;touch-action:none;filter:drop-shadow(1px 9px 8px #0b11172e)}
 .model-stage canvas:active{cursor:grabbing}
-:is(.model[data-part=cpu],.model-panel:has(canvas[data-rendered=cpu])){
+.model,.model-panel{
   background-image:radial-gradient(ellipse at 48% 42%,
     light-dark(#f9fdff,#31465b) 0,light-dark(#e1eef7,#19293b) 49%,light-dark(#c4d9e8,#0e1723) 86%);
 }
-.model-stage:has(canvas[data-rendered=cpu])::before{
+.model-stage::before{
   content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(circle,light-dark(#32658a35,#9ccbea24) .85px,transparent 1px) center/26px 26px;
   mask-image:radial-gradient(ellipse,#000 35%,transparent 82%);
@@ -88,7 +88,7 @@
 .model-zoom[open]{display:grid;place-items:center}
 .model-zoom::backdrop{background:none}
 .model-dim{position:absolute;inset:0;background:#090e19bd;backdrop-filter:blur(5px);cursor:zoom-out}
-.model-panel{position:relative;width:min(96vw,1380px,calc((100dvh - 152px) * 1.6875));padding:10px;background:var(--sheet);border-radius:5px}
+.model-panel{position:relative;width:min(96vw,1380px,calc((100dvh - 152px) * 1.6875));padding:10px;background-color:var(--sheet);border-radius:5px}
 .model-panel:has(.variants){width:min(96vw,1380px,calc((100dvh - 198px) * 1.6875))}
 
 @media(max-width:540px){
@@ -3351,9 +3351,12 @@ async function studio() {
     node.rotation.set(rx,ry,rz,'ZYX');
     node.scale.set(w,h,d);
     node.updateMatrix();
+    addInstance(geo,mat,layer,node.matrix);
+  }
+  function addInstance(geo,mat,layer,matrix){
     const id=layer+':'+geo.id+':'+mat.id;
     if(!batches.has(id)) batches.set(id,{geo,mat,layer,matrices:[]});
-    batches.get(id).matrices.push(node.matrix.clone());
+    batches.get(id).matrices.push(matrix.clone());
   }
   function box(x,y,z,w,h,d,mat,r=0,angle=0) {
     if(!r) return put(cube,mat,x,y,z,w,h,d,angle);
@@ -3755,52 +3758,331 @@ async function studio() {
     }));
     fan(x,y,z,r,9);
   }
-  function compact() {
-    disc(0,0,-7,19,32,silver);
-    disc(0,0,-9,16.5,33,copper);
-    repeat(80,i=>{
-      const a=tau*i/80;
-      box(31*Math.cos(a),31*Math.sin(a),-7,27,.64,30,silver,0,a+.22);
-    });
-    layer=1;
-    ring(0,0,11,44.5,2,nylon);
-    ring(0,0,22,44.5,1.34,nylon);
-    disc(0,0,10,15,4,black);
-    fan(0,0,18,44,7);
-    layer=-1;
-    sides.forEach(a=>sides.forEach(b=>{
-      const x=a*39,y=b*39;
-      box(x*.82,y*.82,-10,26,9,2,steel,1,a*b*pi/4);
-      disc(x,y,-11,3.8,33,ivory);
-      disc(x,y,7,5,25,nylon);
-      disc(x,y,19,6.3,6,black);
-      box(x,y,22,9.4,1.9,.8,steel,0,a*b*.78);
-      box(x*.88,y*.88,12,15,6.8,5,nylon,1,a*b*pi/4);
-      box(x*.8,y*.8,17,4,3,11,nylon,.6,a*b*pi/4);
-    }));
-  }
-  function tower() {
-    box(0,-68,0,47,10,42,nickel,1.1);
-    box(0,-73,0,43,2,39,copper,.42);
-    box(0,-65,0,97,3,14,steel,1.3);
-    sides.forEach(s=>{
-      disc(s*43,-64,6,4.2,4,nickel);
-      box(s*61,15,26,1.4,98,36,steel,.6);
-      tube([[s*57,-33,40],[s*63,-31,35],[s*63,-24,9],[s*63,52,9],[s*63,61,35],[s*57,63,40]],.74,nickel);
-    });
-    repeat(4,i=>{
-      const z=(i-1.5)*8,x=26+(i%2)*12;
-      tube([[-x,77,z],[-x,-41,z],[-x+6,-58,z],[-11,-68,z],[11,-68,z],[x-6,-58,z],[x,-41,z],[x,77,z]],3,copper);
-      sides.forEach(s=>box(s*x,77,z,5.84,5,5.8,copper,2.45));
-    });
-    repeat(51,i=>{
-      const y=-44+2.35*i;
-      box(0,y,0,120,.54,59,silver);
-      sides.forEach(s=>box(s*59.72,y+.55,0,.56,1.42,33,nickel));
-    });
-    for(const z of [-23,0,23])box(0,74,z,95,.7,1.2,steel);
-    layer=1;
-    fanFrame(0,15,40.8,56);
+  // Air coolers use Y as the vertical axis. Flatten the construction groups into
+  // the same instanced batches as the other models, keeping each assembly movable.
+  function airCooler(id) {
+    const spec=parts[id];
+    const vec=(...p)=>new V(...p);
+    const laminate=surface(0xdce5ef,.965,.38,{vertexColors:true,envMapIntensity:.67});
+    function finShading(geo,radial=false){
+      // Occlusion between fins leaves a narrow, reflective cut edge.
+      const {position:p,normal:n}=geo.attributes,colors=[];
+      for(let i=0;i<p.count;i++){
+        let a;
+        if(radial){
+          const depth=Math.min(1,Math.max(0,(p.getX(i)-27)/18));
+          a=.025+.13*depth+.78*Math.pow(Math.abs(n.getX(i)),3)+.19*Math.abs(n.getY(i));
+        }else{
+          const outer=Math.max(Math.abs(p.getX(i))/61,Math.abs(p.getZ(i))/28);
+          a=Math.abs(n.getY(i))>.8?.016+.048*Math.pow(outer,8):.88;
+        }
+        colors.push(a,a,a);
+      }
+      geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+      return geo;
+    }
+    const metal=surface(0xd3dbe1,.82,.33), bright=surface(0xf2f5fc,.91,.22), steel=surface(0x8994a0,.84,.28);
+    const copper=surface(0xff8e48,.9,.22), gold=surface(0xffcb82,.8,.29);
+    const shell=surface(0x252c38,.22,.35), bevel=surface(0x414b5c,.34,.34), dark=surface(0x0e131c,.16,.46);
+    const rubber=surface(0x171d26,.02,.67), black=surface(0x080c11,.01,.75), white=surface(0xe5ecf4,.16,.29);
+    const blue=surface(0x194ccc,.38,.315), stripe=surface(0x508aff,.36,.29);
+    const wire=surface(0x242a33,.06,.59);
+    const colors=[surface(0x191919),surface(0xe5ae32),surface(0x397561),surface(0x2a63ad)];
+    function put(parent,obj,x=0,y=0,z=0){
+      parent.add(obj);
+      obj.position.set(x,y,z);
+      return obj;
+    }
+    function group(parent,name,...p){
+      const g=new T.Group();
+      g.name=name;
+      if(parent)put(parent,g,...p);
+      return g;
+    }
+    const mesh=(g,geo,m,...p)=>put(g,new T.Mesh(geo,m),...p);
+    function box(g,m,x,y,z,a,b,c,r=0){
+      const geo=cached(['coolerBox',a,b,c,r].join(),()=>
+        r?new RoundedBoxGeometry(a,b,c,2,r):new T.BoxGeometry(a,b,c));
+      return mesh(g,geo,m,x,y,z);
+    }
+    const cyl=(g,m,x,y,z,r,h,n=48,rt=r)=>mesh(g,cached(['coolerCylinder',rt,r,h,n].join(),()=>new T.CylinderGeometry(rt,r,h,n)),m,x,y,z);
+    const ring=(g,m,x,y,z,r,t,n=96)=>{
+      const a=mesh(g,cached(['coolerRing',r,t,n].join(),()=>new T.TorusGeometry(r,t,8,n)),m,x,y,z);
+      a.rotation.x=pi/2;
+      return a;
+    }
+    function lathe(g,m,profile,n=96){
+      return mesh(g,new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),n),m);
+    }
+    function tube(g,m,points,r,segments=48,sides=12){
+      const path=new T.CatmullRomCurve3(points.map(p=>vec(...p)));
+      return mesh(g,new T.TubeGeometry(path,segments,r,sides,false),m);
+    }
+    function plate(contour,h,b=0,holes=[]){
+      return cached('coolerPlate'+JSON.stringify([contour,h,b,holes]),()=>extrude(contour,h,b,holes));
+    }
+    function extrude(contour,h,b,holes){
+      const sh=outline(contour);
+      for(const [x,z,r,n=32] of holes){
+        const hole=new T.Path();
+        for(let i=0;i<n;i++){
+          const a=i*tau/n;
+          hole[i?'lineTo':'moveTo'](x+r*Math.cos(a),z+r*Math.sin(a));
+        }
+        hole.closePath();
+        sh.holes.push(hole);
+      }
+      return new T.ExtrudeGeometry(sh,{depth:h-2*b,bevelEnabled:b>0,bevelSegments:2,bevelSize:b,bevelThickness:b})
+        .translate(0,0,b-h/2).rotateX(-pi/2);
+    }
+    const oct=(x,z,c)=>[[-x+c,-z],[x-c,-z],[x,-z+c],[x,z-c],[x-c,z],[-x+c,z],[-x,z-c],[-x,-z+c]];
+    function repeat(g,count,fn,offset=0){
+      for(let i=0;i<count;i++){
+        const a=group(g,'');
+        a.rotation.y=offset+tau*i/count;
+        fn(a,i);
+      }
+    }
+    function screw(g,x,y,z,r=3,material=bright){
+      const a=group(g,'',x,y,z);
+      cyl(a,steel,0,.25,0,r*1.14,.5);
+      cyl(a,material,0,.95,0,r,1,32,r*.84);
+      cyl(a,dark,0,1.46,0,r*.5,.05,6);
+      cyl(a,black,0,1.49,0,r*.35,.025,6);
+    }
+    function badge(g,r,y,m){
+      for(let i=-1;i<=1;i++){
+        const x=i*.40*r, h=(.72-.11*Math.abs(i))*r, w=r*.235;
+        mesh(g,plate([[x-w/2-h*.22,-h/2],[x+w/2-h*.22,-h/2],[x+w/2+h*.22,h/2],[x-w/2+h*.22,h/2]],.13),m,0,y,0);
+      }
+    }
+    // A swept blade is a closed shell. Its pitch, camber and chord change from root to tip.
+    function blade(R,hub,count){
+      const v=[],idx=[],N=30,M=24,pitch=tau/count;
+      for(let side=0;side<2;side++){
+        for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){
+          const t=i/N,u=j/M,s=u-.5;
+          const trim=Math.pow(Math.abs(s*2),8)*Math.pow(t,5);
+          const r=hub-.8+(R-hub+.8)*t-R*.043*trim;
+          const a=(.70*t*t-.23*t + s*(1.26-.51*t+.12*Math.sin(t*pi)))*pitch;
+          const y=R*((.28-.10*t)*s+.063*(1-4*s*s)+.02*t)+(side?-.48:.48)*(1-.44*Math.pow(2*s,4));
+          v.push(r*Math.cos(a),y,r*Math.sin(a));
+          if(i&&j){
+            const d=v.length/3-1,a=d-M-2,b=d-1,c=d-M-1;
+            if(side)idx.push(a,b,d,a,d,c);
+            else idx.push(a,d,b,a,c,d);
+          }
+        }
+      }
+      const L=(M+1)*(N+1);
+      function stitch(a,b){idx.push(a,b+L,b,b+L,a,a+L)}
+      for(let j=0;j<M;j++){stitch(j,j+1);stitch(L-1-j,L-2-j)}
+      for(let i=0;i<N;i++){const a=i*(M+1);stitch(a+M+1,a);stitch(a+M,a+M*2+1)}
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      return geo;
+    }
+    function fan(g,large){
+      const R=large?55:42.5,H=large?12:9.5,r=large?18:15,count=large?9:7;
+      const rotor=group(g,'Impeller');
+      const vane=blade(R,r,count);
+      repeat(rotor,count,a=>mesh(a,vane,blue));
+      lathe(rotor,shell,[[0,-H+2],[r-1,-H+2],[r,-H+3],[r,H-2.1],[r-.4,H-1.15],[r-1.3,H-.6],[0,H-.6]]);
+      cyl(rotor,dark,0,H-.55,0,r-1.35,.37,96);
+      ring(rotor,bright,0,H-.28,0,r-1.7,.28);
+      cyl(rotor,shell,0,H-.31,0,r-2.2,.32,96);
+      ring(rotor,bevel,0,H-.12,0,r-3,.13);
+      badge(rotor,r*.77,H-.08,white);
+      cyl(g,rubber,0,-H+.15,0,r+.3,2.5);
+      cyl(g,bevel,0,-H-1.1,0,r-2.2,.38);
+      cyl(g,dark,0,-H-1.33,0,r-3,.22);
+      badge(g,r*.56,-H-1.48,white);
+      repeat(g,4,a=>{
+        const spoke=box(a,shell,(R+r)/2,-H+.1,-5,R-r+5,2.5,5.4,.7);
+        spoke.rotation.y=.29;
+      },.22);
+      lathe(g,shell,[[R+1,-H-1.1],[R+4,-H-1.1],[R+4.4,-H+.1],[R+4.4,H-.9],[R+3.6,H],[R+1.9,H],[R+.9,H-1.35],[R+.9,-H+1],[R+1,-H-1.1]],144);
+      ring(g,bevel,0,H,0,R+3.4,.4,144);
+      ring(g,stripe,0,H-.08,0,R+2.15,.33,144);
+      if(large){
+        // The frame has open sides between the two flanges.
+        const flange=plate(oct(59.7,59.7,7.4),3,.52,[[0,0,57.5,128]]);
+        for(const y of [-10.3,10.3])mesh(g,flange,shell,0,y,0);
+        repeat(g,4,a=>{
+          const cheek=[[25,59.35],[52,59.35],[59.35,52],[59.35,25],[56,25],[50,33],[43,42],[33,50],[25,56]];
+          mesh(a,plate(cheek,20,.55),shell);
+          for(const s of [-1,1]){
+            const pad=[[39,59.7],[52.5,59.7],[59.7,52.5],[59.7,39],[55,39],[39,55]];
+            mesh(a,plate(pad,2,.35),rubber,0,12*s,0);
+            cyl(a,black,52.5,s*13.04,52.5,4.5,.12);
+            ring(a,bevel,52.5,s*13.16,52.5,3.6,.42,36);
+            cyl(a,dark,52.5,s*13.14,52.5,2.9,.16);
+            for(let k=0;k<3;k++)box(a,bevel,33-2.8*k,s*11.9,55,1.2,.48,6,.18).rotation.y=-.42;
+          }
+          for(let k=-1;k<=1;k++)box(a,bevel,44,k*4.25,59.65,13,1.05,.9,.35);
+        });
+      }else{
+        for(let k=-1;k<=1;k++)ring(g,bevel,0,k*3.4,0,R+4.33,.42,128);
+        repeat(g,4,a=>{
+          mesh(a,plate([[37,-9],[51,-6.8],[55,-4],[55,4],[51,6.8],[37,9]],4,.48),shell,0,-6.9,0);
+          box(a,shell,46,-1,0,3.2,14,8,.9);
+          box(a,bevel,47.8,-1,0,.7,10,3,.25);
+          screw(a,51,-4.9,0,2.1);
+        },pi*.25);
+      }
+    }
+    // Four-wire PWM lead, strain relief and keyed socket.
+    function cable(g,path,angle){
+      tube(g,wire,path,1.57,96,12);
+      const [x,y,z]=path.at(-1);
+      const end=group(g,'',x,y,z);
+      end.rotation.y=angle;
+      cyl(end,rubber,0,0,0,1.94,6,24).rotation.x=pi/2;
+      for(let k=0;k<4;k++){
+        const u=k-1.5;
+        tube(end,colors[k],[[u*.58,0,3],[u*1.15,0,6],[u*2.54,0,10],[u*2.54,0,13]],.54,12,8);
+        box(end,black,u*2.54,0,24.09,1.86,1.88,.24,.15);
+        box(end,gold,u*2.54,0,24.22,1.1,.38,.1);
+        box(end,dark,u*2.54,2.38,16,1.42,.2,3.1);
+      }
+      box(end,shell,0,0,18,10.8,4.8,12,.47);
+      for(const i of [-4.5,2.2])box(end,bevel,i,2.85,19,.9,1.15,9,.15);
+    }
+    function spring(g,x,y,z){
+      cyl(g,steel,x,y+3,z,1.85,15);
+      const p=[];
+      for(let j=0;j<101;j++)p.push([3.08*Math.cos(j*pi/10),j*.094,3.08*Math.sin(j*pi/10)]);
+      mesh(g,cached('coolerSpring',()=>new T.TubeGeometry(new T.CatmullRomCurve3(p.map(a=>vec(...a))),150,.55,8)),bright,x,y,z);
+      screw(g,x,y+9.8,z,3.82,steel);
+    }
+
+    function compact(){
+      const root=group(null,'Compact 92');
+      const sink=group(root,'Radial heatsink');
+      cyl(sink,metal,0,16,0,18.5,27);
+      cyl(sink,copper,0,2,0,17.8,4,96);
+      cyl(sink,copper,0,29,0,14,2);
+      ring(sink,bright,0,1.2,0,17.8,.3);
+      const fin=plate([[17,-.65],[28,-.68],[44.4,2.05],[45,2.94],[28, .54],[17,.65]],25,.13);
+      const branch=plate([[28,0],[44.8,-1.22],[45,-.42],[28,.87]],25,.09);
+      finShading(fin,true);
+      finShading(branch,true);
+      repeat(sink,60,a=>{
+        mesh(a,fin,laminate,0,16.8,0);
+        mesh(a,branch,laminate,0,16.8,0);
+      });
+      const clamp=group(root,'Spring mounts');
+      repeat(clamp,4,a=>{
+        box(a,steel,35,3.3,0,42,2.55,10,.72);
+        cyl(a,steel,54,3.3,0,6,2.55);
+        cyl(a,black,54,1.8,0,4.9,1);
+        spring(a,54,4.7,0);
+        box(a,shell,49.5,22.9,0,5,18,8,.9);
+        box(a,rubber,48,28,0,8,4,11,.6);
+      },pi/4);
+      const cooler=group(root,'92 mm fan',...spec.fan);
+      fan(cooler,false);
+      cable(cooler,[[-44,-4,7],[-54,-5,9],[-66,-14,14],[-73,-29,20],[-74,-37,31],[-69,-38,40],[-61,-38,46],[-51,-38,49]],1.32);
+      cooler.userData.layer='fan';
+      clamp.userData.layer='mounts';
+      return root;
+    }
+
+    function tower(){
+      const root=group(null,'Tower 120');
+      const sink=group(root,'Aluminium fin stack');
+      const pipes=group(root,'Heat pipes and cold plate');
+      const lid=group(root,'Top cover',...spec.lid);
+      const fanMount=group(root,'120 mm fan',...spec.fan);
+      const cooler=group(fanMount,'Fan frame');
+      cooler.rotation.x=pi/2;
+      fan(cooler,true);
+      const tips=[];
+      for(let j=0;j<4;j++){
+        const z=(j-1.5)*7.2, x=[44,25,25,44][j], zt=[-16,-8,8,16][j];
+        const p=[[-19,4.5,z],[19,4.5,z]];
+        for(const s of [-1,1]){
+          tips.push([s*x,zt,3.32,16]);
+          const elbow=[[s*(x*.35+13),5.7,z*.72+zt*.28],[s*(x-1.5),15,zt*.94],[s*x,26,zt],[s*x,35,zt]];
+          if(s===1)p.push(...elbow);
+          else p.unshift(...elbow.reverse());
+          cyl(pipes,copper,s*x,97,zt,3.15,124,32);
+          const cap=group(pipes,'',s*x,159,zt);
+          lathe(cap,copper,[[3.15,-.1],[3.15,2.7],[3,3.6],[2.65,4.1],[1.85,4.6],[1.4,5.3],[1.35,5.6],[0,5.6]],32);
+          ring(lid,steel,s*x,2.2,zt,3.9,.66,40);
+          ring(lid,dark,s*x,2.8,zt,3.35,.23,40);
+        }
+        tube(pipes,copper,p,3.15,82,24);
+      }
+      box(pipes,copper,0,1.7,0,42,3.4,39,.75);
+      box(pipes,metal,0,8,0,44,9,40,1);
+      for(let i=-6;i<=6;i++)box(pipes,metal,0,15,i*3,42,6,1.05,.28);
+      box(pipes,steel,0,19,0,79,3.4,10,.72);
+      for(const s of [-1,1]){
+        cyl(pipes,steel,s*39,19,0,5.4,3.4);
+        spring(pipes,39*s,20.7,0);
+        box(pipes,steel,39*s,5,0,11,3.6,79,.93);
+        cyl(pipes,steel,39*s,12,0,3.75,13);
+        for(const t of [-1,1]){
+          cyl(pipes,black,39*s,2,39*t,4.35,3);
+          screw(pipes,39*s,6.8,39*t,3.5);
+        }
+      }
+      const edge=[[0,-25.5],[6,-25.5],[9,-27.7],[18,-27.7],[20,-26.7],[22,-27.7],
+        [33,-27.7],[35,-26.7],[37,-27.7],[51,-27.7],[54,-25.5],[58,-25.5],[61,-22],
+        [61,-16],[58.5,-14.5],[58.5,-11],[61,-9.5],[61,0]];
+      const side=[...edge,...edge.slice(0,-1).reverse().map(([x,z])=>[x,-z])];
+      const outline=[...side,...side.slice(1,-1).reverse().map(([x,z])=>[-x,z])];
+      const fin=finShading(plate(outline,.78,0,tips));
+      const exterior=fin.clone();
+      const {color,normal}=exterior.attributes;
+      for(let j=0;j<color.count;j++){
+        if(normal.getY(j)>.8)color.setXYZ(j,.53,.53,.53);
+      }
+      const underside=exterior.clone().rotateX(pi);
+      for(let i=0;i<48;i++){
+        const y=34.7+2.535*i;
+        mesh(sink,i===47?exterior:i===0?underside:fin,laminate,0,y,0);
+        for(const s of [-1,1])for(const t of [-1,1]){
+          box(sink,steel,60.45*s,y+.92,t*18.95,.52,1.89,4.5);
+          box(sink,metal,s*48,y-.44,t*27.47,6,.66,.42);
+        }
+      }
+      // Stamped lid with a recessed brushed panel and flared tube ends.
+      mesh(lid,plate(oct(60.7,27.8,5.4),4,.63,tips.map(([x,z])=>[x,z,4.2])),shell);
+      mesh(lid,plate(oct(57.7,24.9,4.8),.65,.2,tips.map(([x,z])=>[x,z,4.5])),bevel,0,2.12,0);
+      for(const k of [-1,1]){
+        for(let j=0;j<5;j++)box(lid,shell,38*k,2.51,(j-2)*2.33,17,.32,1,.13).rotation.y=-.24;
+        for(const t of [-1,1])screw(lid,54*k,2.4,19*t,1.85,steel);
+        box(lid,steel,0,.6,k*27.78,95,.54,.31,.15);
+      }
+      mesh(lid,plate(oct(15.5,22,4),.72,.19),shell,0,2.47,0);
+      badge(lid,13,2.91,bright);
+      for(const s of [-1,1]){
+        const clip=group(root,'Spring clip');
+        const half=[[52.5,41.5,55.5],[52.5,41.5,57.4],[57.8,41.5,57.4],[61.6,42.4,54.5],
+          [62.2,46,43],[62.2,48,30],[62.7,51,20],[64,60,12],[65,72,12],[65,75,9],[65,76,5],[63,79,3],[61.5,84,3],[61.5,94,3]];
+        const points=[...half,...half.slice(0,-1).reverse().map(([x,y,z])=>[x,188-y,z])];
+        tube(clip,steel,points.map(([x,y,z])=>[s*x,y,z]),.85,110,10);
+        clip.userData.layer=s<0?'leftClip':'rightClip';
+      }
+      cable(fanMount,[[56,-46,0],[69,-49,-3],[80,-56,-12],[85,-70,-23],[86,-87,-29],[92,-91,-30],[99,-91,-27],[105,-91,-20]],.6);
+      fanMount.userData.layer='fan';
+      lid.userData.layer='lid';
+      pipes.userData.layer='pipes';
+      return root;
+    }
+
+    const model=id==='small'?compact():tower();
+    model.updateMatrixWorld(true);
+    function collect(node,assembly){
+      const current=node.userData.layer??assembly;
+      if(node.isMesh)addInstance(node.geometry,node.material,current,node.matrixWorld);
+      for(const child of node.children)collect(child,current);
+    }
+    collect(model,'fixed');
   }
   function liquid() {
     box(-58,8,0,121,274,28,nylon,3);
@@ -4275,31 +4557,101 @@ async function studio() {
     repeat(30,i=>repeat(5,j=>disc(-113+j*4.5,5+i*4.56,-1.24,.86,1.24,tin,12)));
   }
 
-  const builders={cpu,small:compact,tower,liquid,gpu:graphics,ram,hdd,sata,nvme,psu,board:motherboard};
+  const builders={cpu,small:airCooler,tower:airCooler,liquid,gpu:graphics,ram,hdd,sata,nvme,psu,board:motherboard};
   const models=new Map();
   function build(id) {
     batches=new Map();
     seed=47;
     layer=-1;
-    builders[id]();
+    builders[id](id);
     const object=new T.Group(),root=new T.Group();
     for(const {geo,mat,layer,matrices} of batches.values()){
       const mesh=new T.InstancedMesh(geo,mat,matrices.length);
       matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
       mesh.castShadow=mesh.receiveShadow=geo!==flat;
       mesh.userData.layer=layer;
+      mesh.userData.motion=motion(id,layer);
       object.add(mesh);
     }
     batches.clear();
     const bounds=new T.Box3().setFromObject(object);
-    object.position.copy(bounds.getCenter(new V())).negate();
+    const spec=parts[id];
+    object.position.copy(spec.pivot?new V(...spec.pivot):bounds.getCenter(new V())).negate();
     root.add(object);
     // Fit a sphere once so rotating the model never changes the camera distance.
     const radius=bounds.getSize(new V()).length()/2;
-    const distance=radius/Math.sin(Math.atan(.94*Math.tan(camera.fov*pi/360)));
-    return {root,object,radius,distance};
+    // A longer lens keeps the cooler base visible behind the front fan.
+    const lens=spec.frame?3:1;
+    const distance=(spec.frame??radius)*lens/Math.sin(Math.atan(.94*Math.tan(camera.fov*pi/360)));
+    return {root,object,radius,distance,lens};
   }
+  // Most models separate along one axis. The fan, clips and heat pipes move independently.
+  function motion(id,layer){
+    const spec=parts[id];
+    return spec.moves?new V(...spec.moves[layer]).add(new V(...spec.drift)):new V(...spec.axis).multiplyScalar(layer);
+  }
+
+  // Express the viewing direction in model coordinates, including after a trackball rotation.
+  function coolerMarks(id,orientation,spread){
+    const spec=parts[id],points=[];
+    const eye=new V(0,0,1).applyQuaternion(orientation.clone().invert());
+    const angle=Math.atan2(-eye.x,eye.z),pitch=Math.asin(T.MathUtils.clamp(eye.y,-1,1));
+    function anchor(layer,x,y,z){
+      const point=new V(x,y,z);
+      if(layer==='fan'||layer==='lid')point.add(new V(...spec[layer]));
+      return point;
+    }
+    function mark(name,layer,...xyz){
+      points.push([name,...anchor(layer,...xyz).toArray(),layer]);
+    }
+    if(id==='small'){
+      if(pitch>.36)mark('Вентилятор','fan',-25,3,-13);
+      else if(pitch>-.95||spread>.2)mark('Вентилятор','fan',-47*Math.sin(angle+.6),0,47*Math.cos(angle+.6));
+      if(pitch<1.12||spread>.2)mark('Радиатор','fixed',-44*Math.sin(angle+.39),16,44*Math.cos(angle+.39));
+      const a=Math.round((angle-.63-pi/4)/(pi/2))*pi/2+pi/4;
+      mark('Крепление','mounts',-54*Math.sin(a),10,54*Math.cos(a));
+      if(pitch<-.19||(pitch>.18&&pitch<Math.atan((38*spread+1)/47))){
+        mark('Медный сердечник','fixed',0,pitch<0?0:30,0);
+      }
+      return points;
+    }
+
+    // Test the main occluding volumes instead of raycasting through all 48 fins.
+    const volumes=[['fixed',61,34,154,28],['fan',60,-60,60,12],['lid',61,-2,3,28]].map(([layer,x,lo,hi,z])=>{
+      const shift=anchor(layer,0,0,0).addScaledVector(motion(id,layer),spread);
+      const box=new T.Box3(new V(-x,lo,-z),new V(x,hi,z)).translate(shift);
+      return {layer,box};
+    });
+    function visible(name,layer,...options){
+      for(const xyz of options){
+        const p=anchor(layer,...xyz).addScaledVector(motion(id,layer),spread);
+        const ray=new T.Ray(p,eye);
+        if(!volumes.some(v=>v.layer!==layer&&ray.intersectsBox(v.box))){
+          mark(name,layer,...xyz);
+          return;
+        }
+      }
+    }
+    const side=eye.x<0?-1:1,front=eye.z>0;
+    if(eye.z>.38)visible('Вентилятор','fan',[-side*32,19,4]);
+    else visible('Вентилятор','fan',[0,Math.sign(pitch)*58,0],[side*59,20,0]);
+    if(Math.abs(pitch)<1.36||spread>.2){
+      const edge=[side*61,105,6],face=[32*side,110,front?27:-27];
+      visible('Радиатор','fixed',...(Math.abs(Math.sin(angle))>.36?[edge,face]:[face,edge]));
+    }
+    visible('Основание','pipes',[-side*9,2,front?19:-19],[side*16,2,front?19:-19],[0,0,0]);
+    const elbow=[side*42,13,front?17:-17],tip=[side*44,163,front?16:-16];
+    visible('Тепловая трубка','pipes',...(pitch>.8?[tip,elbow]:[elbow,tip]));
+    if(pitch>.78)visible('Крышка радиатора','lid',[-side*15,3,0]);
+    return points;
+  }
+
   const ray=new T.Raycaster(),pointer=new T.Vector2();
+  // Restore this figure's projection for both drawing and picking on the shared camera.
+  function projectView(canvas){
+    camera.zoom=canvas.viewZoom;
+    camera.setViewOffset(viewWidth,viewHeight,-canvas.panX,-canvas.panY,viewWidth,viewHeight);
+  }
   function pick(canvas,id,x,y){
     const {root,object}=models.get(id);
     const label=canvas.callouts?.find(p=>(x>=p.left&&x<=p.right&&y>=p.top&&y<=p.bottom)||Math.hypot(x-p.x,y-p.y)<14);
@@ -4307,9 +4659,9 @@ async function studio() {
     const chip=canvas.footprints.find(item=>canvas.getContext('2d').isPointInPath(item.path,x,y));
     if(chip)return {point:chip.point.clone().add(object.position),name:chip.name,layer:-1};
     pointer.set(2*x/viewWidth-1,1-2*y/viewHeight);
-    camera.zoom=canvas.viewZoom;
+    projectView(canvas);
     camera.position.z=models.get(id).distance;
-    camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    camera.updateMatrixWorld();
     ray.setFromCamera(pointer,camera);
     const hit=ray.intersectObject(root,true)[0];
     if(!hit)return null;
@@ -4319,24 +4671,25 @@ async function studio() {
   }
   function render(canvas,id,orientation,zoom,spread,labels,center){
     if(!models.has(id))models.set(id,build(id));
-    const {root,object,radius,distance}=models.get(id);
-    const offset=new V(...parts[id].axis).multiplyScalar(spread);
-    for(const mesh of object.children)mesh.position.copy(offset).multiplyScalar(mesh.userData.layer);
+    const {root,object,radius,distance,lens}=models.get(id);
+    const spec=parts[id];
+    const offset=spec.axis?new V(...spec.axis).multiplyScalar(spread):new V();
+    for(const mesh of object.children)mesh.position.copy(mesh.userData.motion).multiplyScalar(spread);
     root.quaternion.copy(orientation);
     root.position.copy(center).applyQuaternion(orientation).negate();
+    if(spec.moves)zoom*=lens/(1+spread*spec.expand);
     canvas.viewZoom=zoom;
     canvas.callouts=[];
     canvas.footprints=[];
-    const extent=radius+offset.length()+center.length();
+    const extent=radius+(spec.reach?spec.reach*spread:offset.length())+center.length();
     key.position.set(-1,1.4,2.1).multiplyScalar(extent*2);
     Object.assign(key.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:extent,far:extent*8});
     key.shadow.camera.updateProjectionMatrix();
     key.shadow.normalBias=radius*.0012;
-    camera.zoom=zoom;
     // Tight clipping planes keep the thin plated contacts distinct at any scale.
     camera.near=Math.max(.1,distance-extent*1.1);
     camera.far=distance+extent*1.1;
-    camera.updateProjectionMatrix();
+    projectView(canvas);
     camera.position.z=distance;
     // The same WebGL renderer serves both inline figures and the enlarged dialog.
     const width=Math.max(1350,canvas.width),height=Math.max(800,canvas.height);
@@ -4369,19 +4722,19 @@ async function studio() {
         }
         ctx.restore();
       }
-      const part=parts[id];
-      const backFacing=part.back&&new V(0,0,1).applyQuaternion(orientation).z<0;
-      const points=(backFacing?part.back:part.marks).map(mark=>{
+      const backFacing=spec.back&&new V(0,0,1).applyQuaternion(orientation).z<0;
+      const marks=spec.moves?coolerMarks(id,orientation,spread):backFacing?spec.back:spec.marks;
+      const points=marks.map(mark=>{
         const [name,x,y,z,layer,internal]=mark;
-        const p=new V(x,y,z).addScaledVector(offset,layer).applyMatrix4(object.matrixWorld).project(camera);
+        const p=new V(x,y,z).addScaledVector(motion(id,layer),spread).applyMatrix4(object.matrixWorld).project(camera);
         return {name,mark,opacity:internal?spread:1,x:(1+p.x)*viewWidth/2,y:(1-p.y)*viewHeight/2};
       });
-      annotate(ctx,points,labels,id==='cpu');
+      annotate(ctx,points,labels,id);
       ctx.restore();
     }
     canvas.dataset.rendered=id;
   }
-  return {T,pick,render};
+  return {T,pick,render,motion};
 }
 
 // One shared WebGL context. The lesson keeps a still frame per figure between gestures.
@@ -4392,8 +4745,14 @@ const parts={
     marks:[['Теплораспределитель',2,11,3.18,1],['Кристаллы',4.64,4.2,1.37,0,true],['Подложка',18,-7,.55,-1]],
     back:[['Контакты',-13.2,-10.46,-.62,-1],['Конденсаторы',3,1.8,-.96,-1]]
   },
-  small:{axis:[45,0,31],marks:[['Радиатор',-31,20,7,-1,true],['Вентилятор',20,8,20,1],['Крепление',-39,-39,21,-1]]},
-  tower:{axis:[69,0,46],marks:[['Радиатор',-55,49,29,-1,true],['Теплотрубка',38,77,12,-1],['Вентилятор',16,6,43,1],['Основание',-10,-69,20,-1]]},
+  small:{
+    pose:[.66,.13,0],pivot:[0,24,3],frame:60,expand:.32,reach:38,drift:[0,-10,0],fan:[0,41,0],
+    moves:{fixed:[0,0,0],fan:[0,38,0],mounts:[0,-18,0]}
+  },
+  tower:{
+    pose:[.44,-.57,0],pivot:[0,70,14],frame:115,expand:.25,reach:64,drift:[0,5,-26],fan:[0,94,42.5],lid:[0,156.5,0],
+    moves:{fixed:[0,0,0],fan:[0,0,64],lid:[0,26,0],pipes:[0,-37,0],leftClip:[-19,0,28],rightClip:[19,0,28]}
+  },
   liquid:{axis:[-72,0,68],marks:[['Вентилятор',-78,-51,28,1],['Радиатор',-108,133,14,-1],['Шланг',76,93,71,-1],['Помпа',98,-41,35,-1]]},
   gpu:{axis:[5,105,24],marks:[['GPU',-37,0,4.2,-1],['VRAM',2,26,2.3,-1],['Видеовыходы',-137,20,11,-1],['PCIe',-86,-58,.8,-1],['Вентилятор',88,2,44,1],['Радиатор',99,6,22,0,true]]},
   ram:{axis:[0,34,13],marks:[['Радиатор',42,8,5,1],['DRAM',-41,3,2,0,true],['Контакты',-36,-13,.85,0],['Ключ',2,-11,1,0],['PMIC',0,5,2,0,true]]},
@@ -4403,7 +4762,8 @@ const parts={
   psu:{axis:[99,0,46],marks:[['Разъёмы',32,-74,10,-1],['Трансформатор',-4,-6,5,-1,true],['Конденсаторы',-46,27,7,-1,true],['Решётка',31,21,47,1],['Вентилятор',-26,-26,31,0]]},
   board:{axis:[93,0,49],marks:[['Сокет CPU',-14,78,5,-1],['Слоты DIMM',64,88,11,-1],['Слот PCIe',-54,-85,11,-1],['SATA',110,-54,14,-1],['M.2 SSD',1,-5,3,-1],['Радиатор',65,-65,17,1]]}
 };
-function annotate(ctx,points,opacity,cpu=false){
+function annotate(ctx,points,opacity,id){
+  const cpu=id==='cpu',cooler=!!parts[id].moves;
   const canvas=ctx.canvas,w=viewWidth,h=viewHeight;
   const style=getComputedStyle(canvas);
   const ink=style.getPropertyValue('--ink');
@@ -4421,12 +4781,13 @@ function annotate(ctx,points,opacity,cpu=false){
       ctx.globalAlpha=opacity*p.opacity;
       // A middle label stays alongside the dies instead of crossing the substrate.
       const row=cpu ? (items.length===2&&i===0?260:y<h/2?65:h-65)
+                    : cooler&&items.length>1 ? 70+i*(h-88)/(items.length-1)
                     : items.length===1?(y<h/2?100:h-65):70+i*(h-116)/(items.length-1);
       const width=ctx.measureText(name).width+14;
       const left=right?w-width-17:17;
       const outer=right?left+width:left;
       let elbow=right?left:left+width;
-      if(cpu){
+      if(cpu||cooler){
         const run=Math.abs(row-y);
         elbow=right?Math.min(elbow,x+run):Math.max(elbow,x-run);
       }
@@ -4452,9 +4813,11 @@ function annotate(ctx,points,opacity,cpu=false){
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 for(const figure of hardware){
   const canvas=figure.querySelector('canvas');
-  canvas.setAttribute('aria-description','Нажмите на деталь или подпись, чтобы приблизить её. Перетаскивайте для вращения. Колёсико или плюс и минус меняют масштаб. Home возвращает исходный вид.');
-  let api,orientation,current,frame,origin,focus,center;
-  let zoom=1,displayZoom=1,spread=0,labels=1,transition;
+  canvas.setAttribute('aria-description','Нажмите на деталь или подпись, чтобы приблизить её. Для вращения потяните мышью или пальцем. Для перемещения удерживайте Shift или правую кнопку мыши. Меняйте масштаб колёсиком, двумя пальцами или клавишами плюс и минус. Home возвращает исходный вид.');
+  let api,current,tilt,frame,focus,center;
+  let spread=0,labels=1,transition;
+  const view={pitch:0,yaw:0,zoom:1,x:0,y:0},target={...view};
+  const pointers=new Map();
 
   new ResizeObserver(([{contentRect:{width,height}}])=>{
     // In landscape the canvas may be letterboxed by object-fit:contain.
@@ -4475,7 +4838,9 @@ for(const figure of hardware){
       canvas.width=width;
       canvas.height=Math.round(width/aspect);
     }
-    api.render(canvas,figure.dataset.part,current,displayZoom,spread,labels,center);
+    canvas.panX=view.x;
+    canvas.panY=view.y;
+    api.render(canvas,figure.dataset.part,current,view.zoom,spread,labels,center);
   }
   function draw(smooth=false){
     if(!api)return;
@@ -4483,14 +4848,18 @@ for(const figure of hardware){
     const id=figure.dataset.part;
     const switching=canvas.dataset.rendered!==id;
     const start=performance.now();
-    const from=current?.clone(),initialZoom=displayZoom;
+    const from={...view};
+    // Take the short path back to the initial heading after any number of turns.
+    const turn=target.yaw-from.yaw;
+    from.yaw=target.yaw-Math.atan2(Math.sin(turn),Math.cos(turn));
     const initialCenter=center.clone();
-    const axis=new api.T.Vector3(...parts[id].axis);
+    const travel=focus?api.motion(id,focus.layer):null;
     function paint(now){
       const t=smooth&&!switching&&!reducedMotion.matches?Math.min(1,Math.max(0,(now-start)/240)):1;
       const f=1-(1-t)**3;
-      current=t===1?orientation.clone():from.clone().slerp(orientation,f);
-      displayZoom=initialZoom+(zoom-initialZoom)*f;
+      for(const key in view)view[key]=t===1?target[key]:from[key]+(target[key]-from[key])*f;
+      // Orbit around a fixed vertical axis, then set elevation in screen space.
+      current.setFromEuler(new api.T.Euler(view.pitch,view.yaw,0,'XYZ')).multiply(tilt);
       if(transition){
         const k=reducedMotion.matches?1:Math.min(1,Math.max(0,(now-transition.time)/420));
         spread=transition.start+(Number(split.ariaPressed==='true')-transition.start)*k*k*(3-2*k);
@@ -4498,7 +4867,7 @@ for(const figure of hardware){
         if(k===1)transition=null;
       }
       center.set(0,0,0);
-      if(focus)center.copy(focus.point).addScaledVector(axis,focus.layer*spread);
+      if(focus)center.copy(focus.point).addScaledVector(travel,spread);
       center.lerp(initialCenter,1-f);
       renderFrame();
       if(switching&&!reducedMotion.matches&&!figure.matches(".waiting,.placing"))canvas.animate({opacity:[0,1]},{duration:240,easing:'ease-out'});
@@ -4506,22 +4875,39 @@ for(const figure of hardware){
     }
     frame=requestAnimationFrame(paint);
   }
-  function reset(){
-    if(!api)return;
-    const {T}=api,id=figure.dataset.part;
-    if(id==='cpu')return cpuView(false);
-    const pose={
-      hdd:[-.94,.56,0],sata:[-1.03,.64,0],nvme:[-.91,-.32,0],psu:[-.74,-.36,0]
-    }[id]||[0,0,0];
-    orientation=new T.Quaternion().setFromEuler(new T.Euler(...pose,'YXZ'));
+  // Mount each device at its original angle before applying the two orbit angles.
+  function home([pitch,yaw,mount=0],zoom=1){
+    const {T}=api;
+    current??=new T.Quaternion();
+    tilt=new T.Quaternion().setFromEuler(new T.Euler(mount,0,0));
     center??=new T.Vector3();
     focus=null;
-    zoom=1;
+    Object.assign(target,{pitch,yaw,zoom,x:0,y:0});
     draw(true);
   }
-  function magnify(delta){
-    zoom=Math.max(.5,Math.min(5,zoom*Math.exp(-delta*.0016)));
-    draw(true);
+  function reset(){
+    if(!api)return;
+    const id=figure.dataset.part;
+    if(isCpu)return cpuView(false);
+    const pose={
+      hdd:[0,.56,-.94],sata:[0,.64,-1.03],nvme:[0,-.32,-.91],psu:[0,-.36,-.74]
+    };
+    home(parts[id].pose??pose[id]??[0,0]);
+  }
+  function magnify(factor,x=0,y=0){
+    const old=target.zoom;
+    target.zoom=Math.max(.5,Math.min(5,old*factor));
+    target.x=x+(target.x-x)*target.zoom/old;
+    target.y=y+(target.y-y)*target.zoom/old;
+  }
+  function rotate(dx,dy){
+    target.yaw+=dx*.009;
+    target.pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,target.pitch+dy*.009));
+  }
+  function canvasPoint(x,y){
+    const b=canvas.getBoundingClientRect();
+    const scale=Math.min(b.width/viewWidth,b.height/viewHeight);
+    return [(x-b.left-b.width/2)/scale,(y-b.top-b.height/2)/scale];
   }
   function select(id){
     figure.dataset.part=id;
@@ -4549,45 +4935,50 @@ for(const figure of hardware){
   });
   observer.observe(canvas);
   canvas.addEventListener('wheel',e=>{
-    if(e.ctrlKey||e.metaKey||!e.deltaY)return;
+    if(!current||e.ctrlKey||e.metaKey||!e.deltaY)return;
     e.preventDefault();
-    const unit=e.deltaMode===1?32:e.deltaMode===2?canvas.clientHeight:1;
-    magnify(e.deltaY*unit);
+    const unit=e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1;
+    const delta=Math.max(-300,Math.min(300,e.deltaY*unit));
+    magnify(Math.exp(-delta*.00145),...canvasPoint(e.clientX,e.clientY));
+    draw(true);
   },{passive:false});
-  // Camera-space deltas keep the same direction at every grab point and orientation.
+  canvas.oncontextmenu=e=>e.preventDefault();
   canvas.onpointerdown=e=>{
-    if(!e.isPrimary||e.button!==0||!current)return;
-    pressed=[e.clientX,e.clientY];
-    origin={x:e.clientX,y:e.clientY,gain:Math.PI/canvas.getBoundingClientRect().height};
+    if(!current||pointers.size>=2)return;
+    pressed=!pointers.size&&e.button===0&&!e.shiftKey?[e.clientX,e.clientY]:null;
+    pointers.set(e.pointerId,[e.clientX,e.clientY]);
     canvas.setPointerCapture(e.pointerId);
-    orientation.copy(current);
-    zoom=displayZoom;
   };
   canvas.onpointermove=e=>{
-    if(!origin||!canvas.hasPointerCapture(e.pointerId))return;
+    if(!pointers.has(e.pointerId))return;
     if(pressed&&Math.hypot(e.clientX-pressed[0],e.clientY-pressed[1])<4)return;
     pressed=null;
-    const dx=e.clientX-origin.x,dy=e.clientY-origin.y;
-    origin.x=e.clientX;
-    origin.y=e.clientY;
-    rotate(dy*origin.gain,dx*origin.gain,false);
+    const [x,y]=pointers.get(e.pointerId);
+    const dx=e.clientX-x,dy=e.clientY-y;
+    pointers.set(e.pointerId,[e.clientX,e.clientY]);
+    const scale=viewWidth/canvas.displayWidth;
+    if(pointers.size===2){
+      const [a,b]=[...pointers].find(([id])=>id!==e.pointerId)[1];
+      const ratio=Math.hypot(e.clientX-a,e.clientY-b)/Math.max(1,Math.hypot(x-a,y-b));
+      magnify(ratio,...canvasPoint((x+a)/2,(y+b)/2));
+      target.x+=dx*scale/2;
+      target.y+=dy*scale/2;
+    }else if(e.buttons>1||e.shiftKey){
+      target.x+=dx*scale;
+      target.y+=dy*scale;
+    }else rotate(dx,dy);
+    draw();
   };
-  canvas.onlostpointercapture=()=>{origin=null};
+  canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);
   canvas.onpointercancel=()=>{pressed=null};
-  function rotate(x,y,smooth=true){
-    const angle=Math.hypot(x,y);
-    if(!api||!angle)return;
-    const axis=new api.T.Vector3(x/angle,y/angle,0);
-    orientation.premultiply(new api.T.Quaternion().setFromAxisAngle(axis,angle)).normalize();
-    draw(smooth);
-  }
   canvas.onkeydown=e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(!current||e.ctrlKey||e.metaKey||e.altKey)return;
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','+','=','-'].includes(e.key))return;
     e.preventDefault();
     if(e.key==='Home'){reset();return}
-    if(['+','=','-'].includes(e.key)){magnify(e.key==='-'?100:-100);return}
-    rotate(({ArrowUp:-.2,ArrowDown:.2})[e.key]||0,({ArrowLeft:-.2,ArrowRight:.2})[e.key]||0);
+    if(['+','=','-'].includes(e.key))magnify(e.key==='-'?.8:1.25);
+    else rotate(({ArrowLeft:-10,ArrowRight:10})[e.key]||0,({ArrowUp:-10,ArrowDown:10})[e.key]||0);
+    draw(true);
   };
   figure.querySelectorAll('button[data-part]').forEach(b=>b.onclick=()=>select(b.dataset.part));
   // Reparent the live stage so zoom, rotation and moving parts survive the transition.
@@ -4599,7 +4990,6 @@ for(const figure of hardware){
   actions.className='tools model-actions';
   stage.append(actions);
   const paths={
-    home:'M3 11l9-8 9 8M6 9v12h12V9M10 21v-7h4v7',
     label:'M3 4h9l9 9-8 8-10-10zM8 8a1 1 0 1 0 0 .1',
     split:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
     cube:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
@@ -4620,21 +5010,17 @@ for(const figure of hardware){
   }
   function cpuView(separate){
     if(!api)return;
-    const {T}=api;
-    orientation=new T.Quaternion().setFromEuler(new T.Euler(separate?-1.16:-.68,0,.55));
-    center??=new T.Vector3();
-    focus=null;
-    zoom=separate ? .93 : 1.1;
     if(split.ariaPressed!==String(separate))setSplit(separate);
-    draw(true);
+    // The CPU lies flat with its heat spreader facing up.
+    home([Math.PI/2-(separate?1.16:.68),.55,-Math.PI/2],separate?.93:1.1);
   }
   const isCpu=figure.dataset.part==='cpu';
-  control('Исходный вид',isCpu?'cube':'home',reset);
+  control('Исходный вид','cube',reset);
   const names=control('Подписи','label'),split=control('Разобрать','split'),expand=control('Рассмотреть','expand');
   names.ariaPressed='true';split.ariaPressed='false';
   function setSplit(separated){
     split.ariaPressed=String(separated);
-    tool(split,separated?'Собрать':'Разобрать',separated&&!isCpu?'cube':'split');
+    tool(split,separated?'Собрать':'Разобрать','split');
     transition={start:spread,ink:labels,time:performance.now()};
   }
   split.onclick=()=>{
@@ -4702,11 +5088,8 @@ for(const figure of hardware){
   canvas.onclick=e=>{
     if(!pressed||!api||!current)return;
     pressed=null;
-    const b=canvas.getBoundingClientRect();
-    const scale=Math.min(b.width/viewWidth,b.height/viewHeight);
-    const x=(e.clientX-b.left-b.width/2)/scale+viewWidth/2;
-    const y=(e.clientY-b.top-b.height/2)/scale+viewHeight/2;
-    const hit=api.pick(canvas,figure.dataset.part,x,y);
+    const [x,y]=canvasPoint(e.clientX,e.clientY);
+    const hit=api.pick(canvas,figure.dataset.part,x+viewWidth/2,y+viewHeight/2);
     if(!hit){
       if(focus)reset();
       else if(!viewer.open)open(canvas);
@@ -4715,7 +5098,8 @@ for(const figure of hardware){
     if(focus&&focus.point.distanceTo(hit.point)<1.5&&focus.layer===hit.layer){reset();return}
     focus=hit;
     if(['GPU','VRAM','M.2 SSD'].includes(hit.name)&&split.ariaPressed==='false')split.click();
-    zoom=hit.name==='Разъёмы'?1.94:2.45;
+    target.x=target.y=0;
+    target.zoom=hit.name==='Разъёмы'?1.94:2.45;
     draw(true);
   };
   canvas.addEventListener('keydown',e=>{
