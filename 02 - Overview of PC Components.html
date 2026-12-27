@@ -1277,7 +1277,7 @@
       <h2>CPU</h2>
       <figure class="model" data-part="cpu">
 
-        <canvas data-view="solid" width="1080" height="640" tabindex="0" aria-label="CPU NOVA X8. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <canvas data-view="solid" width="1080" height="640" tabindex="0" aria-label="CPU Vector X8. Вращайте модель мышью или стрелками клавиатуры"></canvas>
       </figure>
       <p><strong>CPU</strong> (Central Processing Unit), или <strong>центральный процессор</strong>, — основной вычислительный компонент компьютера. Он исполняет программные инструкции, выполняет вычисления и управляет работой компьютера.</p>
       <p>CPU обладает многими характеристиками, но выделим только некоторые из них.</p>
@@ -3506,8 +3506,13 @@ async function studio() {
   }
 
 
+  // One outline for the engraved Vector mark and the raised badges, in face coordinates.
+  const vectorMark=[
+    [[-9,5],[-5.1,5],[0,-3.6],[5.1,5],[9,5],[2,-6.5],[-2,-6.5]],
+    [[-3.3,5],[3.3,5],[0,-.5]]
+  ];
   function cpu() {
-    // NOVA X8, 40 mm package. Use the same batches and millimetres as the other devices.
+    // Vector X8, 40 mm package.
     function instances(geo,material,places) {
       for(const [x,y,z,angle=0] of places)put(geo,material,x,y,z,1,1,1,angle);
     }
@@ -3547,19 +3552,22 @@ async function studio() {
       function label(t,x,y,size,face='Consolas',weight=400){
         c.font=weight+' '+size+'px "'+face+'"'; c.fillText(t,x,y)
       }
-      c.save();c.translate(477,540);
-      for(let j=0;j<3;j++){
-        c.beginPath();c.moveTo(j*60,142);c.lineTo(72+j*60,0);c.lineTo(118+j*60,0);c.lineTo(j*60+46,142);c.fill();
-      }c.restore();
-      label('NOVA',740,683,198,'Arial',700);
-      label('X8',1340,683,184,'Arial',400);
-      line(c,[[484,763],[1563,763]],ink,4);
-      label('8-CORE PROCESSOR',488,872,77,'Consolas',700);
-      label('NX8-040    3.80 GHz',489,983,61);
-      label('LGA 1600   REV 1.0',489,1060,61);
-      label('N8A  2627BKS',490,1356,55);
-      label('SN   04C8A17F2D',490,1423,55);
-      squarecode(c,1304,1181,252,ink,24);
+      c.save();c.translate(536,612);c.scale(13,-13);
+      for(const contour of vectorMark){
+        c.beginPath();
+        for(const [x,y] of contour)c.lineTo(x,y);
+        c.fill();
+      }
+      c.restore();
+      label('VECTOR',686,679,164,'Arial',700);
+      label('X8',1422,679,164,'Arial');
+      line(c,[[419,756],[1629,756]],ink,5);
+      label('8-CORE PROCESSOR',423,892,88,'Consolas',700);
+      label('VX8-040    3.80 GHz',424,1012,72);
+      label('LGA 1600   REV 1.0',424,1102,72);
+      label('V8A  2627BKS',425,1350,63);
+      label('SN   04C8A17F2D',425,1430,63);
+      squarecode(c,1328,1140,296,ink,24);
       c.beginPath();c.moveTo(247,1787);c.lineTo(247,1660);c.lineTo(374,1787);c.fill()
     });
     function pcbTexture(back){
@@ -3584,9 +3592,10 @@ async function studio() {
           c.fillStyle='#053b35';c.fillRect(-5.5,-5.5,11,11);
           c.strokeStyle='#649075';c.lineWidth=.07;c.strokeRect(-5.35,-5.35,10.7,10.7)
         }else{
-          c.fillStyle='#e1eed6';c.font='bold .57px Consolas';c.fillText('NX8   01   D4',-15,19.04);
-          c.fillText('NOVA   94V-0',-15,-18.45);
-          c.fillText('A1',-17.5,19.02);
+          c.fillStyle='#e1eed6';c.font='bold .57px Consolas';
+          c.fillText('VX8  01  D4',-15,19.04,3.4);
+          c.fillText('VECTOR  94V-0',-15.6,-18.45,4);
+          c.fillText('A1',-17.9,19.02,.7);
           squarecode(c,17.98,17.98,1.36,'#fbf8d8',14);
           for(let i=0;i<4;i++){
             c.rotate(pi/2);
@@ -3789,6 +3798,7 @@ async function studio() {
   const seconds={value:0},rotatedPivot=new V();
   function cooling(id) {
     const spec=parts[id];
+    const {logo,lettering}=componentGeometry();
     const vec=(...p)=>new V(...p);
     const laminate=surface(0xdce5ef,.965,.38,{vertexColors:true,envMapIntensity:.67});
     function finShading(geo,radial=false){
@@ -3810,9 +3820,11 @@ async function studio() {
     }
     const metal=surface(0xd3dbe1,.82,.33), bright=surface(0xf2f5fc,.91,.22), steel=surface(0x8994a0,.84,.28);
     const copper=surface(0xff8e48,.9,.22), gold=surface(0xffcb82,.8,.29);
-    const shell=surface(0x252c38,.22,.35), bevel=surface(0x414b5c,.34,.34), dark=surface(0x0e131c,.16,.46);
+    const shell=surface(0x191d24,.16,.45), bevel=surface(0x47505c,.7,.31), dark=surface(0x10141a,.15,.57);
     const rubber=surface(0x171d26,.02,.67), black=surface(0x080c11,.01,.75), white=surface(0xe5ecf4,.16,.29);
-    const blue=surface(0x194ccc,.38,.315), stripe=surface(0x508aff,.36,.29);
+    const rotorMat=surface(0x30343b,.44,.29,{map:powder});
+    const titanium=surface(0xc1c7d1,.72,.29,{map:brushed});
+    const led=surface(0x22baff,.15,.24,{emissive:0x009dff});
     const wire=surface(0x242a33,.06,.59);
     const colors=[surface(0x191919),surface(0xe5ae32),surface(0x397561),surface(0x2a63ad)];
     function put(parent,obj,x=0,y=0,z=0){
@@ -3877,11 +3889,41 @@ async function studio() {
       cyl(a,dark,0,1.46,0,r*.5,.05,6);
       cyl(a,black,0,1.49,0,r*.35,.025,6);
     }
-    function badge(g,r,y,m){
-      for(let i=-1;i<=1;i++){
-        const x=i*.40*r, h=(.72-.11*Math.abs(i))*r, w=r*.235;
-        mesh(g,plate([[x-w/2-h*.22,-h/2],[x+w/2-h*.22,-h/2],[x+w/2+h*.22,h/2],[x-w/2+h*.22,h/2]],.13),m,0,y,0);
-      }
+    // The cooling assemblies use +Y as the outward normal of the fan and lid.
+    function face(g,y,side=1){
+      const panel=group(g,'',0,y,0);
+      panel.rotation.x=-side*pi/2;
+      return panel;
+    }
+    function fanTrim(g){
+      // Brushed corner plates stop short of the rubber pads and spring clips.
+      const corner=plate([[15,59],[34,59],[59,34],[59,15],[56,22],[51,32],[43,43],[32,51],[22,56]],.74,.18);
+      repeat(g,4,a=>{
+        mesh(a,corner,titanium,0,12.26,0);
+        for(let j=0;j<4;j++){
+          box(a,dark,28+j*3.3,12.68,55-j*.9,1.55,.2,5+j*.85,.08).rotation.y=-.47;
+        }
+        box(a,led,0,12.22,58.9,29,.55,1,.23);
+      });
+    }
+    function compactBand(g){
+      // Screen-print the name around the cylindrical shroud, between the mounts.
+      const map=texture(1024,192,(c,w,h)=>{
+        c.fillStyle='#242b35';c.fillRect(0,0,w,h);
+        c.fillStyle='#f4f7fc';c.font='bold 126px Arial';c.textAlign='center';
+        c.fillText('VECTOR',w/2,142);
+        for(const x of [55,823])for(let j=0;j<3;j++){
+          c.fillStyle=j===2?'#39baff':'#a3acb8';
+          c.beginPath();
+          const u=x+j*46;
+          c.moveTo(u,140);c.lineTo(u+45,52);c.lineTo(u+72,52);c.lineTo(u+27,140);c.fill();
+        }
+      });
+      const band=new T.CylinderGeometry(47.04,47.04,11,64,1,true,-.62,1.24);
+      const finish=surface(0xffffff,.32,.37,{map});
+      repeat(g,2,a=>mesh(a,band,finish));
+      for(const y of [-6.1,6.1])ring(g,titanium,0,y,0,46.91,.65,144);
+      repeat(g,2,a=>mesh(a,band,titanium),pi/2);
     }
     // A swept blade is a closed shell. Its pitch, camber and chord change from root to tip.
     function blade(R,hub,count){
@@ -3915,24 +3957,24 @@ async function studio() {
       const R=large?55:42.5,H=large?12:9.5,r=large?18:15,count=large?9:7;
       const rotor=group(g,'Impeller');
       const vane=blade(R,r,count);
-      repeat(rotor,count,a=>mesh(a,vane,blue));
+      repeat(rotor,count,a=>mesh(a,vane,rotorMat));
       lathe(rotor,shell,[[0,-H+2],[r-1,-H+2],[r,-H+3],[r,H-2.1],[r-.4,H-1.15],[r-1.3,H-.6],[0,H-.6]]);
       cyl(rotor,dark,0,H-.55,0,r-1.35,.37,96);
       ring(rotor,bright,0,H-.28,0,r-1.7,.28);
       cyl(rotor,shell,0,H-.31,0,r-2.2,.32,96);
       ring(rotor,bevel,0,H-.12,0,r-3,.13);
-      badge(rotor,r*.77,H-.08,white);
+      logo(face(rotor,H-.08),white,0,.55,0,(r-3)*.078);
       cyl(g,rubber,0,-H+.15,0,r+.3,2.5);
       cyl(g,bevel,0,-H-1.1,0,r-2.2,.38);
       cyl(g,dark,0,-H-1.33,0,r-3,.22);
-      badge(g,r*.56,-H-1.48,white);
+      logo(face(g,-H-1.48,-1),white,0,.5,0,(r-3)*.066);
       repeat(g,4,a=>{
         const spoke=box(a,shell,(R+r)/2,-H+.1,-5,R-r+5,2.5,5.4,.7);
         spoke.rotation.y=.29;
       },.22);
       lathe(g,shell,[[R+1,-H-1.1],[R+4,-H-1.1],[R+4.4,-H+.1],[R+4.4,H-.9],[R+3.6,H],[R+1.9,H],[R+.9,H-1.35],[R+.9,-H+1],[R+1,-H-1.1]],144);
       ring(g,bevel,0,H,0,R+3.4,.4,144);
-      ring(g,stripe,0,H-.08,0,R+2.15,.33,144);
+      ring(g,led,0,H-.04,0,R+2.15,.56,144);
       if(large){
         // The frame has open sides between the two flanges.
         const flange=plate(oct(59.7,59.7,7.4),3,.52,[[0,0,57.5,128]]);
@@ -3946,12 +3988,12 @@ async function studio() {
             cyl(a,black,52.5,s*13.04,52.5,4.5,.12);
             ring(a,bevel,52.5,s*13.16,52.5,3.6,.42,36);
             cyl(a,dark,52.5,s*13.14,52.5,2.9,.16);
-            for(let k=0;k<3;k++)box(a,bevel,33-2.8*k,s*11.9,55,1.2,.48,6,.18).rotation.y=-.42;
           }
           for(let k=-1;k<=1;k++)box(a,bevel,44,k*4.25,59.65,13,1.05,.9,.35);
         });
+        fanTrim(g);
       }else{
-        for(let k=-1;k<=1;k++)ring(g,bevel,0,k*3.4,0,R+4.33,.42,128);
+        compactBand(g);
         repeat(g,4,a=>{
           mesh(a,plate([[37,-9],[51,-6.8],[55,-4],[55,4],[51,6.8],[37,9]],4,.48),shell,0,-6.9,0);
           box(a,shell,46,-1,0,3.2,14,8,.9);
@@ -3986,7 +4028,7 @@ async function studio() {
     }
 
     function compact(){
-      const root=group(null,'Compact 92');
+      const root=group(null,'Vector Compact 92');
       const sink=group(root,'Radial heatsink');
       cyl(sink,metal,0,16,0,18.5,27);
       cyl(sink,copper,0,2,0,17.8,4,96);
@@ -4018,7 +4060,7 @@ async function studio() {
     }
 
     function tower(){
-      const root=group(null,'Tower 120');
+      const root=group(null,'Vector Tower 120');
       const sink=group(root,'Aluminium fin stack');
       const pipes=group(root,'Heat pipes and cold plate');
       const lid=group(root,'Top cover',...spec.lid);
@@ -4079,14 +4121,16 @@ async function studio() {
       }
       // Stamped lid with a recessed brushed panel and flared tube ends.
       mesh(lid,plate(oct(60.7,27.8,5.4),4,.63,tips.map(([x,z])=>[x,z,4.2])),shell);
-      mesh(lid,plate(oct(57.7,24.9,4.8),.65,.2,tips.map(([x,z])=>[x,z,4.5])),bevel,0,2.12,0);
+      mesh(lid,plate(oct(57.7,24.9,4.8),.65,.2,tips.map(([x,z])=>[x,z,4.5])),titanium,0,2.12,0);
       for(const k of [-1,1]){
         for(let j=0;j<5;j++)box(lid,shell,38*k,2.51,(j-2)*2.33,17,.32,1,.13).rotation.y=-.24;
         for(const t of [-1,1])screw(lid,54*k,2.4,19*t,1.85,steel);
-        box(lid,steel,0,.6,k*27.78,95,.54,.31,.15);
+        box(lid,led,0,.6,k*27.78,95,.74,.31,.15);
       }
-      mesh(lid,plate(oct(15.5,22,4),.72,.19),shell,0,2.47,0);
-      badge(lid,13,2.91,bright);
+      mesh(lid,plate(oct(19.4,22,4),.72,.19),shell,0,2.47,0);
+      const panel=face(lid,2.91);
+      logo(panel,led,0,5,0,1.24);
+      lettering(panel,white,'VECTOR',-15.12,-13,0,5.6,.14);
       for(const s of [-1,1]){
         const clip=group(root,'Spring clip');
         const half=[[52.5,41.5,55.5],[52.5,41.5,57.4],[57.8,41.5,57.4],[61.6,42.4,54.5],
@@ -4103,11 +4147,7 @@ async function studio() {
     }
 
     function liquidLoop(){
-      const shell=surface(0x292f38,.22,.35);
-      const led=surface(0x18caff,.21,.26);
-      led.emissive.set(0x00a7fc);
-      led.emissiveIntensity=.95;
-      const alloy=surface(0x35414e,.76,.28), rotorMat=surface(0x3d4550,.46,.32);
+      const alloy=surface(0x35414e,.76,.28);
       const nickel=surface(0x98a5b2,.96,.205);
       const glass=new T.MeshPhysicalMaterial({color:0xceedff,transparent:true,opacity:.16,roughness:.085,metalness:.18,clearcoat:1,depthWrite:false});
       const tint=glass.clone();
@@ -4125,13 +4165,6 @@ async function studio() {
       filled.transparent=true;
       filled.opacity=.82;
       filled.depthWrite=false;
-      function emblem(g,y,r,m){
-        // Nested chevrons stamped into the stationary cap.
-        for(const k of [-1,1]){
-          const s=r*.45;
-          mesh(g,plate([[-s,0],[0,-.7*s],[s,0],[s,.41*s],[0,-.26*s],[-s,.41*s]],.18),m,0,y,k*s*.34);
-        }
-      }
       function fan(g,rotorLayer){
         const rotor=group(g,'Impeller');
         rotor.userData.layer=rotorLayer;
@@ -4140,9 +4173,9 @@ async function studio() {
         lathe(rotor,shell,[[0,-10],[15,-10],[16,-8],[16,8.5],[15.2,10],[0,10]]);
         cyl(rotor,dark,0,10.2,0,14.9,.55,80);
         ring(rotor,nickel,0,10.5,0,14,.42);
-        cyl(rotor,alloy,0,10.52,0,13.3,.4,80);
+        cyl(rotor,shell,0,10.52,0,13.3,.4,80);
         for(let i=0;i<7;i++)ring(rotor,bevel,0,10.73,0,9+i*.6,.08,64);
-        emblem(rotor,10.78,15,white);
+        logo(face(rotor,10.84),white,0,0,0,1);
         cyl(g,rubber,0,-10,0,17,3);
         cyl(g,bevel,0,-11.6,0,14,.38);
         repeat(g,4,a=>{box(a,shell,35,-10,-5,43,3,5,.5).rotation.y=.29},.23);
@@ -4153,12 +4186,12 @@ async function studio() {
         ring(g,led,0,-8,0,55,.56,144);
         const frame=plate(oct(59.45,59.45,6.4),3,.46,[[0,0,57.9,144]]);
         for(const y of [-10.36,10.36])mesh(g,frame,shell,0,y,0);
+        fanTrim(g);
         repeat(g,4,a=>{
           const cheek=[[22,59.35],[52.5,59.35],[59.35,52.5],[59.35,22],[56,22],[48,36],[36,48],[22,56]];
           mesh(a,plate(cheek,20,.45),shell);
           for(const s of [-1,1]){
             mesh(a,plate([[39,59.25],[52,59.25],[59.25,52],[59.25,39],[54,39],[39,54]],1.65,.37),rubber,0,12*s,0);
-            for(let k=0;k<3;k++)box(a,bevel,33-2.7*k,s*11.97,55,1.2,.48,6,.17).rotation.y=-.42;
           }
           cyl(a,black,52.5,12.94,52.5,4.7,.29);
           screw(a,52.5,13,52.5,3.35,steel);
@@ -4194,8 +4227,14 @@ async function studio() {
             }
           }
           for(const x of [-193,-136,136,193])screw(r,x,s*63.7,0,1.75,steel);
-          box(r,alloy,0,s*63.8,0,102,.4,23,.16);
-          for(let j=-5;j<=5;j++)box(r,dark,j*7.4,s*64,0,4,.32,14,.12).rotation.y=-.46;
+          mesh(r,plate(oct(55,13,4),.68,.18),alloy,0,s*63.9,0);
+          const rail=face(r,s*64.32,s);
+          logo(rail,led,-29,.7,0,1.22);
+          lettering(rail,white,'VECTOR',-13,-4.9,0,9.8,.14);
+          for(const t of [-1,1]){
+            box(rail,titanium,t*111,0,-.47,96,12,.95,.42);
+            box(rail,led,t*111,0,.1,94,2,.32,.14);
+          }
         }
         for(const [layer,pivot] of Object.entries(spec.rotors)){
           const f=group(root,'120 mm fan',...pivot);
@@ -4324,7 +4363,7 @@ async function studio() {
           ring(g,led,s*21,26.85,0,13.73,.48);
         }
         box(g,shell,0,26.63,31,29,1.42,12,.7);
-        emblem(g,27.45,11,led);
+        logo(face(g,27.45),led,0,-30.52,0,.78);
       }
       // Circular bends preserve the bore diameter and meet straight spans tangentially.
       function route(points,r){
@@ -4414,7 +4453,7 @@ async function studio() {
         }
       }
 
-      const root=group(null,'Liquid cooling 360');
+      const root=group(null,'Vector Liquid 360');
       radiator(root);
       pump(root);
       block(root);
@@ -4446,7 +4485,7 @@ async function studio() {
       box(X,Y,z+10.2,.79,.79,.1,black);
     }));
   }
-  // Shared primitives for the graphics card, memory module and storage devices.
+  // Shared primitives for cooling, graphics, memory and storage.
   function componentGeometry(){
     function add(parent,obj,x=0,y=0,z=0){
       if(parent)parent.add(obj);
@@ -4468,6 +4507,15 @@ async function studio() {
       shape.holes=holes.map(path);
       const geo=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:!!bevel,bevelSize:bevel,bevelThickness:bevel,bevelSegments:2});
       return mesh(g,geo,m,0,0,z);
+    }
+    function logo(g,mat,x,y,z,s){
+      const a=group(g,'Vector',x,y,z);
+      a.scale.setScalar(s);
+      vectorMark.forEach((pts,i)=>{
+        const geo=cached('vectorMark'+i,()=>new T.ExtrudeGeometry(path(pts),{depth:.12,bevelEnabled:false}));
+        mesh(a,geo,mat);
+      });
+      return a;
     }
     // Print the legends once per design, including repeated memory and VRM markings.
     function lettering(g,material,label,x,y,z,h,spacing=.13,italic=false){
@@ -4496,11 +4544,11 @@ async function studio() {
     function circle(x,y,r,n=128){
       return Array.from({length:n},(_,i)=>[x+r*Math.cos(tau*i/n),y+r*Math.sin(tau*i/n)]);
     }
-    return {group,mesh,box,disc,ring,plate,lettering,pipe,oct,shift,circle};
+    return {group,mesh,box,disc,ring,plate,logo,lettering,pipe,oct,shift,circle};
   }
   // Vector X3. The cooler, PCB and backplate use the same coordinates in every view.
   function graphics() {
-    const {group,mesh,box,disc,ring,plate,lettering,pipe,oct,shift,circle}=componentGeometry();
+    const {group,mesh,box,disc,ring,plate,logo,lettering,pipe,oct,shift,circle}=componentGeometry();
     const m={
       void:surface(0x06080c,0,.86),ink:surface(0x10141a,.15,.57),poly:surface(0x191d24,.16,.45),
       rotor:surface(0x30343b,.44,.29), carbon:surface(0x262c34,.52,.32),gun:surface(0x47505c,.7,.31),
@@ -4517,13 +4565,6 @@ async function studio() {
       disc(g,m.ink,x,y,z+.08,r*1.26,.19,24);
       disc(g,head,x,y,z+.39,r,.58,24,r*.83);
       disc(g,m.void,x,y,z+.69,r*.49,.04,6).rotation.z=x+y;
-    }
-    function logo(g,mat,x,y,z,s){
-      const a=group(g,'',x,y,z);
-      a.scale.setScalar(s);
-      for(const pts of [[[-9,5],[-5.1,5],[0,-3.6],[5.1,5],[9,5],[2,-6.5],[-2,-6.5]],
-          [[-3.3,5],[3.3,5],[0,-.5]]])plate(a,mat,pts,0,.12);
-      return a;
     }
 
     const axes=[-99,0,99];
@@ -6341,11 +6382,11 @@ async function studio() {
     if(id==='liquid'){
       const front=eye.z>0;
       const marks=[
-        ['Радиатор',-99,eye.y>0?128:8,front?-93:-112,'fixed'],
-        ['Трубки',-168,87,142,'fixed'],['Водоблок',-60,eye.y>0?26:0,front?172:112,'fixed'],
+        ['Радиатор',-114,eye.y>0?128:1,front?-93:-110,'fixed'],
+        ['Трубки',-168,87,142,'fixed'],['Водоблок',-39,eye.y>0?26:0,front?172:112,'fixed'],
         ['Резервуар',194,146,front?131:69,'fixed'],['Помпа',194,60,front?138:62,'fixed']
       ];
-      if(front||spread>.4)marks.push(['Вентиляторы',-176.6,64,front?-48:-71,'fan']);
+      if(front||spread>.4)marks.push(['Вентиляторы',-215.6,105,front?-47:-71,'fan']);
       return marks;
     }
     const angle=Math.atan2(-eye.x,eye.z),pitch=Math.asin(T.MathUtils.clamp(eye.y,-1,1));
@@ -6364,7 +6405,7 @@ async function studio() {
       const a=Math.round((angle-.63-pi/4)/(pi/2))*pi/2+pi/4;
       mark('Крепление','mounts',-54*Math.sin(a),10,54*Math.cos(a));
       if(pitch<-.19||(pitch>.18&&pitch<Math.atan((38*spread+1)/47))){
-        mark('Медный сердечник','fixed',0,pitch<0?0:30,0);
+        mark('Медный сердечник','fixed',9*Math.cos(angle),pitch<0?0:30,9*Math.sin(angle));
       }
       return points;
     }
@@ -6708,7 +6749,7 @@ const parts={
     back:[['Контакты',-13.2,-10.46,-.62,-1],['Конденсаторы',3,1.8,-.96,-1]]
   },
   small:{
-    pose:[.66,.13],pivot:[-4,22,6],distance:237,height:144,splitHeight:182,
+    pose:[.66,0],pivot:[-4,22,6],distance:237,height:144,splitHeight:182,
     shadows:[[0,-3,0,195,330]],reach:38,drift:[0,-10,0],fan:[0,41,0],
     moves:{fixed:[0,0,0],fan:[0,38,0],mounts:[0,-18,0]}
   },
