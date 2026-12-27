@@ -68,6 +68,15 @@
 .model-stage{display:flow-root;transform-origin:0 0;font-size:15px}
 .model-stage canvas{display:block;width:100%;height:auto;margin:auto;cursor:grab;touch-action:none;filter:drop-shadow(1px 9px 8px #0b11172e)}
 .model-stage canvas:active{cursor:grabbing}
+:is(.model[data-part=cpu],.model-panel:has(canvas[data-rendered=cpu])){
+  background-image:radial-gradient(ellipse at 48% 42%,
+    light-dark(#f9fdff,#31465b) 0,light-dark(#e1eef7,#19293b) 49%,light-dark(#c4d9e8,#0e1723) 86%);
+}
+.model-stage:has(canvas[data-rendered=cpu])::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle,light-dark(#32658a35,#9ccbea24) .85px,transparent 1px) center/26px 26px;
+  mask-image:radial-gradient(ellipse,#000 35%,transparent 82%);
+}
 .model-actions{gap:6px}
 .model-actions button{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:7px}
 .model-actions svg{width:20px;height:20px}
@@ -1263,7 +1272,7 @@
       <h2>CPU</h2>
       <figure class="model" data-part="cpu">
 
-        <canvas width="1080" height="640" tabindex="0" aria-label="CPU. Вращайте модель мышью или стрелками клавиатуры"></canvas>
+        <canvas width="1080" height="640" tabindex="0" aria-label="CPU NOVA X8. Вращайте модель мышью или стрелками клавиатуры"></canvas>
       </figure>
       <p><strong>CPU</strong> (Central Processing Unit), или <strong>центральный процессор</strong>, — основной вычислительный компонент компьютера. Он исполняет программные инструкции, выполняет вычисления и управляет работой компьютера.</p>
       <p>CPU обладает многими характеристиками, но выделим только некоторые из них.</p>
@@ -3453,36 +3462,254 @@ async function studio() {
 
 
   function cpu() {
-    board(0,0,0,37.5,45,1.15,'#09563e');
-    // Land grid with decoupling capacitors in the centre.
-    repeat(40,i=>repeat(48,j=>{
-      if(i>=14&&i<26&&j>=15&&j<33)return;
-      if((i===0||i===39)&&(j===0||j===47))return;
-      disc((i-19.5)*.91,(j-23.5)*.915,-.59,.323,.048,gold,12);
-    }));
-    repeat(6,i=>repeat(7,j=>smd((i-2.5)*1.72,(j-3)*2.22,-.84,1.02)));
-    sides.forEach(s=>{
-      repeat(37,i=>disc(s*17.84,i-18,.59,.17,.045,gold,12));
-      repeat(23,i=>smd((i-11)*1.33,s*20.72,.79,.73));
-      sides.forEach(t=>disc(s*17.2,t*20.9,.58,.59,.04,gold));
-      box(s*16.4,0,1.1,1.28,25,.86,nickel,.16);
+    // NOVA X8, 40 mm package. Use the same batches and millimetres as the other devices.
+    function instances(geo,material,places) {
+      for(const [x,y,z,angle=0] of places)put(geo,material,x,y,z,1,1,1,angle);
+    }
+    const nickel=surface(0xb2bbc7,.93,.245),satin=surface(0x858f99,.86,.35);
+    const gold=surface(0xffc354,.79,.26),solder=surface(0xb9c3cb,.84,.29);
+    const mask=surface(0x095348,.2,.46),dark=surface(0x151c22,.11,.63);
+    const resin=surface(0x234b40,.23,.56),copper=surface(0xc1934e,.74,.38);
+    const ceramic=surface(0x694f37,.22,.4),ceramic2=surface(0x303641,.18,.39);
+    const wafer=surface(0x424052,.69,.24);
+    // Keep the softbox highlight off the engraving and silicon in the exploded view.
+    function face(map,metalness,roughness){
+      const material=surface(0xffffff,metalness,roughness,{map,envMap:scene.environment});
+      material.envMapRotation.z=-1.05;
+      material.envMapIntensity=.76;
+      return material;
+    }
+
+    function squarecode(ctx,x,y,size,ink,n=20){
+      ctx.fillStyle=ink;
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+        if(i===0||j===n-1||(j===0?i%2===0:i===n-1?j%2:random()>.49))
+          ctx.fillRect(x+size*i/n,y+size*j/n,size/n*1.02,size/n*1.02)
+      }
+    }
+    function line(c,pts,color,width){
+      c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);
+      c.strokeStyle=color;c.lineWidth=width;c.stroke()
+    }
+    const lidMap=texture(2048,2048,(c,w,h)=>{
+      const grad=c.createLinearGradient(0,0,w,h);['#b4bac0','#e4e6e8','#c4cbd0','#e7e9eb','#bcc1c6'].forEach((v,i)=>grad.addColorStop(i/4,v));
+      c.fillStyle=grad;c.fillRect(0,0,w,h);
+      for(let i=0;i<39000;i++){
+        c.fillStyle=random()>.5?'#ffffff16':'#1c25310e';
+        c.fillRect(random()*2550-500,random()*h,random()*590+10,random()*1.5+.1)
+      }
+      const ink='#303943';c.fillStyle=ink;
+      function label(t,x,y,size,face='Consolas',weight=400){
+        c.font=weight+' '+size+'px "'+face+'"'; c.fillText(t,x,y)
+      }
+      c.save();c.translate(477,540);
+      for(let j=0;j<3;j++){
+        c.beginPath();c.moveTo(j*60,142);c.lineTo(72+j*60,0);c.lineTo(118+j*60,0);c.lineTo(j*60+46,142);c.fill();
+      }c.restore();
+      label('NOVA',740,683,198,'Arial',700);
+      label('X8',1340,683,184,'Arial',400);
+      line(c,[[484,763],[1563,763]],ink,4);
+      label('8-CORE PROCESSOR',488,872,77,'Consolas',700);
+      label('NX8-040    3.80 GHz',489,983,61);
+      label('LGA 1600   REV 1.0',489,1060,61);
+      label('N8A  2627BKS',490,1356,55);
+      label('SN   04C8A17F2D',490,1423,55);
+      squarecode(c,1304,1181,252,ink,24);
+      c.beginPath();c.moveTo(247,1787);c.lineTo(247,1660);c.lineTo(374,1787);c.fill()
     });
-    plate(outline([[-18,-22],[-15.3,-22],[-18,-19.3]]),.615,.05,gold,.01);
-    box(0,0,.82,13,24,.46,steel,.18);
-    box(0,0,1.08,12.7,23.7,.15,nickel);
+    function pcbTexture(back){
+      return texture(2048,2048,(c,w)=>{
+        c.scale(w/40,w/40);c.translate(20,20);
+        c.fillStyle=back?'#0a5148':'#045548';c.fillRect(-20,-20,40,40);
+        for(let k=0;k<4;k++){
+          c.save();c.rotate(k*pi/2);
+          for(let i=0;i<159;i++){
+            let x=(i-79)*.239,y=17.7+random()*1.4;
+            let offset=Math.sign(x)*(.25+random()*1.5);
+            line(c,[[x,y],[x,y-1.6],[x-offset,y-1.6-Math.abs(offset)],[x-offset,12],[x*.48,12-Math.abs(x-offset-x*.48)],[x*.48,0]],random()>.47?'#3c997957':'#072d3866',.064);
+            for(const a of [y,12+random()*3]){
+              c.fillStyle='#083d36';c.beginPath();c.arc(x,a,.092,0,pi*2);c.fill();
+              c.fillStyle='#428b71';c.beginPath();c.arc(x,a,.042,0,pi*2);c.fill()
+            }
+          }
+          for(let j=0;j<3;j++)line(c,[[-18.9+j*.15,-19.55+j*.15],[18.9-j*.15,-19.55+j*.15],[19.55-j*.15,-18.9+j*.15]],'#70af8b',.049);
+          c.restore()
+        }
+        if(back){
+          c.fillStyle='#053b35';c.fillRect(-5.5,-5.5,11,11);
+          c.strokeStyle='#649075';c.lineWidth=.07;c.strokeRect(-5.35,-5.35,10.7,10.7)
+        }else{
+          c.fillStyle='#e1eed6';c.font='bold .57px Consolas';c.fillText('NX8   01   D4',-15,19.04);
+          c.fillText('NOVA   94V-0',-15,-18.45);
+          c.fillText('A1',-17.5,19.02);
+          squarecode(c,17.98,17.98,1.36,'#fbf8d8',14);
+          for(let i=0;i<4;i++){
+            c.rotate(pi/2);
+            for(const x of [-8,8]){
+              c.fillStyle='#031e1a';c.fillRect(x-2.46,-17.8,4.92,4.54);
+              c.strokeStyle='#88b99c';c.lineWidth=.056;c.strokeRect(x-2.3,-17.62,4.6,4.14);
+            }
+          }
+          for(const [x,y,sx,sy] of dieLayout){
+            c.fillStyle='#043830';c.fillRect(x-sx/2-.25,-y-sy/2-.25,sx+.5,sy+.5);
+            for(let i=-sx/2+.27;i<sx/2;i+=.39) for(let j=-sy/2+.27;j<sy/2;j+=.39){
+              c.fillStyle=random()>.35?'#c09850':'#716645';c.fillRect(x+i-.115,-y+j-.115,.23,.23)
+            }
+          }
+        }
+      })
+    }
+    function solid(shape,z1,z2,b=.04,steps=3){
+      const g=new T.ExtrudeGeometry(shape,{depth:z2-z1-2*b,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelSegments:steps,curveSegments:6});
+      g.translate(0,0,z1+b);return g
+    }
+    function planar(g,sx,sy,reverse=false){
+      const {position:p,uv}=g.attributes;
+      for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/sx+.5,(reverse?-1:1)*p.getY(i)/sy+.5);
+      return g
+    }
+    function packageBox(x,y,z,b=.035){return new RoundedBoxGeometry(x,y,z,1,b)}
+    function pad(radius,height,n=24){return new T.CylinderGeometry(radius,radius,height,n).rotateX(pi/2)}
+    function rounded(points,r){
+      const s=new T.Shape();
+      function toward(a,b){
+        const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.min(.47,r/Math.hypot(dx,dy));return [a[0]+dx*t,a[1]+dy*t]
+      }
+      points.forEach((p,i)=>{
+        const pre=toward(p,points.at(i-1)),post=toward(p,points[(i+1)%points.length]);
+        if(!i)s.moveTo(...pre);else s.lineTo(...pre);
+        s.quadraticCurveTo(...p,...post)
+      });s.closePath();return s
+    }
+
+    // Substrate, orientation key, probe points and surface-mount components.
+    const dieLayout=[[-4.64,4.2,8.5,7.2],[4.64,4.2,8.5,7.2],[0,-3.95,14.5,7.25]];
+    const board=rounded([[-20,-20],[20,-20],[20,7.7],[19.03,7.7],[19.03,9.5],[20,9.5],[20,20],[-20,20],[-20,9.5],[-19.03,9.5],[-19.03,7.7],[-20,7.7]],.39);
+    put(solid(board,-.48,.48,0),resin,0,0,0);
+    for(const sign of [-1,1]){
+      const skin=surface(0xffffff,.12,.59,{map:pcbTexture(sign<0)});
+      const g=planar(solid(board,sign*.5-.045,sign*.5+.045,.022,2),40,40,sign<0);
+      put(g,[skin,mask],0,0,0);
+    }
+    for(let j=-2;j<=2;j++)put(solid(board,j*.174-.014,j*.174+.014,.006,1),j%2?mask:copper,0,0,0);
+    function turn(x,y,k){
+      return [[x,y],[-y,x],[-x,-y],[y,-x]][k]
+    }
+    const fid=[],test=[],vias=[],mlcc=[];
+    for(let k=0;k<4;k++){
+      for(const x of [-16.6,16.6])fid.push([...turn(x,18.68,k),.566]);
+      for(const x of [-8,8]){
+        for(let i=-2;i<=2;i++)for(let j=0;j<2;j++)
+          mlcc.push([...turn(x+i*.844,14.41+j*2.03,k),.55,k*pi/2+pi/2]);
+        for(let j=-5;j<=5;j++)test.push([...turn(x+j*.56,18.63,k),.556])
+      }
+      for(let j=-7;j<=7;j++)vias.push([...turn(j*.442,18.93,k),.556]);
+      for(let j=-6;j<=6;j++)mlcc.push([...turn(j*1.53,10.55,k),.55,k*pi/2]);
+    }
+    instances(pad(.33,.046),gold,fid);
+    instances(pad(.198,.054),mask,fid);
+    instances(pad(.152,.036,16),gold,test);
+    instances(pad(.095,.035,12),gold,vias);
+    const pin=new T.Shape();pin.moveTo(-19.35,-19.35);pin.lineTo(-17.62,-19.35);pin.lineTo(-19.35,-17.62);pin.closePath();
+    put(solid(pin,.546,.58,.009),gold,0,0,0);
+
+    // 42 × 42 lands, less the 12 × 12 centre and 20 corner positions.
+    const lands=[],landRims=[];
+    for(let i=0;i<42;i++)for(let j=0;j<42;j++){
+      const x=i-20.5,y=j-20.5,a=Math.abs(x),b=Math.abs(y);
+      if((a<6&&b<6)||a+b>=40||(a===20.5&&b===18.5)||(a===18.5&&b===20.5))continue;
+      lands.push([x*.91,y*.91,-.585]);landRims.push([x*.91,y*.91,-.558])
+    }
+    instances(pad(.388,.032,20),dark,landRims);
+    const contact=new T.LatheGeometry([[0,-.031],[.298,-.031],[.328,-.023],[.344,-.006],[.344,.03],[0,.03]].map(([a,b])=>new T.Vector2(a,b)),24).rotateX(pi/2);
+    instances(contact,gold,lands);
+    for(let i=-3;i<=3;i++)for(let j=-5;j<=5;j++)mlcc.push([i*1.45,j*.90,-.55,0]);
+    function components(list){
+      const main=[],alt=[],end=[],feet=[];
+      list.forEach(([x,y,z,r],i)=>{
+        const d=Math.sign(z);
+        (i%5===2?alt:main).push([x,y,z+.215*d,r]);
+        for(const sign of [-1,1]){
+          const a=sign*Math.cos(r),b=sign*Math.sin(r);
+          end.push([x+.46*a,y+.46*b,z+.215*d,r]);
+          feet.push([x+.489*a,y+.489*b,z+.041*d,r])
+        }
+      });
+      instances(packageBox(.79,.55,.32,.055),ceramic,main);
+      instances(packageBox(.79,.55,.32,.055),ceramic2,alt);
+      instances(packageBox(.238,.586,.38,.048),solder,end);
+      instances(packageBox(.38,.645,.092,.04),satin,feet)
+    }
+    components(mlcc);
+
+    // Schematic lithography, shown with the package opened
+    function siliconMap(io){
+      return texture(io?1536:1024,1024,(c,w,h)=>{
+        const bg=c.createLinearGradient(0,0,w,h);
+        ['#16344b','#4c6682','#935e7c','#303e5f','#7f576c'].forEach((v,i)=>bg.addColorStop(i/4,v));
+        c.fillStyle=bg;c.fillRect(0,0,w,h);
+        for(let i=0;i<180;i++){
+          line(c,[[0,random()*h],[w,random()*h]],'#dfbd8d29',.85)
+        }
+        function tile(x,y,a,b,n){
+          const colors=['#70b9bd','#376876','#c18e60','#7e726d','#5c5690','#304872','#5f8a9c'];
+          c.strokeStyle='#161c32';c.lineWidth=5;c.strokeRect(x,y,a,b);
+          for(let i=0;i<n;i++)for(let j=0;j<4;j++){
+            const xx=x+i*a/n,yy=y+j*b/4,ww=a/n-5,hh=b/4-4;
+            c.fillStyle=colors[Math.floor(random()*colors.length)]+'bb';c.fillRect(xx,yy,ww,hh);
+            for(let m=4;m<hh;m+=4)line(c,[[xx,yy+m],[xx+ww,yy+m]],'#ffdb997e',.9);
+            for(let q=0;q<13;q++){
+              c.fillStyle=random()>.5?'#dab9758c':'#0f162f99';
+              c.fillRect(xx+random()*(ww-14),yy+random()*(hh-8),random()*14,random()*8)
+            }
+            if((i+j)%3===1){
+              c.fillStyle='#1723489d';c.fillRect(xx+5,yy+5,ww*.64,hh*.74);
+              for(let m=7;m<ww*.63;m+=3)line(c,[[xx+m,yy+6],[xx+m,yy+hh*.7]],'#9cd3c9',.65)
+            }
+          }
+        }
+        const nx=io?4:2;
+        for(let i=0;i<nx;i++)for(let j=0;j<2;j++)tile(46+i*(w-64)/nx,48+j*516,(w-64)/nx-24,410,io?4:6);
+        for(let j=0;j<14;j++)line(c,[[38,475+j*5],[w-38,475+j*5]],'#ffc870',1.7);
+        for(let j=0;j<4;j++){
+          c.strokeStyle=j%2?'#5b3a24':'#edd282';c.lineWidth=3;
+          c.strokeRect(7+j*5,7+j*5,w-14-j*10,h-14-j*10)
+        }
+      })
+    }
+    layer=0;
+    const calc=face(siliconMap(false),.46,.39),io=face(siliconMap(true),.49,.38);
+    const bumps=[];
+    dieLayout.forEach(([x,y,w,h],i)=>{
+      put(packageBox(w+.09,h+.09,.123),dark,x,y,.694);
+      put(packageBox(w,h,.609,.066),wafer,x,y,1.04);
+      put(new T.PlaneGeometry(w-.13,h-.13),i===2?io:calc,x,y,1.372);
+      for(let a=-w/2+.27;a<w/2;a+=.39) for(let b=-h/2+.27;b<h/2;b+=.39)bumps.push([x+a,y-b,.607])
+    });
+    instances(pad(.108,.124,10),solder,bumps);
+
+    // The machined lid lifts away from the three dies.
     layer=1;
-    box(0,0,.9,31.1,38,.66,black,.32);
-    plate(outline([[-15,-19],[15,-19],[15,-14],[16,-13],[16,13],[15,14],[15,19],[-15,19],[-15,14],[-16,13],[-16,-13],[-15,-14]]),1.66,1.16,nickel,.21);
-    box(0,0,2.52,29.75,37.2,1.4,silver,.4);
-    print(0,0,3.24,25,30,(c,W,H)=>{
-      text(c,'CORE  8C / 16T',65,395,92,'#474744',600);
-      text(c,'3.60 GHz    •    LGA 1700',68,501,60,'#545551');
-      text(c,'SRL  3K     X213P618',68,586,54,'#545551');
-      text(c,'MALAY   4237',68,665,53,'#545551');
-      repeat(20,i=>repeat(20,j=>{
-        if(i===0||j===19||random()>.52)c.fillRect(72+i*10,905+j*10,10,10);
-      }));
-    });
+    const silhouette=[];
+    for(let k=0;k<4;k++){
+      for(const [x,y] of [[-15.16,-17.15],[-11.26,-17.15],[-11.26,-12.72],[-4.76,-12.72],[-4.76,-17.15],[4.76,-17.15],[4.76,-12.72],[11.26,-12.72],[11.26,-17.15],[15.16,-17.15]])
+        silhouette.push(turn(x,y,k))
+    }
+    const footprint=rounded(silhouette,.72);
+    const lid=face(lidMap,.78,.39);
+    const lidGeometry=planar(solid(footprint,1.52,3.18,.245,5),35,35);
+    put(lidGeometry,[lid,nickel],0,0,0);
+    const lower=rounded(silhouette.map(([x,y])=>[x*1.016,y*1.016]),.86);
+    put(solid(lower,1.375,1.91,.107,3),satin,0,0,0);
+    const feet=[],corners=[];
+    for(let k=0;k<4;k++){
+      feet.push([...turn(0,15.74,k),1.05,k*pi/2]);
+      corners.push([...turn(14.18,14.18,k),1.05,k*pi/2]);
+    }
+    for(const [places,w,h] of [[feet,8.9,3.43],[corners,5.33,5.33]]){
+      instances(packageBox(w,h,.836,.18),nickel,places);
+      instances(packageBox(w-.01,h-.01,.148,.06),dark,places.map(([x,y,z,r])=>[x,y,.62,r]))
+    }
   }
 
   // Swept, cambered blades with varying chord and pitch along their span.
@@ -4134,12 +4361,14 @@ async function studio() {
         }
         ctx.restore();
       }
-      const points=parts[id].marks.map(mark=>{
+      const part=parts[id];
+      const backFacing=part.back&&new V(0,0,1).applyQuaternion(orientation).z<0;
+      const points=(backFacing?part.back:part.marks).map(mark=>{
         const [name,x,y,z,layer,internal]=mark;
         const p=new V(x,y,z).addScaledVector(offset,layer).applyMatrix4(object.matrixWorld).project(camera);
         return {name,mark,opacity:internal?spread:1,x:(1+p.x)*canvas.width/2,y:(1-p.y)*canvas.height/2};
       });
-      annotate(ctx,points,labels);
+      annotate(ctx,points,labels,id==='cpu');
     }
     canvas.dataset.rendered=id;
   }
@@ -4149,7 +4378,11 @@ async function studio() {
 // One shared WebGL context. The lesson keeps a still frame per figure between gestures.
 // Callouts share the local coordinates and assembly layer of their part.
 const parts={
-  cpu:{axis:[19,1,10],marks:[['Подложка',-17,14,.6,-1],['Крышка',10,12,3.3,1],['Кристалл',0,-6,1.2,-1,true],['Метка угла',-17,-21,.6,-1]]},
+  cpu:{
+    axis:[0,0,16],
+    marks:[['Теплораспределитель',2,11,3.18,1],['Кристаллы',4.64,4.2,1.37,0,true],['Подложка',18,-7,.55,-1]],
+    back:[['Контакты',-13.2,-10.46,-.62,-1],['Конденсаторы',3,1.8,-.96,-1]]
+  },
   small:{axis:[45,0,31],marks:[['Радиатор',-31,20,7,-1,true],['Вентилятор',20,8,20,1],['Крепление',-39,-39,21,-1]]},
   tower:{axis:[69,0,46],marks:[['Радиатор',-55,49,29,-1,true],['Теплотрубка',38,77,12,-1],['Вентилятор',16,6,43,1],['Основание',-10,-69,20,-1]]},
   liquid:{axis:[-72,0,68],marks:[['Вентилятор',-78,-51,28,1],['Радиатор',-108,133,14,-1],['Шланг',76,93,71,-1],['Помпа',98,-41,35,-1]]},
@@ -4161,7 +4394,7 @@ const parts={
   psu:{axis:[99,0,46],marks:[['Разъёмы',32,-74,10,-1],['Трансформатор',-4,-6,5,-1,true],['Конденсаторы',-46,27,7,-1,true],['Решётка',31,21,47,1],['Вентилятор',-26,-26,31,0]]},
   board:{axis:[93,0,49],marks:[['Сокет CPU',-14,78,5,-1],['Слоты DIMM',64,88,11,-1],['Слот PCIe',-54,-85,11,-1],['SATA',110,-54,14,-1],['M.2 SSD',1,-5,3,-1],['Радиатор',65,-65,17,1]]}
 };
-function annotate(ctx,points,opacity){
+function annotate(ctx,points,opacity,cpu=false){
   const canvas=ctx.canvas,{width:w,height:h}=canvas;
   const style=getComputedStyle(canvas);
   const ink=style.getPropertyValue('--ink');
@@ -4171,16 +4404,23 @@ function annotate(ctx,points,opacity){
   ctx.font='500 '+fs+'px "Segoe UI",Arial,sans-serif';
   ctx.lineJoin=ctx.lineCap='round';
   const visible=points.filter(p=>p.opacity>.05&&p.x>0&&p.x<w&&p.y>0&&p.y<h).sort((a,b)=>a.x-b.x);
-  const half=Math.ceil(visible.length/2);
+  const half=cpu&&visible.length===3?1:Math.ceil(visible.length/2);
   for(const right of [false,true]){
     const items=right?visible.slice(half):visible.slice(0,half);
     items.sort((a,b)=>a.y-b.y).forEach((p,i)=>{
       const {x,y,name}=p;
       ctx.globalAlpha=opacity*p.opacity;
-      const row=items.length===1?(y<h/2?100:h-65):70+i*(h-116)/(items.length-1);
+      // A middle label stays alongside the dies instead of crossing the substrate.
+      const row=cpu ? (items.length===2&&i===0?260:y<h/2?65:h-65)
+                    : items.length===1?(y<h/2?100:h-65):70+i*(h-116)/(items.length-1);
       const width=ctx.measureText(name).width+14;
       const left=right?w-width-17:17;
-      const outer=right?left+width:left,elbow=right?left:left+width;
+      const outer=right?left+width:left;
+      let elbow=right?left:left+width;
+      if(cpu){
+        const run=Math.abs(row-y);
+        elbow=right?Math.min(elbow,x+run):Math.max(elbow,x-run);
+      }
       const baseline=row-fs*.29;
       // Light strokes over hardware, theme ink on the transparent part of the canvas.
       ctx.lineWidth=Math.min(2.9,Math.max(1.3,scale*.85));
@@ -4239,6 +4479,7 @@ for(const figure of hardware){
   function reset(){
     if(!api)return;
     const {T}=api,id=figure.dataset.part;
+    if(id==='cpu')return cpuView(false);
     const pose={
       hdd:[-.94,.56,0],sata:[-1.03,.64,0],nvme:[-.91,-.32,0],psu:[-.74,-.36,0]
     }[id]||[0,0,0];
@@ -4330,7 +4571,7 @@ for(const figure of hardware){
     home:'M3 11l9-8 9 8M6 9v12h12V9M10 21v-7h4v7',
     label:'M3 4h9l9 9-8 8-10-10zM8 8a1 1 0 1 0 0 .1',
     split:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
-    join:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
+    cube:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
     expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
     close:'M5 5l14 14M19 5L5 19'
   };
@@ -4346,18 +4587,36 @@ for(const figure of hardware){
     actions.append(button);
     return button;
   }
-  control('Исходный вид','home',reset);
+  function cpuView(separate){
+    if(!api)return;
+    const {T}=api;
+    orientation=new T.Quaternion().setFromEuler(new T.Euler(separate?-1.16:-.68,0,.55));
+    center??=new T.Vector3();
+    focus=null;
+    zoom=separate ? .93 : 1.1;
+    if(split.ariaPressed!==String(separate))setSplit(separate);
+    draw(true);
+  }
+  const isCpu=figure.dataset.part==='cpu';
+  control('Исходный вид',isCpu?'cube':'home',reset);
   const names=control('Подписи','label'),split=control('Разобрать','split'),expand=control('Рассмотреть','expand');
   names.ariaPressed='true';split.ariaPressed='false';
-  for(const b of [names,split]){
-    b.onclick=()=>{
-      b.ariaPressed=String(b.ariaPressed!=='true');
-      const separated=split.ariaPressed==='true';
-      tool(split,separated?'Собрать':'Разобрать',separated?'join':'split');
-      transition={start:spread,ink:labels,time:performance.now()};
-      draw();
-    };
+  function setSplit(separated){
+    split.ariaPressed=String(separated);
+    tool(split,separated?'Собрать':'Разобрать',separated&&!isCpu?'cube':'split');
+    transition={start:spread,ink:labels,time:performance.now()};
   }
+  split.onclick=()=>{
+    const separate=split.ariaPressed!=='true';
+    if(isCpu)return cpuView(separate);
+    setSplit(separate);
+    draw();
+  };
+  names.onclick=()=>{
+    names.ariaPressed=String(names.ariaPressed!=='true');
+    transition={start:spread,ink:labels,time:performance.now()};
+    draw();
+  };
   expand.setAttribute('aria-haspopup','dialog');
   const viewer=document.createElement('dialog');
   viewer.className='model-zoom';
