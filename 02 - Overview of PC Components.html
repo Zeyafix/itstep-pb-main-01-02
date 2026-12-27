@@ -42,7 +42,7 @@
 .badges span{display:block;border-top:2px solid;font:700 11px/1.65 Arial,sans-serif;text-transform:uppercase;margin-top:4px}
 .model,.scene,.memory{font-size:15px;accent-color:var(--pen);font-variant-numeric:tabular-nums}
 :is(.scene,.model) canvas{display:block;width:100%;height:auto;margin-inline:auto}
-.model canvas{max-width:680px}
+.model-slot{max-width:680px;margin-inline:auto}
 .tools,.variants{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin-block:8px}
 .tools button,.variants button,.tools select{padding:6px 11px;min-height:36px;border-radius:5px;background:var(--paper);border:1px solid var(--line);font:inherit;color:var(--pen);transition:background .18s}
 .tools button:hover,.variants button:hover{background:var(--marker)}
@@ -65,14 +65,14 @@
   width:100%;max-width:none;height:auto;fill:initial;stroke:initial;stroke-width:initial;
   stroke-linecap:initial;stroke-linejoin:initial
 }
-.model-stage{display:flow-root;transform-origin:0 0;font-size:15px}
+.model-stage{display:flow-root;font-size:15px}
 .model-stage canvas{display:block;width:100%;height:auto;aspect-ratio:27/16;margin:auto;cursor:grab;touch-action:none;filter:drop-shadow(1px 9px 8px #0b11172e)}
 .model-stage canvas:active{cursor:grabbing}
-.model,.model-panel{
+.model,.model-surface{
   background-image:radial-gradient(ellipse at 48% 42%,
     light-dark(#f9fdff,#31465b) 0,light-dark(#e1eef7,#19293b) 49%,light-dark(#c4d9e8,#0e1723) 86%);
 }
-.model-stage::before{
+.model-slot::before,.model-surface::before{
   content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(circle,light-dark(#32658a35,#9ccbea24) .85px,transparent 1px) center/26px 26px;
   mask-image:radial-gradient(ellipse,#000 35%,transparent 82%);
@@ -92,7 +92,8 @@
 .model-zoom[open]{display:grid;place-items:center}
 .model-zoom::backdrop{background:none}
 .model-dim{position:absolute;inset:0;background:#090e19bd;backdrop-filter:blur(5px);cursor:zoom-out}
-.model-panel{position:relative;width:min(96vw,1380px,calc((100dvh - 152px) * 1.6875));padding:10px;background-color:var(--sheet);border-radius:5px}
+.model-panel{position:relative;isolation:isolate;width:min(96vw,1380px,calc((100dvh - 152px) * 1.6875));padding:10px}
+.model-surface{position:absolute;inset:0;z-index:-1;border-radius:5px;background-color:var(--sheet)}
 .model-panel:has(.variants){width:min(96vw,1380px,calc((100dvh - 198px) * 1.6875))}
 
 @media(max-width:540px){
@@ -4846,12 +4847,13 @@ async function studio() {
       const mesh=new T.InstancedMesh(geo,mat,matrices.length);
       matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
       const pivot=parts[id].rotors?.[layer];
-      mesh.castShadow=mesh.receiveShadow=geo!==flat&&!mat.userData.order;
+      // The CPU substrate and lid each use an array of materials.
+      mesh.renderOrder=mat.userData?.order??0;
+      mesh.castShadow=mesh.receiveShadow=geo!==flat&&!mesh.renderOrder;
       if(pivot){
         mesh.castShadow=false;
         mesh.userData.pivot=new V(...pivot);
       }
-      mesh.renderOrder=mat.userData.order??0;
       mesh.userData.layer=pivot?'fan':layer;
       mesh.userData.motion=motion(id,mesh.userData.layer);
       object.add(mesh);
@@ -5126,9 +5128,9 @@ function annotate(ctx,points,opacity,id){
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 for(const figure of hardware){
   const canvas=figure.querySelector('canvas');
-  canvas.setAttribute('aria-description','Нажмите на деталь или подпись, чтобы приблизить её. Для вращения потяните мышью или пальцем. Для перемещения удерживайте Shift или правую кнопку мыши. Меняйте масштаб колёсиком, двумя пальцами или клавишами плюс и минус. Home возвращает исходный вид.');
+  canvas.setAttribute('aria-description','Для вращения потяните мышью или пальцем. Для перемещения удерживайте Shift или правую кнопку мыши. Откройте «Рассмотреть» кнопкой или клавишей Enter. В этом режиме меняйте масштаб колёсиком, двумя пальцами или клавишами плюс и минус. Нажмите на деталь или подпись, чтобы приблизить её. Home возвращает исходный вид.');
   let api,current,tilt,frame,focus,center;
-  let spread=0,labels=1,transition;
+  let spread=0,labels=1,transition,baseZoom=1;
   const view={pitch:0,yaw:0,zoom:1,x:0,y:0},target={...view};
   const pointers=new Map();
 
@@ -5201,6 +5203,7 @@ for(const figure of hardware){
     tilt=new T.Quaternion().setFromEuler(new T.Euler(mount,0,0));
     center??=new T.Vector3();
     focus=null;
+    baseZoom=zoom;
     Object.assign(target,{pitch,yaw,zoom,x:0,y:0});
     draw(true);
   }
@@ -5258,23 +5261,15 @@ for(const figure of hardware){
     }
   });
   observer.observe(canvas);
-  canvas.addEventListener('wheel',e=>{
-    if(!current||e.ctrlKey||e.metaKey||!e.deltaY)return;
-    e.preventDefault();
-    const unit=e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1;
-    const delta=Math.max(-300,Math.min(300,e.deltaY*unit));
-    magnify(Math.exp(-delta*.00145),...canvasPoint(e.clientX,e.clientY));
-    draw(true);
-  },{passive:false});
   canvas.oncontextmenu=e=>e.preventDefault();
   canvas.onpointerdown=e=>{
-    if(!current||pointers.size>=2)return;
+    if(!current||closing||pointers.size>=2)return;
     pressed=!pointers.size&&e.button===0&&!e.shiftKey?[e.clientX,e.clientY]:null;
     pointers.set(e.pointerId,[e.clientX,e.clientY]);
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove=e=>{
-    if(!pointers.has(e.pointerId))return;
+    if(closing||!pointers.has(e.pointerId))return;
     if(pressed&&Math.hypot(e.clientX-pressed[0],e.clientY-pressed[1])<4)return;
     pressed=null;
     const [x,y]=pointers.get(e.pointerId);
@@ -5282,9 +5277,11 @@ for(const figure of hardware){
     pointers.set(e.pointerId,[e.clientX,e.clientY]);
     const scale=viewWidth/canvas.displayWidth;
     if(pointers.size===2){
-      const [a,b]=[...pointers].find(([id])=>id!==e.pointerId)[1];
-      const ratio=Math.hypot(e.clientX-a,e.clientY-b)/Math.max(1,Math.hypot(x-a,y-b));
-      magnify(ratio,...canvasPoint((x+a)/2,(y+b)/2));
+      if(viewer.open){
+        const [a,b]=[...pointers].find(([id])=>id!==e.pointerId)[1];
+        const ratio=Math.hypot(e.clientX-a,e.clientY-b)/Math.max(1,Math.hypot(x-a,y-b));
+        magnify(ratio,...canvasPoint((x+a)/2,(y+b)/2));
+      }
       target.x+=dx*scale/2;
       target.y+=dy*scale/2;
     }else if(e.buttons>1||e.shiftKey){
@@ -5296,20 +5293,21 @@ for(const figure of hardware){
   canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);
   canvas.onpointercancel=()=>{pressed=null};
   canvas.onkeydown=e=>{
-    if(!current||e.ctrlKey||e.metaKey||e.altKey)return;
-    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','+','=','-'].includes(e.key))return;
+    if(!current||closing||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key))return;
     e.preventDefault();
     if(e.key==='Home'){reset();return}
-    if(['+','=','-'].includes(e.key))magnify(e.key==='-'?.8:1.25);
-    else rotate(({ArrowLeft:-10,ArrowRight:10})[e.key]||0,({ArrowUp:-10,ArrowDown:10})[e.key]||0);
+    rotate(({ArrowLeft:-10,ArrowRight:10})[e.key]||0,({ArrowUp:-10,ArrowDown:10})[e.key]||0);
     draw(true);
   };
   figure.querySelectorAll('button[data-part]').forEach(b=>b.onclick=()=>select(b.dataset.part));
-  // Reparent the live stage so zoom, rotation and moving parts survive the transition.
-  const stage=document.createElement('div');
+  // Reparent the live stage so rotation and moving parts survive the transition.
+  const slot=document.createElement('div'),stage=document.createElement('div');
+  slot.className='model-slot';
   stage.className='model-stage';
   stage.append(...figure.childNodes);
-  figure.append(stage);
+  slot.append(stage);
+  figure.append(slot);
   const actions=document.createElement('div');
   actions.className='tools model-actions';
   stage.append(actions);
@@ -5361,64 +5359,85 @@ for(const figure of hardware){
   expand.setAttribute('aria-haspopup','dialog');
   const viewer=document.createElement('dialog');
   viewer.className='model-zoom';
-  viewer.innerHTML='<div class="model-dim"></div><div class="model-panel"></div>';
+  viewer.innerHTML='<div class="model-dim"></div><div class="model-panel"><div class="model-surface"></div></div>';
   const panel=viewer.lastElementChild,shade=viewer.firstElementChild;
+  const backdrop=[shade,panel.firstElementChild];
+  viewer.addEventListener('wheel',e=>{
+    if(e.target!==canvas||closing||!current||e.ctrlKey||e.metaKey||!e.deltaY)return;
+    e.preventDefault();
+    const unit=e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1;
+    const delta=Math.max(-300,Math.min(300,e.deltaY*unit));
+    magnify(Math.exp(-delta*.00145),...canvasPoint(e.clientX,e.clientY));
+    draw(true);
+  },{passive:false});
+  viewer.onkeydown=e=>{
+    if(!current||closing||e.ctrlKey||e.metaKey||e.altKey||!['+','=','-'].includes(e.key))return;
+    e.preventDefault();
+    magnify(e.key==='-'?.8:1.25);
+    draw(true);
+  };
   const theme=new MutationObserver(()=>{if(labels)draw()});
   theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   document.body.append(viewer);
-  let pressed,closing=false,source;
-  const timing=()=>({duration:reducedMotion.matches?0:280,easing:'cubic-bezier(.2,.7,.25,1)'});
-  function position(small,big){
-    return `translate(${small.x-big.x}px,${small.y-big.y}px) scale(${small.width/big.width})`;
+  let pressed,closing=false,source,inline;
+  let animations=[];
+  // Only the canvas scales. The controls keep their size and move to their own rows.
+  function move(opening){
+    const options={duration:reducedMotion.matches?0:280,easing:'cubic-bezier(.2,.7,.25,1)',fill:opening?'none':'forwards'};
+    const dim=opening?0:getComputedStyle(shade).opacity;
+    const from=opening?[]:inline.map(({item})=>getComputedStyle(item).transform);
+    animations.forEach(a=>a.cancel());
+    animations=backdrop.map(layer=>layer.animate({opacity:[dim,opening?1:0]},options));
+    const box=slot.getBoundingClientRect();
+    inline.forEach(({item,top},i)=>{
+      const rect=item.getBoundingClientRect();
+      const scale=item===canvas?box.width/Math.min(rect.width,rect.height*aspect):1;
+      const height=item===canvas?box.width/aspect:rect.height;
+      const x=box.left+box.width/2-rect.left-rect.width/2;
+      const y=box.top+top-rect.top+(height-rect.height)/2;
+      const small=`translate(${x}px,${y}px) scale(${scale})`;
+      animations.push(item.animate({transform:opening?[small,'none']:[from[i],small]},options));
+    });
   }
   function open(trigger){
     if(viewer.open)return;
     source=trigger;
-    const small=stage.getBoundingClientRect();
-    figure.style.height=getComputedStyle(figure).height;
+    const {top}=slot.getBoundingClientRect();
+    inline=Array.from(stage.children,item=>({item,top:item.getBoundingClientRect().top-top}));
+    slot.style.height=getComputedStyle(stage).height;
     viewer.setAttribute('aria-label',canvas.getAttribute('aria-label').split('. Вращайте')[0]);
     panel.append(stage);
     tool(expand,'Закрыть','close');
     viewer.showModal();
     expand.focus({preventScroll:true});
-    const big=stage.getBoundingClientRect();
-    stage.animate({transform:[position(small,big),'none']},timing());
-    shade.animate({opacity:[0,1]},timing());
-    panel.animate({backgroundColor:['transparent','var(--sheet)']},timing());
+    move(true);
   }
   async function close(){
     if(closing||!viewer.open)return;
     closing=true;
-    const here=stage.getBoundingClientRect(),box=figure.getBoundingClientRect();
-    const dest={x:box.left+figure.clientLeft+parseFloat(getComputedStyle(figure).paddingLeft),
-      y:box.top+figure.clientTop+parseFloat(getComputedStyle(figure).paddingTop),
-      width:figure.clientWidth-2*parseFloat(getComputedStyle(figure).paddingLeft)};
-
-    const dim=getComputedStyle(shade).opacity;
-    viewer.getAnimations({subtree:true}).forEach(a=>a.cancel());
-    const full=stage.getBoundingClientRect();
-    const options={...timing(),fill:'forwards'};
-    shade.animate({opacity:[dim,0]},options);
-    panel.animate({backgroundColor:['var(--sheet)','transparent']},options);
-    await stage.animate({transform:[position(here,full),position(dest,full)]},options).finished.catch(()=>{});
+    pressed=null;
+    if(focus||target.zoom!==baseZoom){
+      focus=null;
+      Object.assign(target,{zoom:baseZoom,x:0,y:0});
+      draw(true);
+    }
+    move(false);
+    await Promise.allSettled(animations.map(a=>a.finished));
     viewer.close();
-    viewer.getAnimations({subtree:true}).forEach(a=>a.cancel());
+    animations.forEach(a=>a.cancel());
+    animations=[];
     tool(expand,'Рассмотреть','expand');
-    figure.append(stage);figure.style.height='';
+    slot.append(stage);slot.style.height='';
     source.focus({preventScroll:true});
     closing=false;
   }
   expand.onclick=()=>viewer.open?close():open(expand);
   canvas.onclick=e=>{
-    if(!pressed||!api||!current)return;
+    if(!pressed||!viewer.open||closing)return;
     pressed=null;
     const [x,y]=canvasPoint(e.clientX,e.clientY);
     const hit=api.pick(canvas,figure.dataset.part,x+viewWidth/2,y+viewHeight/2);
-    if(!hit){
-      if(focus)reset();
-      else if(!viewer.open)open(canvas);
-      return;
-    }
+    if(!hit){if(focus)reset();return}
     if(focus&&focus.point.distanceTo(hit.point)<1.5&&focus.layer===hit.layer){reset();return}
     focus=hit;
     if(['GPU','VRAM','M.2 SSD'].includes(hit.name)&&split.ariaPressed==='false')split.click();
