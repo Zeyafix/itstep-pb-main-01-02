@@ -122,32 +122,36 @@
 .drawing text{font:700 23px var(--hand);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:2px;stroke-linejoin:round}
 .badges div{filter:url(#graphite);background-image:repeating-linear-gradient(-38deg,transparent 0 3px,#1d2b3833 3px 3.8px),linear-gradient(130deg,#fff9,transparent 45%,#0001 60%,#fff6)}
 .scene[data-scene] canvas{filter:url(#graphite)}
+figure:has(>.workshop-slot,>#cpu-heat,>#tower-cooler){padding:0;border-radius:8px}
 .workshop-stage{
   display:block;width:100%;cursor:zoom-in;
-  position:relative;aspect-ratio:var(--workshop-ratio);overflow:hidden;border-radius:5px;
-  background:radial-gradient(ellipse at 50% 48%,#485f6d,#233543 57%,#101c27)
+  position:relative;aspect-ratio:var(--workshop-ratio);overflow:hidden;border-radius:8px;
+  background:radial-gradient(ellipse at 50% 48%,light-dark(#fff,#485f6d),light-dark(#eff3f6,#233543) 57%,light-dark(#dbe5ec,#101c27))
 }
 .scene:has(>.workshop-slot){
-  align-self:center;width:min(100%,max(260px,calc((var(--page-height) - 88px) * var(--workshop-ratio) + 28px)))
+  align-self:center;width:min(100%,max(260px,calc((var(--page-height) - 18px) * var(--workshop-ratio))))
 }
+/* Keep the tape clear of the two machine status bars. */
+#threads-workshop::before{left:0;top:24%;rotate:87deg}
+#threads-workshop::after{left:100%;top:76%;rotate:93deg}
+.workshop-slot{aspect-ratio:var(--workshop-ratio)}
 .workshop-slot .workshop-close{display:none}
-.workshop-slot:empty{padding-top:var(--workshop-toolbar)}
-.workshop-slot:empty::after{content:"";display:block;aspect-ratio:var(--workshop-ratio)}
+.workshop-panel{position:relative;container-type:inline-size}
+.workshop-panel .clock-controls{
+  --inset:clamp(4px,1.5cqw,12px);
+  position:absolute;z-index:2;left:var(--inset);bottom:var(--inset);margin:0;gap:clamp(3px,1.2cqw,6px)
+}
+.workshop-panel .clock-controls button{
+  --size:clamp(26px,9cqw,36px);
+  min-width:var(--size);min-height:var(--size);padding:0
+}
+.workshop-viewer .clock-controls{right:var(--inset)}
+.workshop-viewer .workshop-close{margin-left:auto}
 .workshop-viewer[open]{display:grid;place-items:center;cursor:zoom-out}
 .workshop-viewer .workshop-panel{
-  position:relative;width:min(var(--viewer-width,96vw),calc((100dvh - var(--workshop-toolbar) - 24px) * var(--workshop-ratio)))
+  width:min(96vw,calc((100dvh - 24px) * var(--workshop-ratio)))
 }
 .workshop-viewer .workshop-stage{cursor:zoom-out;box-shadow:0 12px 48px #0007}
-/* Put the toolbar alongside the animation when the screen is wider than the scene. */
-@media(min-aspect-ratio:11/10){
-  #threads-workshop .workshop-viewer{--toolbar-position:absolute;--toolbar-direction:column;--viewer-width:calc(100vw - 116px);--workshop-toolbar:0px}
-}
-@media(min-aspect-ratio:19/10){
-  .workshop-viewer{--toolbar-position:absolute;--toolbar-direction:column;--viewer-width:calc(100vw - 116px);--workshop-toolbar:0px}
-}
-.workshop-viewer .clock-controls{
-  position:var(--toolbar-position,static);top:0;left:calc(100% + 10px);flex-direction:var(--toolbar-direction,row)
-}
 .workshop-stage :is(canvas,video){position:absolute;inset:0;display:block;width:100%;height:100%;background:none}
 
 
@@ -8536,26 +8540,23 @@ function setupWorkshopViewer(figure,stage){
   let closing=false;
   function zoom(from,to){
     const timing={duration:reduced.matches?0:260,easing:'cubic-bezier(.22,.7,.25,1)',fill:to?'forwards':'none'};
-    for(const layer of [shade,controls]){
-      const opacity=to?getComputedStyle(layer).opacity:0;
-      layer.getAnimations().forEach(a=>a.cancel());
-      layer.animate({opacity:[opacity,to?0:1]},timing);
-    }
-    stage.getAnimations().forEach(a=>a.cancel());
-    const base=stage.getBoundingClientRect();
+    const opacity=to?getComputedStyle(shade).opacity:0;
+    shade.getAnimations().forEach(a=>a.cancel());
+    shade.animate({opacity:[opacity,to?0:1]},timing);
+    panel.getAnimations().forEach(a=>a.cancel());
+    const base=panel.getBoundingClientRect();
     function transform(rect){
       const x=rect.left-base.left+(rect.width-base.width)/2;
       const y=rect.top-base.top+(rect.height-base.height)/2;
       return 'translate('+x+'px,'+y+'px) scale('+rect.width/base.width+')';
     }
-    return stage.animate({transform:[transform(from),transform(to||base)]},timing);
+    return panel.animate({transform:[transform(from),transform(to||base)]},timing);
   }
   async function dismiss(){
     if(closing||!viewer.open)return;
     closing=true;
-    const rect=slot.getBoundingClientRect(),height=rect.width/ratio;
-    await zoom(stage.getBoundingClientRect(),{left:rect.left,top:rect.bottom-height,width:rect.width,height}).finished;
-    for(const layer of [stage,controls,shade])layer.getAnimations().forEach(a=>a.cancel());
+    await zoom(panel.getBoundingClientRect(),slot.getBoundingClientRect()).finished;
+    for(const layer of [panel,shade])layer.getAnimations().forEach(a=>a.cancel());
     movePanel(slot);
     viewer.close();
     stage.setAttribute('aria-label',openLabel);
@@ -8564,8 +8565,7 @@ function setupWorkshopViewer(figure,stage){
   }
   stage.onclick=()=>{
     if(viewer.open)return dismiss();
-    const from=stage.getBoundingClientRect();
-    figure.style.setProperty('--workshop-toolbar',from.top-slot.getBoundingClientRect().top+'px');
+    const from=panel.getBoundingClientRect();
     movePanel(viewer);
     stage.setAttribute('aria-label',close.title);
     viewer.showModal();
@@ -8588,19 +8588,23 @@ for(const stage of document.querySelectorAll('.workshop-stage')){
         // Keep the same cycle available when WebGL 2 or the 3D module is unavailable.
         const video=document.createElement('video');
         video.loop=video.muted=video.playsInline=true;
-        const file=figure.id+'.mp4';
-        if(location.protocol==='file:'){
-          const local=document.createElement('source');
-          local.src='./assets/'+file;
-          video.append(local);
+        // The transparent recording lets the stage background follow the notebook theme.
+        for(const format of ['webm','mp4']){
+          const file=figure.id+'.'+format;
+          const published=document.createElement('source');
+          published.type=format==='webm'?'video/webm; codecs="vp9"':'video/mp4';
+          published.src='https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/'+file;
+          if(location.protocol==='file:'){
+            const local=published.cloneNode();
+            local.src='./assets/'+file;
+            video.append(local);
+          }
+          video.append(published);
         }
-        const published=document.createElement('source');
-        published.src='https://raw.githubusercontent.com/Zeyafix/itstep-pb-main-01-02/main/assets/'+file;
-        published.onerror=()=>{
+        video.lastElementChild.onerror=()=>{
           stage.textContent='Не удалось загрузить анимацию мастерской. Проверьте подключение к интернету.';
           figure.querySelectorAll('.clock-controls button:not(.workshop-close)').forEach(button=>button.disabled=true);
         };
-        video.append(published);
         stage.replaceChildren(video);
         return {
           play(){video.play().catch(error=>{if(error.name==='NotAllowedError'&&running)figure.querySelector('.toggle').click()})},
@@ -8629,7 +8633,9 @@ async function createWorkshop(screen3D,hud,mode){
   let seed = 472;
   const rand=()=> (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
   const renderer=new T.WebGLRenderer({canvas:screen3D,antialias:true,alpha:true,powerPreference:'high-performance'});
-  renderer.setSize(screen3D.width,screen3D.height,false);
+  // Keep camera framing and labels in the original coordinates at every resolution.
+  const ctx=hud.getContext('2d'),{width,height}=hud;
+  let labelScale;
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -9147,6 +9153,26 @@ async function createWorkshop(screen3D,hud,mode){
   }
   function player(draw){
    let last=0,frame=0,elapsed=0;
+   function resize(displayWidth){
+    if(!displayWidth)return;
+    const pixels=max(width,Math.round(displayWidth*devicePixelRatio));
+    const labels=max(1.65,min(2.7,900/displayWidth));
+    if(pixels===hud.width&&labels===labelScale)return;
+    labelScale=labels;
+    if(pixels!==hud.width){
+     hud.width=pixels;
+     hud.height=Math.round(pixels*height/width);
+     renderer.setSize(hud.width,hud.height,false);
+     ctx.setTransform(hud.width/width,0,0,hud.height/height,0,0);
+    }
+    draw(elapsed);
+   }
+   function watchDensity(){
+    matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change',()=>{
+     watchDensity();
+     resize(hud.clientWidth);
+    },{once:true});
+   }
    function tick(now){
     if(last){
      elapsed+=min(.1,(now-last)/1000);
@@ -9155,7 +9181,9 @@ async function createWorkshop(screen3D,hud,mode){
     last=now;
     frame=requestAnimationFrame(tick);
    }
-   draw(0);
+   resize(hud.clientWidth);
+   new ResizeObserver(([entry])=>resize(entry.contentRect.width)).observe(hud);
+   watchDensity();
    return {
     play(){frame=requestAnimationFrame(tick)},
     pause(){cancelAnimationFrame(frame);last=0},
@@ -9175,7 +9203,7 @@ async function createWorkshop(screen3D,hud,mode){
    camera.lookAt(centre);
    Object.assign(camera,{left:-half,right:half,top:lane,bottom:-lane});
    camera.updateProjectionMatrix();camera.updateMatrixWorld();
-   const c=hud.getContext('2d');
+   const c=ctx;
    const floorTex=texture(1840,800,(g,w,h)=>{
     g.fillStyle='#929da6';g.fillRect(0,0,w,h);
     for(let i=0;i<w;i+=160)for(let j=0;j<h;j+=160){
@@ -9456,7 +9484,7 @@ async function createWorkshop(screen3D,hud,mode){
    function draw(sec){
     const time=sec%60;
     for(const update of updates)update(time);
-    c.clearRect(0,0,hud.width,hud.height);
+    c.clearRect(0,0,width,height);
     lines.forEach((run,index)=>headsUp(run(time),index));
     renderShop();
    }
@@ -10126,18 +10154,10 @@ async function createWorkshop(screen3D,hud,mode){
   const target=vec(0,1.45,0),yaw=parallel?.182:.341,pitch=parallel?.702:.574;
   camera.position.set(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)).multiplyScalar(23).add(target);
   camera.lookAt(target);camera.updateMatrixWorld();
-  const ctx=hud.getContext('2d'),{width,height}=hud;
   const scale=parallel?max(16.55/width,11.21/height):max(16.88/width,11.02/height);
   const w=width*scale*.5,h=height*scale*.5;
   Object.assign(camera,{left:-w,right:w,top:h+.4,bottom:-h+.4});
   camera.updateProjectionMatrix();
-  // Keep the action and progress legible even on a narrow notebook page.
-  let labelScale=max(1.65,min(2.7,900/hud.clientWidth));
-  new ResizeObserver(([{contentRect}])=>{
-    if(!contentRect.width)return;
-    labelScale=max(1.65,min(2.7,900/contentRect.width));
-    overlay(status);
-  }).observe(hud);
   function overlay(status){
    if(parallel)return crewOverlay(status);
    const [title,f]=status;
@@ -10223,8 +10243,9 @@ async function createWorkshop(screen3D,hud,mode){
    }
    c.restore();
   }
-  let time=0,status;
+  let time=0;
   function draw(sec){
+   let status;
    time=((sec%total)+total)%total;
    for(const fn of updates)fn(time);
    if(parallel){
