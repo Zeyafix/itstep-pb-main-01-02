@@ -76,15 +76,17 @@
 .coolant-key span{display:flex;align-items:center;gap:6px}
 .coolant-key span::before{content:"";width:18px;height:5px;border-radius:4px;background:#138de8}
 .coolant-key span+span::before{background:#ef653c}
-.model-actions{gap:6px}
-.drive-views,.part-views{display:flex;gap:inherit;margin-inline:5px}
+.model-actions{gap:10px min(3vw,18px)}
+.drive-views,.part-views,.viewer-actions{display:flex}
+.viewer-actions{gap:6px}
 .model-actions button{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:7px}
+.model-actions [data-view]:not(:first-child){border-top-left-radius:0;border-bottom-left-radius:0;border-left:0}
+.model-actions [data-view]:not(:last-child){border-top-right-radius:0;border-bottom-right-radius:0}
 .model-actions svg{width:20px;height:20px}
 .model-actions button:disabled{opacity:.45;cursor:default}
-.model-actions button:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
-@media(max-width:420px){.model-actions{gap:3px}.model-actions button{width:34px}.drive-views,.part-views{margin-inline:0}}
+.model-actions button:focus-visible{z-index:1;outline:2px solid var(--pen);outline-offset:2px}
+@media(max-width:420px){.model-actions button{width:34px}}
 .model-actions button[aria-pressed=true]{color:var(--paper);background:var(--pen)}
-.model-actions button:last-child{font-weight:600}
 .model-zoom{position:fixed;inset:0;padding:0;border:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;color:var(--ink);background:none;overscroll-behavior:contain}
 .model-zoom[open]{display:grid;place-items:center}
 .model-zoom::backdrop{background:none}
@@ -102,6 +104,7 @@
   .model-panel .model-stage{display:grid;grid-template-columns:minmax(0,1fr) 160px;align-items:center}
   .model-panel canvas{grid-column:1;grid-row:1/4;max-height:86dvh;object-fit:contain}
   .model-panel .tools,.model-panel .variants{grid-column:2;margin:2px}
+  .model-panel .part-views{flex-basis:100%;justify-content:center}
   .model-panel .model-stage:has(.drive-views){display:flow-root}
   .model-panel .model-stage:has(.drive-views) canvas{max-height:calc(100dvh - 72px)}
   .model-panel .model-stage:has(.drive-views) .variants + canvas{max-height:calc(100dvh - 124px)}
@@ -1752,7 +1755,7 @@
       <hr>
       <h3 id="show-cooling-air">Воздушное охлаждение</h3>
       <figure class="model" data-part="small">
-        <div class="variants"><button type="button" data-part="small" aria-pressed="true">Компактный кулер</button><button type="button" data-part="tower" aria-pressed="false">Башенный кулер</button></div>
+        <div class="variants" role="group" aria-label="Тип кулера"><button type="button" data-part="small" aria-pressed="true">Компактный кулер</button><button type="button" data-part="tower" aria-pressed="false">Башенный кулер</button></div>
         <canvas data-view="solid" width="1080" height="640" tabindex="0" aria-label="Компактный кулер. Вращайте модель мышью или стрелками клавиатуры"></canvas>
       </figure>
       <p>Для воздушного охлаждения процессора используется <strong>кулер (Cooler)</strong>, который в простейшем виде состоит из двух основных компонентов.</p>
@@ -2245,7 +2248,7 @@
       <hr>
       <h3 id="show-storage-ssd">SSD</h3>
       <figure class="model" data-part="sata">
-        <div class="variants"><button type="button" data-part="sata" aria-pressed="true">2,5″ SATA SSD</button><button type="button" data-part="nvme" aria-pressed="false">M.2 NVMe SSD</button></div>
+        <div class="variants" role="group" aria-label="Тип SSD"><button type="button" data-part="sata" aria-pressed="true">2,5″ SATA SSD</button><button type="button" data-part="nvme" aria-pressed="false">M.2 NVMe SSD</button></div>
         <canvas data-view="solid" width="1080" height="640" tabindex="0" aria-label="2,5″ SATA SSD. Вращайте модель мышью или стрелками клавиатуры"></canvas>
         <div class="drive-views" role="group" aria-label="Вид SSD">
           <button type="button" data-view="solid" data-icon="drive" title="В сборе" aria-pressed="true"></button>
@@ -7545,22 +7548,23 @@ const parts={
     reach:42,drift:[0,0,0],
     moves:{front:[0,0,42],pcb:[0,0,0],back:[0,0,-42]}
   },
+  // Frame the removed cover while keeping the orbit centred on the drive.
   nvme:{
-    flat:true,pivot:[0,0,0],distance:290,height:65,splitHeight:77,openHeight:87,
-    lift:1,slide:[0,34,7],reach:18,drift:[0,0,0],shadows:[[0,-1.5,0,124,125],[0,-1.5,0,103,108]],
-    views:{solid:[.77,.48],inside:[1.07,.19],explode:[.37,.24]},
+    flat:true,pivot:[0,0,0],distance:290,height:65,splitHeight:77,openHeight:112,
+    lift:1,slide:[0,31,7],reach:18,drift:[0,0,0],shadows:[[0,-1.5,0,124,125],[0,-1.5,0,103,108]],
+    views:{solid:[.77,.48],inside:[1.07,.135],explode:[.37,.24]},
     moves:{board:[0,0,-16],pad:[0,0,0],sink:[0,0,16]}
   },
   sata:{
-    flat:true,pivot:[0,0,0],distance:450,height:123,splitHeight:165,openHeight:154,
+    flat:true,pivot:[0,0,0],distance:450,height:123,splitHeight:165,openHeight:202,
     lift:1,slide:[112,0,13],reach:42,drift:[0,0,0],shadows:[[0,-5,0,158,338],[0,-5,0,158,338]],
-    views:{solid:[.835,.54],inside:[1.12,.15],explode:[.32,.29]},
+    views:{solid:[.835,.54],inside:[1.06,.32],explode:[.32,.29]},
     moves:{base:[0,0,-42],board:[0,0,0],lid:[0,0,42]}
   },
   hdd:{
-    flat:true,pivot:[0,0,0],distance:475,height:170,splitHeight:258,lift:1,slide:[165,0,16],openHeight:228,
+    flat:true,pivot:[0,0,0],distance:475,height:170,splitHeight:258,lift:1,slide:[165,0,16],openHeight:300,
     splitOffset:[7,0,0],shadows:[[0,-14,0,287,425],[0,-14,0,255,400]],reach:74,drift:[0,0,0],
-    views:{inside:[.908,-.18],solid:[.8,-.48],explode:[.36,-.45],board:[-1.22,-.12]},
+    views:{inside:[.91,.36],solid:[.8,-.48],explode:[.36,-.45],board:[-1.22,-.12]},
     moves:{base:[0,0,-41],lid:[0,0,67],pcb:[0,0,-72],lower:[0,0,-13],upper:[0,0,8],
            hub:[0,0,34],heads:[27,0,17],yoke:[27,0,36],flex:[27,0,4]}
   },
@@ -7664,7 +7668,7 @@ function annotate(ctx,points,opacity,id){
     ctx.globalAlpha=opacity*p.opacity;
     const outer=right?left+width:left;
     let elbow=right?left:left+width;
-    if(cpu||cooler){
+    if((cpu||cooler)&&!(id==='hdd'&&canvas.lift>.5)){
       const run=Math.abs(row-y);
       elbow=right?Math.min(elbow,x+run):Math.max(elbow,x-run);
     }
@@ -7763,10 +7767,6 @@ for(const figure of hardware){
     function assemblyCenter(point){
       point.set(0,0,0);
       if(spec.splitOffset)point.set(...spec.splitOffset).multiplyScalar(spread);
-      if(spec.slide){
-        point.x+=spec.slide[0]*canvas.lift/2;
-        point.y+=spec.slide[1]*canvas.lift/2;
-      }
       if(pcbView)point.addScaledVector(new api.T.Vector3(...pcbView.center),canvas.boardFocus);
       return point;
     }
@@ -7935,11 +7935,8 @@ for(const figure of hardware){
     const button=tool(document.createElement('button'),title,key);
     button.type='button';
     button.onclick=handler;
-    actions.append(button);
     return button;
   }
-  control('Исходный вид','cube',reset);
-  const names=control('Подписи','label');
   let views=stage.querySelector('.drive-views');
   const fullTitle=canvas.getAttribute('aria-label').split('. Вращайте')[0];
   if(!views&&canvas.dataset.view){
@@ -7960,12 +7957,17 @@ for(const figure of hardware){
     addView('explode','В разборе','split');
     if(pcbView)addView('board','Плата','pcb');
   }
-  if(views){
-    for(const button of views.querySelectorAll('button'))tool(button,button.title,button.dataset.icon);
-    actions.append(views);
-  }
+  const viewButtons=views?.querySelectorAll('button')??[];
+  for(const button of viewButtons)tool(button,button.title,button.dataset.icon);
   const split=views?.querySelector('[data-view="explode"]')??control('Разобрать','split');
+  const names=control('Подписи','label');
   const expand=control('Рассмотреть','expand');
+  const viewerActions=document.createElement('div');
+  viewerActions.className='viewer-actions';
+  viewerActions.setAttribute('role','group');
+  viewerActions.setAttribute('aria-label','Управление просмотром');
+  viewerActions.append(control('Исходный вид','cube',reset),expand);
+  actions.append(views??split,names,viewerActions);
   names.ariaPressed='true';split.ariaPressed='false';
   function setSplit(separated){
     split.ariaPressed=String(separated);
@@ -7973,7 +7975,7 @@ for(const figure of hardware){
     startTransition();
   }
   if(views){
-    for(const button of views.querySelectorAll('button'))button.onclick=()=>{
+    for(const button of viewButtons)button.onclick=()=>{
       canvas.dataset.view=button.dataset.view;
       if(pcbView){
         canvas.boardOnly=button.dataset.view==='board';
@@ -7981,7 +7983,7 @@ for(const figure of hardware){
         canvas.setAttribute('aria-label',title+'. Вращайте модель мышью или стрелками клавиатуры');
         if(viewer.open)viewer.setAttribute('aria-label',title);
       }
-      for(const b of views.querySelectorAll('button'))b.ariaPressed=String(b===button);
+      for(const b of viewButtons)b.ariaPressed=String(b===button);
       startTransition();
       reset();
     };
