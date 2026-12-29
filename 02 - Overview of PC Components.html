@@ -2792,16 +2792,6 @@ figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#p
         <h3><span>Определение</span></h3>
         <p><strong>DDR (Double Data Rate)</strong> — технология, которая позволяет оперативной памяти передавать данные <strong>дважды за один такт</strong>.</p>
       </aside>
-      <p>Представим маятник, который качается из стороны в сторону. За <strong>один такт</strong> примем полный цикл его движения — от крайнего левого положения до крайнего правого и обратно.</p>
-      <p>А теперь представим, что при каждом движении маятника мы можем передавать данные.</p>
-      <figure class="scene" data-scene="ddr">
-        <canvas width="1200" height="640" role="img" aria-label="Передача данных за один такт"></canvas>
-      </figure>
-      <ul>
-        <li><strong>SDR (Single Data Rate)</strong> — данные передаются только при движении маятника вправо.</li>
-        <li><strong>DDR (Double Data Rate)</strong> — данные передаются как при движении маятника вправо, так и при движении влево.</li>
-      </ul>
-      <p>Таким образом, при одинаковой тактовой частоте DDR позволяет передавать <strong>в два раза больше данных</strong> за то же время.</p>
       <p>Со временем технология совершенствовалась. Увеличивалась скорость передачи данных, снижалось энергопотребление и рос максимально поддерживаемый объём памяти.</p>
       <div class="table-wrap">
         <table aria-label="Поколение DDR — Поколение">
@@ -11110,8 +11100,8 @@ const clamp=x=>max(0,min(1,x));
 const smooth=x=>clamp(x)**2*(3-2*clamp(x));
 const mix=(a,b,t)=>a+(b-a)*t;
 const times=(n,fn)=>{for(let i=0;i<n;i++)fn(i)};
-const blue='#307ab1',mint='#239880',red='#e96743',gold='#e6a033',steel='#8c9fae',navy='#263e55';
-const durations={ddr:6,magnet:8,write:16,read:8,tracks:8};
+const blue='#307ab1',red='#e96743',gold='#e6a033',steel='#8c9fae',navy='#263e55';
+const durations={magnet:8,write:16,read:8,tracks:8};
 function illustration(figure){
   const canvas=figure.querySelector('canvas'),g=canvas.getContext('2d');
   const kind=figure.dataset.scene,duration=durations[kind];
@@ -11180,28 +11170,6 @@ function illustration(figure){
   function fade(alpha,draw){
     if(alpha<=0)return;
     g.save();g.globalAlpha*=alpha;draw();g.restore();
-  }
-  function pendulums(t){
-    times(2,i=>{
-      const x=150+300*i,half=floor(t*4),progress=t*4-half;
-      const a=-.87*cos((t*2%1)*tau);
-      label(i?'DDR':'SDR',x,28,26,pen);
-      arc(x,66,123,.7,PI-.7,2,line);
-      stroke(steel,5,[x,66],[x+123*sin(a),66+123*cos(a)]);
-      spot(x,66,7,ink);spot(x+123*sin(a),66+123*cos(a),16,i?mint:blue);
-      stroke(line,3,[x-100,224],[x+100,224]);
-      // A pulse crosses on the forward swing and, for DDR, the return swing.
-      if(i||half%2===0){
-        const k=half%2?1-smooth(progress):smooth(progress);
-        fade(windowAt(progress,0,.13,.87,1),()=>{
-          rect(x-112+200*k,211,24,26,i?mint:blue,5);
-          label('1',x-100+200*k,224,16,'white');
-        });
-      }
-      arrow(x-73,266,x+73,blue);
-      if(i)arrow(x+73,291,x-73,mint);
-    });
-    stroke(line,2,[300,12],[300,308]);
   }
   function disk(t){
     const bits=[1,0,1,1,0,0,1,0];
@@ -11310,11 +11278,10 @@ function illustration(figure){
     });
   }
 
-  const render={ddr:pendulums,read:disk,write:disk,magnet:disk,tracks:disk}[kind];
   function draw(){
     const t=elapsed/duration;
     g.clearRect(0,0,600,320);
-    g.save();render(t);g.restore();
+    g.save();disk(t);g.restore();
   }
   function palette(){
     const style=getComputedStyle(figure);
