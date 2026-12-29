@@ -122,7 +122,7 @@
 .drawing text{font:700 23px var(--hand);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:2px;stroke-linejoin:round}
 .badges div{filter:url(#graphite);background-image:repeating-linear-gradient(-38deg,transparent 0 3px,#1d2b3833 3px 3.8px),linear-gradient(130deg,#fff9,transparent 45%,#0001 60%,#fff6)}
 .scene[data-scene] canvas{filter:url(#graphite)}
-figure:has(>.workshop-slot,>#cpu-heat,>#tower-cooler,>#pixel-lab){padding:0;border-radius:8px}
+figure:has(>.workshop-slot,>#cpu-ticks,>#cpu-heat,>#tower-cooler,>#pixel-lab){padding:0;border-radius:8px}
 .workshop-stage{
   display:block;width:100%;cursor:zoom-in;
   position:relative;aspect-ratio:var(--workshop-ratio);overflow:hidden;border-radius:8px;
@@ -1363,41 +1363,201 @@ figure:has(>.workshop-slot,>#cpu-heat,>#tower-cooler,>#pixel-lab){padding:0;bord
         <li>Выполнение одной инструкции может занимать несколько тактов.</li>
         <li>Несколько инструкций могут выполняться параллельно, находясь на разных этапах выполнения.</li>
       </ul>
-      <figure aria-label="Такт"><div class="processor-lab"><template><div class="lab-body"><div id="cycle">
-      <div class="line tick-unit">
-      <span class="muted">В модели</span>
-      <span class="inline">1 такт = 100 мс = <span data-icon="eye" aria-label="одно моргание"></span></span>
-      </div>
-      <figure class="sheet">
-      <div class="line model-title">
-      <strong>Средний балл <span id="average"></span></strong>
-      <div class="clock-controls">
-      <button id="resetClock" aria-label="В начало" title="В начало" data-icon="restart"></button>
-      <button id="toggleClock"></button>
-      <button id="singleTick" title="Выполнить следующий такт" aria-label="Выполнить следующий такт" data-icon="step"></button>
-      </div>
-      </div>
-      <div id="scores" role="group" aria-label="Оценки"></div>
-      <div class="desk">
-      <div class="dial">
-      <svg viewBox="0 0 144 144" aria-hidden="true">
-      <circle cx="72" cy="72" r="63" fill="var(--paper)" stroke="var(--line)" stroke-width="6"/>
-      <circle id="sweep" cx="72" cy="72" r="63" fill="none" stroke="var(--pen)" stroke-width="6" transform="rotate(-90 72 72)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
-      <g id="dialTicks" stroke="var(--quiet)" stroke-linecap="round"></g>
-      <g id="hand" stroke="var(--pen)" stroke-width="4" stroke-linecap="round"><path d="M72 81V25"/><circle cx="72" cy="72" r="4" fill="var(--paper)"/></g>
-      </svg>
-      <div id="tickLabel"></div>
-      <small id="tickTime"></small>
-      </div>
-      <div id="operations"></div>
-      </div>
-      <div id="pipeline">
-      <div class="tickRow" id="ticks" role="group" aria-label="Выберите такт"></div>
-      <div class="tickRow" id="jobs" aria-hidden="true"></div>
-      </div>
-      <div class="tickRow" id="tickBlinks" aria-hidden="true"></div>
+      <figure aria-label="Такты и инструкции процессора">
+        <div class="processor-lab" id="cpu-ticks">
+          <template>
+            <style>
+              :host{
+                display:block;container-type:inline-size;overflow:hidden;border-radius:8px;color-scheme:inherit;
+                --mint:light-dark(#00695e,#53e5d3);--amber:light-dark(#9f4606,#ffbc72);--text:light-dark(#152f40,#f3f7ff);
+                --panel:light-dark(#f9fcff,#0a111e);--rim:light-dark(#879db4,#354256);
+                --separator:light-dark(#b5c5d5,#283649);--socket:light-dark(#becddd,#0a111c);
+                --selected:light-dark(#cbf5ec,#12383c);--trace:light-dark(#8399b3,#36485d);
+                --etched:light-dark(#48607a,#b6c6d9);--inset:light-dark(#fcfdff,#09121f);
+                --surface:light-dark(#f7f9fc,#090e18);background:var(--surface);color:var(--text);font:normal 15px/1.25 "Segoe UI",Arial,sans-serif;
+                font-variant-numeric:tabular-nums;letter-spacing:-.015em;overflow-wrap:normal
+              }
+              *{box-sizing:border-box}
+              .simulation{display:grid;gap:clamp(14px,3cqi,32px);padding:clamp(14px,2.5cqi,32px) 2.5%}
+              button,.controls{display:flex;align-items:center}
+              .icon{display:block;width:1.38em;height:1.38em;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+              button{border:0;color:inherit;background:transparent;font:inherit;letter-spacing:inherit;cursor:pointer;touch-action:manipulation}
+              button{padding:0;border-radius:11px;min-width:42px;min-height:42px;justify-content:center;gap:.56em}
+              button:hover{background:light-dark(#16335614,#ffffff10);color:var(--text)}
+              :focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+              button:disabled{opacity:.35;cursor:default}
+              [hidden]{display:none!important}
+              #board{width:100%;display:block;overflow:visible}
+              #shadow feDropShadow{flood-color:light-dark(#29436150,#000c)}
+              #board .packet{stroke:light-dark(#fffbdf,#fff)}
+              #micro rect{fill:light-dark(#2c547c,#adcffa)}
+              .boardWrap{position:relative;isolation:isolate}
+              .board-glow{position:absolute;inset:-6% -2.6%;z-index:-1;background:radial-gradient(ellipse closest-side,light-dark(#d4e2ef,#162840) 0%,light-dark(#e8eff6,#111e31) 65%,transparent 118%)}
+              #board text{fill:var(--text);font-size:22px;font-weight:560;letter-spacing:-.65px}
+              #board .mono{font-family:Consolas,"Courier New",monospace;font-weight:600;font-size:24px;letter-spacing:.2px}
+              #board .chipTitle{font-weight:620;font-size:25px;letter-spacing:-.85px}
+              #board .stageName{font-size:21px}
+              #board .stage{color:light-dark(#506680,#8da4c1)}
+              #board .stage.on{color:var(--mint)}
+              .stage .light,.stage .illum,.instruction .selected,.instruction .check,.reg .write{opacity:0}
+              .stage.on .light,.stage.on .illum,.instruction.on .selected,.instruction.done .check,.reg.changed .write{opacity:1}
+              #board .instruction text{fill:light-dark(#344960,#c3cede)}
+              #board .instruction.on text,#board .stage.on text,#board .mint{fill:var(--mint)}
+              #board .stage .value{fill:light-dark(#52657d,#74869e);font-size:22px}
+              #board .stage.past .value{fill:light-dark(#243a51,#e0eaf6)}
+              #board .regNum{font-size:32px;font-weight:580;fill:var(--amber)}
+              #board .regName{font-size:24px;fill:light-dark(#415973,#bdcbdf)}
+              #board .bits{font-size:19px;letter-spacing:3.7px;fill:light-dark(#53677f,#8193ac);font-weight:500}
+              #board .one{fill:var(--amber)}
+              .clock{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.4cqi;align-items:center;font-size:clamp(12px,1.6cqi,18px);--cell:clamp(29px,4cqi,48px);--bar:clamp(42px,6.2cqi,72px);--space:5px}
+              .axis{display:grid;gap:var(--space);color:light-dark(#3e546c,#bbc9dc);font-weight:550}
+              .axis span{display:flex;align-items:center;height:var(--cell)}
+              .axis span+span{height:var(--bar)}
+              .timeline{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:var(--space) 0}
+              .tick,.group{min-width:0;min-height:0;position:relative;margin-inline:1.5px;isolation:isolate}
+              .tick{height:var(--cell);border-radius:.3em;background:light-dark(#e3ebf4,#1a2638);font-size:.95em;font-weight:550;color:light-dark(#394f68,#a4b5ce);overflow:hidden}
+              .tick.past{background:light-dark(#cfebe6,#163739);color:light-dark(#126256,#7ad8ca)}
+              .tick.current{background:light-dark(#007767,#47d4c1);color:light-dark(#ffffff,#041b20);font-weight:720;box-shadow:0 0 12px light-dark(#00695e20,#53e5d32b)}
+              .tick.current:before{content:"";position:absolute;inset:0;background:light-dark(#005a51,#93ffed);transform-origin:left;transform:scaleX(var(--progress,0));z-index:-1}
+              .tick:hover{background:light-dark(#c4d5eb,#f4faff);color:light-dark(#122639,#102029)}
+              .group{grid-column:span var(--size);grid-row:2;flex-direction:column;gap:.16em;color:light-dark(#304660,#bfccde);white-space:nowrap;background:light-dark(#ecf1f7,#121b2a);box-shadow:inset 0 0 0 1px light-dark(#bfcddd,#2b394d);border-radius:.42em;height:var(--bar)}
+              .group strong{font:600 1.08em Consolas,"Courier New",monospace}
+              .group small{font-size:.85em;color:light-dark(#4a5f75,#afbed3);font-weight:480}
+              .group.active{color:var(--mint);background:light-dark(#d6f5ed,#103032);box-shadow:inset 0 0 0 1.5px light-dark(#008677,#47cbbb)}
+              .group.active small{color:light-dark(#0b5e51,#bbede5)}
+              .group.finished{background:light-dark(#e1efed,#10262c);color:light-dark(#34655f,#96d3c9)}
+              .group:hover{background:light-dark(#dae5f3,#293a51)}
+              .group.active:hover{background:light-dark(#bdece3,#174044)}
+              .controls{margin:auto;justify-content:center;gap:clamp(6px,1.4cqi,14px)}
+              .controls button{
+                width:44px;height:44px;border-radius:11px;font-size:16px;
+                background:light-dark(#e3ebf4,#1a2638);box-shadow:inset 0 0 0 1px light-dark(#c9d6e5,#34455c)
+              }
+              .controls button:enabled:hover{background:light-dark(#d2dfed,#2b3b53)}
+              .controls .icon{width:22px;height:22px}
+              #toggle{background:var(--mint);color:light-dark(#fff,#08191a);box-shadow:none}
+              #toggle:enabled:hover{background:light-dark(#005347,#89ffec)}
+              #toggle .icon{stroke:none;fill:currentColor}
+              #step .icon{width:20px;height:20px}
+              dialog{
+                position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;
+                max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;
+                color:inherit;background:transparent;font:inherit
+              }
+              dialog[open]{display:flex}
+              dialog::backdrop{background:transparent}
+              .shade{position:fixed;inset:0;background:rgb(9 13 21 / 82%);backdrop-filter:blur(4px);cursor:zoom-out}
+              .focus-panel{
+                --panel-shadow:0 16px 60px #0006;
+                position:relative;container-type:inline-size;flex:none;margin:auto;
+                width:min(96vw,1700px,max(700px,190dvh - 180px));border-radius:14px;overflow:hidden;
+                background:var(--surface);box-shadow:var(--panel-shadow)
+              }
+              dialog.moving{overflow:clip}
+              .moving .focus-panel{overflow:visible;background:transparent;box-shadow:none}
+              .moving .surface{position:absolute;inset:0;background:var(--surface);border-radius:inherit;box-shadow:var(--panel-shadow)}
+              .moving .simulation{position:relative}
+              .moving .controls{z-index:1}
+              .moving .clock,.moving .axis span{position:relative}
+              .timeline,.axis{grid-auto-rows:var(--cell) var(--bar);align-items:start}
+              @media(max-height:520px) and (orientation:landscape){
+                .focus-panel{width:97vw}
+                .focus-panel .simulation{padding-block:6px;gap:7px}
+                .focus-panel .clock{--cell:24px;--bar:38px;--space:3px}
+                .focus-panel .boardWrap{width:min(100%,max(450px,330dvh - 499px));margin:auto}
+                .focus-panel .timeline{grid-template-columns:repeat(var(--columns),minmax(0,1fr))}
+                .focus-panel .tick{grid-row:1;font-size:11px}
+                .focus-panel .group{grid-row:2;font-size:clamp(9px,1.65cqi,13px)}
+              }
+              @container(max-width:820px){
+                .axis{display:none}
+                .clock{grid-template-columns:minmax(0,1fr)}
+                .tick,.group{margin-inline:1px}
+              }
+              @container(max-width:690px){
+                .simulation{gap:clamp(10px,2.2cqi,14px);padding-block:14px}
+                .boardWrap{width:min(100%,max(280px,100svh - 390px));margin-inline:auto}
+                .timeline{grid-template-columns:repeat(var(--compact),minmax(0,1fr))}
+                .tick,.group{grid-row:var(--line)}
+                .clock{font-size:clamp(10px,3.1cqi,14px);--cell:clamp(24px,7cqi,33px);--bar:clamp(37px,11cqi,47px);--space:4px}
+                .group strong{font-size:1em}
+                .group small{font-size:.94em}
+                .board-glow{inset:-2% -2.6%}
+              }
+              @container(max-width:340px){
+                .simulation{padding-block:10px}
+                .clock{--cell:22px;--bar:34px;--space:3px}
+                .tick,.group{margin-inline:.5px}
+                .group strong{font-size:.94em}
+              }
+            </style>
+            <div class="simulation">
+              <div class="boardWrap">
+              <div class="board-glow" aria-hidden="true"></div>
+              <svg id="board" viewBox="0 0 1400 424" role="img" aria-label="Память с программой и процессор с тремя этапами работы и регистрами A и B">
+              <defs>
+               <linearGradient id="ceramic" x2=".24" y2="1">
+                <stop stop-color="light-dark(#ffffff,#334257)"/><stop offset=".11" stop-color="light-dark(#f1f5fa,#243145)"/><stop offset=".7" stop-color="light-dark(#dee7f1,#182334)"/><stop offset="1" stop-color="light-dark(#ccd8e7,#131d2d)"/>
+               </linearGradient>
+               <linearGradient id="steel" x2=".9" y2=".38">
+                <stop stop-color="#6b819b"/><stop offset=".1" stop-color="#28364a"/><stop offset=".33" stop-color="#4b607a"/><stop offset=".5" stop-color="#9bafc8"/><stop offset=".69" stop-color="#2c3d54"/><stop offset=".87" stop-color="#5e748d"/><stop offset="1" stop-color="#263449"/>
+               </linearGradient>
+               <linearGradient id="gold" x2="0" y2="1">
+                <stop stop-color="#73502d"/><stop offset=".13" stop-color="#dfb578"/><stop offset=".25" stop-color="#ffe4ac"/><stop offset=".39" stop-color="#c49454"/><stop offset=".7" stop-color="#795531"/><stop offset=".89" stop-color="#be935b"/><stop offset="1" stop-color="#55391d"/>
+               </linearGradient>
+               <linearGradient id="die" x2="0" y2="1"><stop stop-color="light-dark(#ffffff,#233247)"/><stop offset="1" stop-color="light-dark(#e8eff8,#121b2b)"/></linearGradient>
+               <linearGradient id="active" x2=".3" y2="1"><stop stop-color="light-dark(#e1fff7,#184448)"/><stop offset="1" stop-color="light-dark(#baece4,#0d282f)"/></linearGradient>
+               <radialGradient id="halo"><stop stop-color="#43ffe7" stop-opacity=".2"/><stop offset="1" stop-color="#43ffe7" stop-opacity="0"/></radialGradient>
+               <radialGradient id="screw" cx=".35" cy=".24"><stop stop-color="#a1b1c2"/><stop offset="1" stop-color="#435268"/></radialGradient>
+               <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".08" stop-color="white"/><stop offset=".92" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+               <linearGradient id="fadeV" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/><stop offset=".18" stop-color="white"/><stop offset=".82" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+               <mask id="edges"><rect x="-50" y="-45" width="1500" height="516" fill="url(#fade)"/></mask>
+               <mask id="ends"><rect x="-50" y="-45" width="1500" height="516" fill="url(#fadeV)"/></mask>
+               <pattern id="micro" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#adcffa" opacity=".052"/></pattern>
+               <pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.1" fill="#86a5ce" opacity=".15"/></pattern>
+               <pattern id="pins" width="15" height="20" patternUnits="userSpaceOnUse"><rect x="2" width="10" height="20" rx="2" fill="light-dark(#8b785b,#03070e)"/><rect x="3" width="8" height="18" rx="1" fill="url(#gold)"/><path d="M4 2v14" stroke="#ffe7ab" opacity=".3"/></pattern>
+               <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
+               <filter id="shadow" x="-12%" y="-15%" width="124%" height="140%"><feDropShadow dx="0" dy="9" stdDeviation="10"/></filter>
+               <g id="bolt">
+                <circle r="8" fill="#070e19" stroke="#49586d"/>
+                <circle r="5.5" fill="url(#screw)" stroke="#647184"/>
+                <path d="M-3 0H3M0 -3V3" stroke="#1b2536" stroke-width="2" stroke-linecap="round"/>
+               </g>
+               <g id="via"><circle r="3.4" fill="#0c1522" stroke="#44566a" stroke-width="1.7"/><circle r="1" fill="#745b3b"/></g>
+               <g id="cap"><rect x="-10" y="-4" width="20" height="10" rx="2" fill="#050b14"/><rect x="-9" y="-4" width="18" height="8" rx="1" fill="url(#steel)"/><rect x="-5" y="-4" width="10" height="8" fill="#283649"/><path d="M-5 -3h10" stroke="#526279"/></g>
+              </defs>
+              <g id="traces" mask="url(#edges)"></g>
+              <g id="memory"></g>
+              <g id="socket"></g>
+              <g id="bus"></g>
+              <g id="logic"></g>
+              <g id="registers"></g>
+              <g id="signals" fill="none" stroke-linecap="round"></g>
+              </svg>
+              </div>
+              <section class="clock" aria-label="Такты и длительность инструкций в учебной модели">
+               <div class="axis"><span>Такты</span><span>Инструкции</span></div>
+               <div class="timeline" id="tick-timeline"></div>
+              </section>
+              <div class="controls" role="group" aria-label="Управление моделью">
+               <button type="button" id="restart" title="Заново (R)" aria-label="Заново"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1.5 7.4"/></svg></button>
+               <button type="button" id="toggle" title="Старт (пробел)" aria-label="Старт">
+                <svg class="icon" id="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.7Q6 2.6 8 3.7L21 11Q22.8 12 21 13L8 20.3Q6 21.4 6 19.3Z"/></svg>
+                <svg class="icon" id="pause" viewBox="0 0 24 24" aria-hidden="true" hidden><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>
+               </button>
+               <button type="button" id="step" title="Следующий такт (→)" aria-label="Следующий такт"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5 15 12 4.5 19Z" fill="currentColor" stroke-width="2.1"/><path d="M19.5 5v14" stroke-width="2.9"/></svg></button>
+               <button type="button" id="focus" title="Рассмотреть" aria-label="Рассмотреть" aria-haspopup="dialog" aria-expanded="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+               </button>
+              </div>
+            </div>
+            <dialog aria-label="Такты и инструкции процессора">
+              <div class="shade"></div>
+              <div class="focus-panel"><div class="surface"></div></div>
+            </dialog>
+          </template>
+        </div>
       </figure>
-      </div></div></template></div></figure>
       <aside class="note definition">
         <h3><span>Определение</span></h3>
         <p><strong>Тактовая частота</strong> — это количество тактов, происходящих за одну секунду.</p>
@@ -10636,50 +10796,6 @@ nav button{min-height:44px}
 .line{gap:10px;flex-wrap:wrap}
 .readout{margin-bottom:15px}
 ${document.getElementById('clock-controls-style').textContent}
-#average{color:var(--green);margin-left:6px}
-#scores{position:relative;height:158px;margin-top:12px;font-size:15px;font-weight:600}
-#scores svg{display:block;width:100%;height:100%;fill:none}
-#scores path{stroke:var(--line);stroke-width:1.5;vector-effect:non-scaling-stroke}
-#scores path.ready{stroke:var(--green)}
-#scores path.working{stroke:var(--pen);stroke-width:2.2}
-.score{position:absolute;transform:translate(-50%,-50%);line-height:20px;white-space:nowrap}
-.score.sum{color:var(--green)}
-.score.waiting{color:var(--quiet);opacity:.55}
-.score.operand{color:var(--pen);background:var(--tint);border-radius:4px;padding-inline:3px}
-.score.fresh{color:var(--ink);border-bottom:2px solid var(--green)}
-.desk{display:grid;grid-template-columns:minmax(108px,1fr) 3fr;align-items:center;gap:22px;margin:12px 0 18px}
-.dial{text-align:center}
-.dial svg{display:block;margin:0 auto 6px;width:100%;height:108px;overflow:visible}
-#tickLabel{font-size:14px;font-weight:600}
-#operations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;font-size:clamp(17px,3cqi,22px);font-weight:600}
-.equation:only-child{grid-column:1/-1}
-.equation{flex:1;position:relative;overflow:hidden;background:var(--paper);border:1px solid var(--line);padding:12px 4px;text-align:center;border-radius:6px;white-space:nowrap}
-.equation strong{color:var(--green)}
-.equation:after{content:'';position:absolute;bottom:0;left:0;width:var(--fill,0%);height:3px;background:var(--pen)}
-.tickRow{display:grid;grid-template-columns:repeat(var(--cycles),minmax(0,1fr));gap:4px;position:relative;text-align:center}
-#ticks button{padding:4px 0;font-size:14px;min-height:32px;background:var(--paper)}
-#ticks button[aria-pressed=true]{color:var(--primary-foreground);background:var(--primary)}
-#ticks button:hover{outline:1px solid var(--pen)}
-#pipeline{display:grid;gap:7px;min-width:0}
-#jobs{grid-template-rows:repeat(4,24px);row-gap:3px}
-#jobs:before{content:'';grid-column:var(--current);grid-row:1/-1;background:color-mix(in srgb,var(--pen) 10%,transparent);border-radius:3px}
-.tick-unit{margin:0 0 12px}
-.tick-unit .inline{font-weight:600}
-.tick-unit svg{color:var(--green)}
-#tickBlinks{margin-top:8px;border-top:1px solid var(--line);padding-top:9px;color:var(--quiet);font-size:12px}
-#tickBlinks .icon{display:block;margin:0 auto 3px}
-#tickBlinks .done{color:var(--green);font-weight:650}
-#tickBlinks .now{color:var(--pen)}
-#tickBlinks span{white-space:nowrap}
-.operation{position:relative;display:grid;align-items:center;min-width:0;white-space:nowrap;color:var(--quiet);font-size:14px}
-.operation.done{color:var(--green)}
-.operation.active{color:var(--ink);font-weight:650}
-.operation.long{align-self:center;border-bottom:1px solid var(--line)}
-.operation.long:before{content:'';position:absolute;inset:auto 0 -1px;height:6px;border-inline:1px solid var(--quiet)}
-.operation.active:after{content:'';position:absolute;bottom:-1px;left:0;width:var(--fill);height:2px;background:var(--pen)}
-.operation.active.done:after{background:var(--green)}
-.expression{word-spacing:-.08em}
-#tickTime{display:block;white-space:nowrap;font-size:12px}
 #terrain{display:block;width:100%;margin:12px 0;border-radius:8px;background:var(--paper);--gps:light-dark(#195db9,#9acbff);--map-road:var(--paper);--route:var(--gps)}
 #terrain.best{--route:var(--green)}
 #terrain text{text-anchor:middle;font-family:var(--font-sans);font-weight:650}
@@ -10735,41 +10851,16 @@ ${document.getElementById('clock-controls-style').textContent}
 @container (max-width:480px){
  .total-size b{font-size:16px}
  #runTime svg.icon{width:16px;height:16px}
- #tickBlinks{font-size:11px}
- #tickBlinks .icon{width:17px}
- #tickBlinks span{display:block}
  #frequency .model-title{font-size:13px;gap:3px}
 }
 @container (max-width:350px){
  #frequency .model-title{font-size:12px}
- #frequency .sheet,#cycle .sheet{padding:12px}
+ #frequency .sheet{padding:12px}
  .total-size b{font-size:14px}
-}
-@container (max-width:660px){
- .desk{grid-template-columns:94px minmax(0,1fr);gap:12px}
- .expression{word-spacing:-.18em}
- .dial svg{height:90px}
- .operation{font-size:12px;word-spacing:-.1em}
- #operations{gap:4px}
- .tickRow{gap:2px}
-}
-@container (max-width:550px){
- .operation{font-size:clamp(10px,3cqi,13px)}
- .expression{word-spacing:-.26em}
- .desk{grid-template-columns:84px minmax(0,1fr)}
- #tickLabel{font-size:12px}
- #operations{grid-template-columns:minmax(0,1fr);align-content:center;min-height:132px}
- .equation{display:flex;align-items:center;justify-content:center;gap:5px;padding:3px;font-size:16px}
- #scores{font-size:14px}
- #pipeline{grid-template-columns:1fr;gap:4px}
- #jobs{grid-template-rows:repeat(4,22px)}
-
- #ticks button{font-size:12px}
 }
 @container (max-width:390px){
  .clock-controls{gap:4px}
  .clock-controls button{min-width:30px;min-height:32px;padding:5px}
- .desk{gap:7px;grid-template-columns:76px minmax(0,1fr)}
 }
 .rail{border-radius:4px;overflow:hidden}
 .rail:after{content:"";position:absolute;inset:0}
@@ -10888,10 +10979,10 @@ ${document.getElementById('clock-controls-style').textContent}
 }
 
 
-.sheet :is(.dial svg,#terrain,.trajectory),.sheet #scores svg{filter:url(#graphite)}
-.sheet :is(#terrain,.trajectory,.dial) text{font-family:var(--hand);font-weight:700}
+.sheet :is(#terrain,.trajectory){filter:url(#graphite)}
+.sheet :is(#terrain,.trajectory) text{font-family:var(--hand);font-weight:700}
 .sheet{background-image:repeating-linear-gradient(-39deg,transparent 0 4px,#526a7610 4px 4.6px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px)}
-.lab-body{overflow-wrap:normal}.sheet{overflow-x:auto}.config,.controls,.choices{min-width:0} @container(max-width:360px){.sheet,#cycle .sheet,#frequency .sheet{padding:6px}.seg{flex-wrap:wrap}.seg button{flex:auto}}`);
+.lab-body{overflow-wrap:normal}.sheet{overflow-x:auto}.config,.controls,.choices{min-width:0} @container(max-width:360px){.sheet,#frequency .sheet{padding:6px}.seg{flex-wrap:wrap}.seg button{flex:auto}}`);
 const panels = Array.from(document.querySelectorAll('.processor-lab'), host => {
   const panel = host.attachShadow({mode:'open'});
   const sheet=host.closest('figure');
@@ -10908,6 +10999,8 @@ const panels = Array.from(document.querySelectorAll('.processor-lab'), host => {
     panel.prepend(document.getElementById('thermal-style').content.cloneNode(true));
     if(host.id==='cpu-heat') setupHeat(panel);
     else setupCooler(panel);
+  }else if(host.id==='cpu-ticks'){
+    setupTicks(panel);
   }else if(host.id==='pixel-lab'){
     setupPixels(panel);
   }else panel.adoptedStyleSheets = [labStyle];
@@ -11022,104 +11115,569 @@ function playback(toggle,reset,duration,render){
   return player;
 }
 
-// Illustrative schedule. Only independent sums share a cycle.
-const scores=[7,9,6,8,10,6,9,9,7,8,8,9];
-// Each sum connects the same two inputs on the diagram and in the program.
-const nodes=scores.map((value,i)=>({value,x:2*i+1,y:11,size:1}));
-const operations=[];
-function add(a,b,first,lane=1){
-  const left=nodes[a],right=nodes[b];
-  const value=left.value+right.value;
-  const size=left.size+right.size;
-  const x=(left.x*left.size+right.x*right.size)/size;
-  operations.push({a:left.value,b:right.value,inputs:[a,b],first,last:first,lane,sign:'+',value});
-  return nodes.push({value,x,y:Math.max(left.y,right.y)+34,size})-1;
-}
-const pairs=Array.from({length:scores.length/2},(_,i)=>add(2*i,2*i+1,i<4?1:2,i%4+1));
-const left=add(pairs[0],pairs[1],2,3);
-const middle=add(pairs[2],pairs[3],3);
-const right=add(pairs[4],pairs[5],3,2);
-const sum=nodes[add(add(left,middle,4),right,5)].value;
-operations.push({a:sum,b:scores.length,first:6,last:8,lane:1,sign:'÷',value:sum/scores.length});
-const tickMs=100;
-const count=operations.at(-1).last;
-const cycles=Array.from({length:count},(_,i)=>operations.filter(op=>op.first<=i+1&&op.last>=i+1));
-const equation=op=>op.a+' '+op.sign+' '+op.b;
-el('dialTicks').innerHTML=list(count,i=>'<path d="M72 18v8" stroke-width="2.5" transform="rotate('+i*360/count+' 72 72)"/>');
-const links=operations.filter(op=>op.inputs).map((op,i)=>{
-  const [first,second]=op.inputs.map(j=>nodes[j]);
-  const {x,y}=nodes[scores.length+i];
-  return '<path d="M'+first.x+' '+(first.y+11)+' V'+(y-17)+' H'+second.x+' V'+(second.y+11)+' M'+x+' '+(y-17)+' V'+(y-11)+'"/>';
-});
-el('scores').innerHTML='<svg viewBox="0 0 24 158" preserveAspectRatio="none" aria-hidden="true">'+links.join('')+'</svg>'+
-  nodes.map((n,i)=>'<span class="score'+(i>=scores.length?' sum':'')+'" style="left:'+n.x/24*100+'%;top:'+n.y+'px">'+n.value+'</span>').join('');
-const scoreNodes=[...el('scores').querySelectorAll('.score')];
-const scoreLinks=[...el('scores').querySelectorAll('path')];
-function updateScores(tick){
-  scoreNodes.forEach(node=>node.classList.remove('operand'));
-  scoreLinks.forEach((path,i)=>{
-    const op=operations[i],ready=progress>=op.last,active=tick===op.first;
-    const node=scoreNodes[i+scores.length];
-    node.textContent=ready?op.value:'·';
-    node.classList.toggle('waiting',!ready);
-    node.classList.toggle('fresh',active&&ready);
-    path.classList.toggle('ready',ready);
-    path.classList.toggle('working',active&&!ready);
-    if(active)op.inputs.forEach(j=>scoreNodes[j].classList.add('operand'));
+function setupTicks(root) {
+  const $ = id => root.getElementById(id);
+  const tickMs=400;
+  const program = [
+    ['MOV','A',5], ['MOV','B',4], ['ADD','A','B'],
+    ['MUL','A','B'], ['SUB','A',6], ['DIV','A',5]
+  ];
+  const names = {MOV:'Запись', ADD:'Сложение', MUL:'Умножение', SUB:'Вычитание', DIV:'Деление'};
+  const symbols = {ADD:'+', MUL:'×', SUB:'−', DIV:'÷'};
+  const states=[], commands=[];
+  const registers={A:0,B:0};
+  // Each state is a snapshot. Only the final step writes back to the register.
+  program.forEach(([op,dest,src],index)=>{
+    const cmd=op+' '+dest+', '+src;
+    const left=registers[dest], right=registers[src] ?? src;
+    const mov=op==='MOV';
+    const decode=mov ? 'Записать '+src : names[op];
+    const formula=mov ? String(right) : left+' '+symbols[op]+' '+right;
+    const instruction={cmd,dest,index,decode,start:states.length};
+    const step=(phase,label,value='',write=false)=>{
+      states.push({...instruction,...registers,phase,label,value,write});
+    };
+    step(0,'Выборка');
+    step(1,'Декодирование');
+    let result=right;
+    if(op==='MUL' || op==='DIV'){
+      // The example uses positive operands and exact division.
+      const multiply=op==='MUL';
+      const count=multiply?right:Math.floor(left/right);
+      const initial=multiply?0:left, delta=multiply?left:-right;
+      let acc=initial;
+      for(let n=1;n<=count;n++){
+        const value=acc+' '+(multiply?'+':'−')+' '+Math.abs(delta);
+        acc+=delta;
+        step(2,names[op]+' · '+n+' из '+count,value+' = '+acc);
+      }
+      result=multiply?acc:count;
+    }else if(!mov){
+      result=op==='ADD'?left+right:left-right;
+      step(2,names[op],formula+' = '+result);
+    }
+    registers[dest]=result;
+    step(2,'Запись в '+dest, mov?result+' → '+dest:formula+' = '+result,true);
+    commands.push({...instruction,length:states.length-instruction.start});
   });
-  scoreNodes.at(-1).classList.toggle('operand',tick>=operations.at(-1).first);
-  put('average',progress===count?operations.at(-1).value:'');
-}
-el('cycle').style.setProperty('--cycles',count);
-el('tickBlinks').innerHTML=list(count,i=>'<div>'+icon('eye')+((i+1)*tickMs)+'<span> мс</span></div>');
-el('ticks').innerHTML=cycles.map((cycle,i)=>{
-  const label='Такт '+(i+1)+', '+((i+1)*tickMs)+' мс. '+cycle.map(equation).join(', ');
-  return '<button aria-label="'+label+'" title="'+label+'">'+(i+1)+'</button>';
-}).join('');
-el('jobs').innerHTML=operations.map(op=>{
-  const length=op.last-op.first+1;
-  return '<div class="operation'+(length>1?' long':'')+'" style="grid-column:'+op.first+' / span '+length+';grid-row:'+op.lane+'" title="'+equation(op)+' = '+op.value+'">'+
-    '<span class="expression">'+op.a+' <span>'+op.sign+' '+op.b+'</span></span></div>';
-}).join('');
-const tickButtons=[...el('ticks').children],jobs=[...el('jobs').children];
-let progress=0,stage=-1;
-function renderClock(ms){
-  progress=ms/tickMs;
-  put('tickTime',Math.floor(ms)+' / '+count*tickMs+' мс');
-  const tick=Math.max(1,Math.ceil(progress)),part=progress-(tick-1);
-  const cycle=cycles[tick-1];
-  const rotation=(motion.matches?Math.floor(progress):progress)/count;
-  el('hand').setAttribute('transform','rotate('+360*rotation+' 72 72)');
-  el('sweep').setAttribute('stroke-dashoffset',1-rotation);
-  const state=progress===0?0:(tick-1)*2+(part===1?2:1);
-  if(stage!==state){
-    stage=state;
-    put('tickLabel','Такт '+tick+' из '+count);
-    el('operations').innerHTML=cycle.map(op=>'<div class="equation">'+equation(op)+' = <strong>'+
-      (op.last<=progress?op.value:'…')+'</strong></div>').join('');
-    tickButtons.forEach((btn,i)=>btn.setAttribute('aria-pressed',i===tick-1));
-    el('jobs').style.setProperty('--current',tick);
-    updateScores(tick);
-    [...el('tickBlinks').children].forEach((item,i)=>{
-      item.className=i+1<=progress?'done':i===tick-1?'now':'';
+  const end = states.length-1;
+  let compact;
+  let current = 0, playing = false, progress = 0, lastTime = 0, raf = 0;
+  const mint='var(--mint)', amber='var(--amber)';
+  const many = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+
+
+  function rect(x,y,w,h,r,fill,stroke='none',sw=1){
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  }
+  const use = (id,x,y,angle=0) => `<use href="#${id}" transform="translate(${x} ${y}) rotate(${angle})"/>`;
+  const path = (d,stroke,width=1) => `<path d="${d}" stroke="${stroke}" stroke-width="${width}" fill="none"/>`;
+  function pcb(){
+    let seed=109;
+    const rand = max => (seed=seed*16807%2147483647)%max;
+    let s=rect(-50,-40,1500,510,0,'url(#mesh)');
+    for(let side=0;side<2;side++){
+      s+=`<g transform="translate(0 ${side*424}) scale(1 ${side?-1:1})">`;
+      for(let i=0;i<20;i++){
+        const x=i*78-25, y=rand(70)-10, dir=rand(2)?1:-1;
+        for(let j=0;j<5;j++){
+          const a=x+j*9, b=y+j*4, c=a+dir*32;
+          s+=path(`M${a} 138V${b+32}L${c} ${b}v-66`,'light-dark(#c4d2e1,#26394e)',2);
+          if(!rand(3))s+=use('via',c,b-6);
+        }
+        s+=use('cap',x+14,rand(35)+10,rand(2)*90);
+      }
+      for(let i=0;i<13;i++){
+        const y=36+i*11, k=rand(55)+110;
+        s+=path(`M-55 ${y-54}H${k-54}l54 54H${266+i*6}l46 46h175`,'light-dark(#bacadd,#2a3c52)',2.3);
+        s+=use('via',k,y);
+      }
+      s+=many(8,i=>path(`M${256+i*12} -50v54l49 49v50l32 32h140`,'light-dark(#c4d2e1,#26394e)',2));
+      s+=many(9,i=>path(`M1250 ${72+i*16}h154l42 -42h20`,'light-dark(#bbccdb,#314359)',2));
+      s+=many(4,i=>use('cap',349+i*12,35+i%2*15,90)+use('via',328+i*15,75+i%2*12));
+      s+=many(3,i=>use('cap',14,89+i*15)+use('cap',1394,104+i*15,0));
+      s+='</g>';
+    }
+    return '<g mask="url(#ends)">'+s+'</g>';
+  }
+  function packageBody(w,h,large){
+    const cut=large?20:11;
+    const outline=(inset,fill,stroke,width=1)=>{
+      const x=inset,r=w-x,b=h-x,c=cut-inset*.47;
+      return `<path d="M${x+c} ${x}H${r-c}l${c} ${c}V${b-c}l-${c} ${c}H${x+c}L${x} ${b-c}V${x+c}Z" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+    };
+    const contacts=(len,x,y,angle) => `<g transform="translate(${x} ${y}) rotate(${angle})">${rect(0,0,len*15,20,0,'url(#pins)')}</g>`;
+    const nx=Math.floor((w-58)/15),ny=Math.floor((h-58)/15);
+    const dx=(w-nx*15)/2,dy=(h-ny*15)/2;
+    return `<g filter="url(#shadow)">${outline(-3,'light-dark(#9fb0c5,#080e19)','light-dark(#5b6d80,#030811)',3)}</g>`+
+      contacts(nx,dx,-18,0)+contacts(nx,w-dx,h+18,180)+contacts(ny,w+18,dy,90)+contacts(ny,-18,h-dy,-90)+
+      outline(0,'light-dark(#73869e,#0d1521)','url(#steel)',3)+outline(4,'url(#steel)','light-dark(#4b5d74,#090e17)',2)+
+      outline(8,'url(#ceramic)','light-dark(#41566e,#070d16)',2)+outline(10,'url(#micro)','light-dark(#ffffff,#566479)',1)+
+      (large ? use('bolt',24,24,25)+use('bolt',w-24,24,12)+use('bolt',24,h-24,42)+use('bolt',w-24,h-24,70)
+      : `<circle cx="22" cy="22" r="4" fill="#090f1b" stroke="#506077"/>`);
+  }
+  function memoryChip(){
+    let s=packageBody(286,300,false);
+    s+=`<g transform="translate(36 30)" stroke="var(--etched)" fill="none" stroke-width="2" stroke-linejoin="round">
+      <rect width="27" height="17" y="2" rx="2"/><path d="M5 7v7m5.5-7v7m5.5-7v7m5.5-7v7M4 19v4m5-4v4m5-4v4m5-4v4m5-4v4"/></g>
+      <text x="76" y="51" class="chipTitle">Программа</text>`;
+    s+=rect(23,70,240,217,9,'var(--panel)','var(--rim)',1.6);
+    s+=many(commands.length,i=>{
+      const cmd=commands[i].cmd;
+      return `<g class="instruction" transform="translate(26 ${73+35*i})">
+      ${i?path('M12 -.5H221','var(--separator)'):''}
+      <g class="selected">${rect(0,1,234,33,5,'var(--selected)','light-dark(#008677,#3fbaae)',1.3)}
+        <path d="M14 10l10 7-10 7Z" fill="${mint}"/></g>
+      <text x="43" y="25" class="mono">${cmd}</text>
+      <path class="check" d="M199 17l6 6 12-13" fill="none" stroke="${mint}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     });
-    jobs.forEach((job,i)=>{
-      const op=operations[i];
-      job.classList.toggle('active',tick>=op.first&&tick<=op.last);
-      job.classList.toggle('done',progress>=op.last);
-      job.style.setProperty('--fill','0%');
+    return s;
+  }
+  const glyphs=[
+    `<path d="M23 52h-7V11h33v7M14 44H7V3h33v5"/>
+      <rect x="25" y="20" width="34" height="41" rx="4"/>
+      <path d="M33 30h18M33 38h18M33 46h10M48 53h22m-7-7 7 7-7 7"/>`,
+    `<rect x="20" y="16" width="30" height="35" rx="5"/>
+      <path d="M30 26v15m10-15v15M6 27h14M6 40h14M50 34h16M50 25h5l6-12h6M50 43h5l6 12h6M29 9v7M41 9v7M29 51v7M41 51v7"/>
+      <circle cx="4" cy="27" r="2"/><circle cx="4" cy="40" r="2"/><circle cx="69" cy="13" r="3"/><circle cx="69" cy="34" r="3"/><circle cx="69" cy="55" r="3"/>`,
+    `<path d="M5 13h24l8 10 8-10h24L56 52H18Z"/>
+      <path d="M17 3v10M57 3v10M37 52v11M20 33h13M26.5 26.5v13M43 33h11"/>`
+  ];
+  function logicUnit(w){
+    let s=`<text x="45" y="60" class="chipTitle">CPU</text>
+     <g id="cpu-strip"><path d="M114 51H${w-113}" stroke="var(--trace)"/>
+     <path d="M114 54H${w-113}" stroke="var(--separator)"/>
+     ${many(3,i=>`<circle cx="${w-94+i*21}" cy="52" r="6.5" fill="light-dark(#f8fcff,#050d18)" stroke="#526077"/><circle class="led" cx="${w-94+i*21}" cy="52" r="4" fill="light-dark(#8297b1,#34485e)"/>`)}`;
+    s+='</g>';
+    for(let i=0;i<3;i++){
+      const x=42+i*225;
+      s+=many(11,j=>path(`M${x+14+j*15} 312v${7+j%3*4}l8 8v15`,'var(--trace)',1.5));
+      s+=`<g class="stage" transform="translate(${x} 88)">
+        ${rect(-3,-3,188,231,14,'var(--socket)','var(--rim)',1.3)}
+        ${rect(0,0,182,225,11,'url(#die)','var(--rim)',1.5)}
+        <g class="illum">${rect(-2,-2,186,229,12,'none',mint,3).replace('<rect','<rect filter="url(#glow)" opacity=".55"')}
+          ${rect(0,0,182,225,11,'url(#active)',mint,2)}
+          <ellipse cx="91" cy="70" rx="90" ry="75" fill="url(#halo)"/></g>
+        ${rect(3,3,176,216,9,'url(#micro)')}
+        <g transform="translate(52 30) scale(1.06)" stroke="currentColor" fill="none" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+        <g class="light" filter="url(#glow)" opacity=".4">${glyphs[i]}</g>${glyphs[i]}</g>
+        <text x="91" y="136" class="stageName" text-anchor="middle">${['Выборка','Декодер','Выполнение'][i]}</text>
+        ${rect(11,159,160,51,6,'var(--inset)','var(--rim)')}
+        <text class="value mono" text-anchor="middle" x="91" y="192"></text>
+      </g>`;
+      if(i<2){
+        s+=`<g transform="translate(${x+185} 200)">
+        ${many(3,j=>path(`M0 ${j*8-8}h37`,'var(--separator)',4))}
+        <path d="M7 0H29m-8-8 8 8-8 8" stroke="light-dark(#425b78,#7b93af)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      }
+    }
+    return s;
+  }
+  function registerUnit(){
+    let s=`<text x="104" y="26" class="chipTitle" text-anchor="middle">Регистры</text>`;
+    s+=many(2,i=>`<g class="reg" transform="translate(0 ${45+i*108})">
+      ${rect(0,0,208,97,9,'var(--panel)','var(--rim)',1.5)}
+      ${rect(3,3,202,91,7,'url(#micro)')}
+      <g class="write">${rect(0,0,208,97,9,'light-dark(#ffb64a29,#ffbc7210)',amber,2)}</g>
+      <text class="regName mono" x="20" y="36">${i?'B':'A'}</text>
+      <text class="regNum" text-anchor="end" x="188" y="38"></text>
+      ${path('M19 51H189','var(--separator)')}
+      <text class="bits mono" text-anchor="middle" x="106" y="79"></text>
+      </g>`);
+    return s;
+  }
+  function buildBoard(){
+    const mobile=compact;
+    $('board').setAttribute('viewBox',mobile?'0 0 770 766':'0 0 1400 424');
+    $('traces').innerHTML=pcb();
+    $('traces').setAttribute('transform',mobile?'scale(.55 1.8)':'scale(1)');
+    const place=(name,x,y,content,scale=1)=>{
+      $(name).setAttribute('transform',`translate(${x} ${y}) scale(${scale})`);
+      $(name).innerHTML=content;
+    };
+    const x=mobile?27:410,y=mobile?385:36,w=mobile?716:952;
+    place('memory',mobile?64:34,mobile?30:62,memoryChip());
+    place('socket',x,y,packageBody(w,352,true));
+    place('logic',x,y,logicUnit(w));
+    if(mobile){
+      place('registers',422,30,packageBody(272,300,false)+'<g transform="translate(32 24)">'+registerUnit()+'</g>');
+    }else{
+      place('registers',1130,99,'<g id="register-case" opacity="0" transform="translate(-32 -24)">'+packageBody(272,300,false)+'</g>'+path('M-22 20V249','var(--separator)',3)+path('M-20 20V249','var(--trace)')+registerUnit());
+    }
+    let wires='';
+    if(mobile){
+      wires+=many(7,i=>path(`M${136+i*8} 330v55M${538+i*8} 330v55`,'#46556b',2.5));
+    }else{
+      for(let i=0;i<9;i++){
+        const a=i*9;
+        wires+=path(`M338 ${166+a}h14l28 28h12`,'light-dark(#f6f8fa,#182638)',6)+path(`M338 ${166+a}h14l28 28h12`,'light-dark(#8fa6bf,#47617e)',2);
+      }
+      wires+=many(4,i=>path(`M338 ${115+i*9}h18l15 15h21M338 ${282+i*9}h18l15-15h21`,'light-dark(#a4b7cb,#394d65)',2));
+      wires+=many(5,i=>path(`M1087 ${220+i*8}h11l17 -17h15`,'light-dark(#92a5bc,#485772)',2));
+    }
+    place('bus',0,0,wires);
+  }
+
+
+  function drawRoute(s){
+    const mobile=compact, x=mobile?27:410, y=mobile?385:36;
+    const row=152+s.index*35;
+    const target=s.dest==='A'?192:300;
+    const color=s.write?amber:mint;
+    let routes;
+    if(s.phase===0){
+      routes=mobile?[`M325 ${row-32}H334V307L304 337H181L160 358V473`]
+        :[`M295 ${row}H341L372 236H452`];
+    }else if(s.phase===1){
+      routes=[`M${x+224} ${y+200}h43`];
+    }else if(!s.write){
+      routes=[`M${x+449} ${y+200}h43`];
+    }else{
+      routes=[`M${x+449} ${y+200}h43`, mobile?
+        `M610 473V422L699 333V${target-22}L676 ${target-45}H662` :
+        `M1084 236H1096L1118 ${target}H1130`];
+    }
+    $('signals').innerHTML=routes.map((d,i)=>{
+      const c=routes.length===2&&!i?mint:color;
+      return `<path d="${d}" stroke="${c}" stroke-width="9" opacity=".5" filter="url(#glow)"/>
+        <path d="${d}" stroke="${c}" stroke-width="3"/>
+        <path class="packet" d="${d}" stroke="white" stroke-width="5" pathLength="100" stroke-dasharray="15 115" stroke-dashoffset="15"/>
+        <circle cx="${d.split(' ')[0].slice(1)}" cy="${parseFloat(d.split(' ')[1])}" r="4" fill="${c}"/>`;
+    }).join('');
+  }
+  const timeline=$('tick-timeline');
+  const split=commands[4].start;
+  timeline.style.setProperty('--columns',states.length);
+  timeline.style.setProperty('--compact',Math.max(split,states.length-split));
+  timeline.innerHTML=states.map((s,i)=>
+    '<button type="button" class="tick" style="--line:'+(i<split?1:3)+'" data-n="'+i+'" aria-label="Такт '+(i+1)+'. '+s.cmd+'. '+s.label+'" title="Такт '+(i+1)+' · '+s.label+'">'+(i+1)+'</button>'
+  ).join('')+commands.map(c=>
+    '<button type="button" class="group" style="--size:'+c.length+';--line:'+(c.start<split?2:4)+'" data-n="'+c.start+'" title="Перейти к '+c.cmd+'"><strong>'+c.cmd+'</strong><small>'+c.length+(c.length<5?' такта':' тактов')+'</small></button>'
+  ).join('');
+  const each = (selector,fn)=>root.querySelectorAll(selector).forEach(fn);
+  function render(){
+    const s=states[current];
+    each('.instruction',(el,i)=>{
+      el.classList.toggle('on',s.index===i);
+      el.classList.toggle('done',i<s.index || (i===s.index&&s.write));
+    });
+    each('.stage',(el,i)=>{
+      el.classList.toggle('on',i===s.phase);
+      el.classList.toggle('past',i<s.phase);
+      const value=el.querySelector('.value');
+      value.textContent=i<=s.phase?[s.cmd,s.decode,s.value][i]:'—';
+      value.style.fontSize=i===1&&s.phase>0 || i===2&&s.value.length>10?'18px':'';
+      value.style.fontFamily=i===1&&s.phase>0?'Inter,Segoe UI,sans-serif':'';
+      value.style.letterSpacing=i===1&&s.phase>0?'-.5px':'';
+    });
+    each('.led',(el,i)=>el.setAttribute('fill',i===s.phase?mint:'#35465b'));
+    each('.reg',(el,i)=>{
+      const name=i?'B':'A',val=s[name];
+      el.classList.toggle('changed',s.write&&s.dest===name);
+      el.querySelector('.regNum').textContent=val;
+      el.querySelector('.bits').innerHTML=val.toString(2).padStart(8,'0').replaceAll('1','<tspan class="one">1</tspan>');
+    });
+    each('.tick',(el,i)=>{
+      el.classList.toggle('past',i<current);
+      el.classList.toggle('current',i===current);
+      if(i===current)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+    });
+    each('.group',(el,i)=>{
+      el.classList.toggle('active',s.index===i);
+      el.classList.toggle('finished',s.index>i);
+    });
+    $('board').setAttribute('aria-label',s.cmd+'. '+s.label+'. Регистр A равен '+s.A+', регистр B равен '+s.B+'.');
+    drawRoute(s);
+    moveClock(progress);
+    $('step').disabled=current===end;
+    updateControls();
+  }
+  function updateControls(){
+    $('play').toggleAttribute('hidden',playing);
+    $('pause').toggleAttribute('hidden',!playing);
+    const label=playing?'Пауза':progress===1?'Воспроизвести заново':'Старт';
+    $('toggle').title=label+' (пробел)';
+    $('toggle').setAttribute('aria-label',label);
+  }
+  function moveClock(p){
+    timeline.style.setProperty('--progress',reduced.matches?0:p);
+  }
+  function animatePulse(p){
+    const paths=$('signals').querySelectorAll('.packet');
+    paths.forEach((el,i)=>{
+      const t=Math.max(0,Math.min(1,p*paths.length-i));
+      el.setAttribute('stroke-dashoffset',15-115*t);
+      el.style.opacity=reduced.matches||t===0||t===1?'0':'1';
     });
   }
-  cycle.forEach((op,i)=>{
-    const fill=(progress-op.first+1)/(op.last-op.first+1)*100+'%';
-    jobs[operations.indexOf(op)].style.setProperty('--fill',fill);
-    el('operations').children[i].style.setProperty('--fill',fill);
+  function stop(){
+    cancelAnimationFrame(raf);
+    if(activePlayer===player)activePlayer=null;
+    playing=false;
+    updateControls();
+  }
+  function goTo(n){
+    stop();
+    current=Math.min(end,Math.max(0,n));
+    progress=current===end?1:0;
+    render();
+    if(!reduced.matches){
+      const start=performance.now();
+      function flash(now){
+        const p=(now-start)/330;
+        animatePulse(p);
+        if(p<1)raf=requestAnimationFrame(flash);
+      }
+      raf=requestAnimationFrame(flash);
+    }
+  }
+  function frame(now){
+    progress+=Math.max(0,now-lastTime)/tickMs;
+    lastTime=now;
+    if(progress>=1){
+      if(current===end){progress=1;stop();render();return;}
+      progress=progress%1;
+      current++;
+      render();
+    }
+    moveClock(progress);
+    animatePulse(progress*1.12);
+    raf=requestAnimationFrame(frame);
+  }
+  function toggle(){
+    if(playing){stop();return;}
+    cancelAnimationFrame(raf);
+    if(progress===1){current=0;progress=0;render();}
+    pausePlayback();
+    activePlayer=player;
+    playing=true;updateControls();
+    lastTime=performance.now();
+    raf=requestAnimationFrame(frame);
+  }
+  timeline.addEventListener('click',event=>{
+    const tick=event.target.closest('[data-n]');
+    if(tick)goTo(+tick.dataset.n);
   });
+  $('toggle').onclick=toggle;
+  $('restart').onclick=()=>goTo(0);
+  $('step').onclick=()=>goTo(current+1);
+  const player={pause:stop};
+  const visible=observeLab(root.host,()=>{
+    if(playing&&!visible())stop();
+  });
+  let tabNavigation=false;
+  root.addEventListener('pointerdown',()=>{tabNavigation=false;});
+  root.addEventListener('keydown',event=>{
+    if(event.code==='Tab')tabNavigation=true;
+    if(event.ctrlKey||event.metaKey||event.altKey)return;
+    if(event.code==='Space'){
+      if(event.target===$('focus') || (tabNavigation && event.target.matches('button')))return;
+      event.preventDefault();
+      if(!event.repeat)toggle();
+    }else if(event.code==='ArrowRight'||event.code==='ArrowLeft'){
+      event.preventDefault();goTo(current+(event.code==='ArrowRight'?1:-1));
+    }else if(event.code==='KeyR')goTo(0);
+  });
+  const scene=root.querySelector('.simulation');
+  const viewer=root.querySelector('dialog');
+  const panel=viewer.querySelector('.focus-panel');
+  const shade=viewer.querySelector('.shade');
+  const focus=$('focus');
+  const corners=focus.querySelector('path');
+  const expandIcon=corners.getAttribute('d');
+  let closing=false;
+
+  const landscape=matchMedia('(max-height:520px) and (orientation:landscape)');
+  function layout(){
+    const width=scene.offsetWidth;
+    const narrow=width<=690 && !(scene.parentNode===panel && landscape.matches);
+    if(!width || narrow===compact)return;
+    compact=narrow;
+    buildBoard();
+    render();
+  }
+  new ResizeObserver(layout).observe(scene);
+  landscape.addEventListener('change',layout);
+
+  function focusControl(expanded){
+    focus.title=expanded?'Закрыть просмотр':'Рассмотреть';
+    focus.setAttribute('aria-label',focus.title);
+    focus.setAttribute('aria-expanded',String(expanded));
+    corners.setAttribute('d',expanded?'M6 6l12 12M18 6 6 18':expandIcon);
+    focus.focus({preventScroll:true});
+  }
+  // Measure the artwork and controls separately: the sheet and dialog have
+  // different proportions, and the buttons stay the same size throughout.
+  const parts=[root.querySelector('.boardWrap'),...root.querySelectorAll('.controls button')];
+  const cells=[...timeline.children];
+  const axis=root.querySelector('.axis');
+  const captions=[...axis.children];
+  const glow=root.querySelector('.board-glow');
+  const surface=panel.querySelector('.surface');
+  const chips=['memory','socket','logic','registers','traces'];
+  function geometry(){
+    return {
+      box:scene.getBoundingClientRect(),compact,axis:axis.offsetWidth>0,
+      captions:captions.map(node=>node.getBoundingClientRect()),
+      glow:glow.getBoundingClientRect(),
+      sizes:['.axis','.tick','.group','.group strong','.group small'].map(selector=>
+        getComputedStyle(root.querySelector(selector)).fontSize),
+      timeline:timeline.getBoundingClientRect(),
+      cells:cells.map(node=>node.getBoundingClientRect()),
+      parts:parts.map(node=>node.getBoundingClientRect()),
+      chips:chips.map(id=>$(id).getScreenCTM())
+    };
+  }
+  function fit(from,to){
+    const dx=from.left-to.left+(from.width-to.width)/2;
+    const dy=from.top-to.top+(from.height-to.height)/2;
+    return 'translate('+dx+'px,'+dy+'px) scale('+from.width/to.width+','+from.height/to.height+')';
+  }
+
+  // Match the 3D model viewer in both directions.
+  const timing={duration:280,easing:'cubic-bezier(.2,.7,.25,1)',fill:'both'};
+  let transitions=[];
+  function clearZoom(){
+    for(const {animation} of transitions)animation.cancel();
+    transitions=[];
+    viewer.classList.remove('moving');
+  }
+  function zoom(from,to){
+    if(reduced.matches)return;
+    viewer.classList.add('moving');
+    function animate(node,frames){
+      transitions.push({node,frames,animation:node.animate(frames,timing)});
+    }
+    animate(shade,{opacity:[0,1]});
+    animate(surface,{
+      transform:[fit(from.box,to.box),'none'],borderRadius:['8px','14px'],
+      boxShadow:['0 16px 60px transparent',getComputedStyle(surface).boxShadow]
+    });
+    // Clip the moving content to the sheet, including a partially scrolled starting frame.
+    const page=root.host.closest('section').getBoundingClientRect();
+    const edges=[Math.max(from.box.top,page.top)-to.box.top,to.box.right-from.box.right,
+      to.box.bottom-Math.min(from.box.bottom,page.bottom),from.box.left-to.box.left];
+    animate(scene,{clipPath:['inset('+edges.map(n=>n+'px').join(' ')+' round 8px)','inset(0px round 14px)']});
+    for(const [i,node] of parts.entries()){
+      if(i===0 && from.compact!==to.compact)continue;
+      animate(node,{transform:[fit(from.parts[i],to.parts[i]),'none']});
+    }
+    // Interpolate actual cell and font sizes. Scaling a text layer to fit a
+    // differently shaped grid would stretch the glyphs until the last frame.
+    const reflow=from.compact!==to.compact;
+    const midWidth=(from.timeline.width+to.timeline.width)/2;
+    const midLeft=(from.timeline.left+to.timeline.left)/2;
+    function moveCell(node,first,last,font,mid){
+      const path=(start,end,via)=>via===undefined?[start,end]:[start,via,end];
+      const px=n=>n+'px';
+      animate(node,{
+        left:path(first.left-last.left,0,mid&&mid.left-last.left).map(px),
+        top:path(first.top-last.top,0,mid&&first.top-last.top).map(px),
+        width:path(first.width,last.width,mid?.width).map(px),
+        height:path(first.height,last.height,mid&&first.height).map(px),
+        fontSize:[from.sizes[font],to.sizes[font]]
+      });
+    }
+    cells.forEach((cell,i)=>{
+      const first=from.cells[i],last=to.cells[i];
+      const ratio=midWidth/to.timeline.width;
+      const mid=reflow?{left:midLeft+(last.left-to.timeline.left)*ratio,width:last.width*ratio}:undefined;
+      moveCell(cell,first,last,cell.classList.contains('tick')?1:2,mid);
+      for(const label of cell.children){
+        const key=label.tagName==='STRONG'?3:4;
+        animate(label,{fontSize:[from.sizes[key],to.sizes[key]]});
+      }
+    });
+    if(from.axis && to.axis)captions.forEach((node,i)=>moveCell(node,from.captions[i],to.captions[i],0));
+    if(!from.axis && to.axis)animate(axis,{opacity:[0,0,1]});
+    if(reflow){
+      animate(glow,{transform:[fit(from.glow,to.glow),'none']});
+      // Map each chip from its original screen coordinates to the new SVG viewBox.
+      const inverse=DOMMatrix.fromMatrix($('board').getScreenCTM()).inverse();
+      chips.forEach((id,i)=>{
+        const initial=inverse.multiply(from.chips[i]);
+        if(id==='socket')initial.a*=716/952;
+        if(id==='registers')initial.translateSelf(32,24);
+        const final=inverse.multiply(to.chips[i]);
+        if(id==='traces'){
+          animate($(id),{transform:[initial.toString(),final.toString()]});
+          return;
+        }
+        // Make room for the processor between memory and the register bank.
+        const width=(from.box.width+to.box.width)/2;
+        const center=(from.box.left+to.box.left+width)/2;
+        const size=Math.min(width/1540,from.chips[0].a*.85+to.chips[0].a*.15);
+        const offsets={memory:-width/2+48*size,socket:-358*size,logic:-358*size,registers:width/2-280*size};
+        const x=center+offsets[id];
+        const y=from.chips[i].f*.82+to.chips[i].f*.18+(id==='registers'?24*size:0);
+        const mid=inverse.translate(x,y).scale(size);
+        if(id==='socket')mid.a*=716/952;
+        animate($(id),{transform:[initial.toString(),mid.toString(),final.toString()]});
+      });
+      animate($('cpu-strip'),{transform:['scaleX(.72)','scaleX(.72)','none']});
+      animate($('register-case'),{opacity:[1,1,0,0]});
+      for(const id of ['bus','signals'])animate($(id),{opacity:[0,0,0,1]});
+    }
+  }
+  // After a rotation the original coordinates are stale. Measure the sheet
+  // again before closing, while the dialog still covers it.
+  window.addEventListener('resize',()=>{
+    if(viewer.open && !closing)clearZoom();
+  });
+  async function dismiss(){
+    if(!viewer.open || closing)return;
+    closing=true;
+    if(!transitions.length && !reduced.matches){
+      viewer.before(scene);
+      root.host.style.removeProperty('height');
+      layout();
+      const from=geometry();
+      root.host.style.height=from.box.height+'px';
+      panel.append(scene);
+      layout();
+      zoom(from,geometry());
+      for(const {animation} of transitions)animation.finish();
+    }
+    if(!reduced.matches && transitions[0]?.animation.currentTime>0){
+      viewer.classList.add('moving');
+      // Reverse the keyframes, not the easing. An early close starts at the visible pose.
+      for(const {node,frames,animation} of transitions){
+        const current=animation.playState==='finished'?null:getComputedStyle(node);
+        const back={};
+        for(const [key,values] of Object.entries(frames)){
+          back[key]=current?[current[key],values[0]]:values.slice().reverse();
+        }
+        animation.effect.setKeyframes(back);
+        animation.currentTime=0;
+        animation.play();
+      }
+      await transitions[0].animation.finished;
+    }
+    clearZoom();
+    viewer.close();
+    viewer.before(scene);
+    root.host.style.removeProperty('height');
+    layout();
+    focusControl(false);
+    closing=false;
+  }
+  focus.onclick=()=>{
+    if(viewer.open)return dismiss();
+    const from=geometry();
+    root.host.style.height=from.box.height+'px';
+    panel.append(scene);
+    viewer.showModal();
+    viewer.scrollTop=0;
+    layout();
+    focusControl(true);
+    zoom(from,geometry());
+    if(transitions.length)transitions[0].animation.onfinish=()=>{
+      if(!closing)viewer.classList.remove('moving');
+    };
+  };
+  shade.onclick=dismiss;
+  viewer.oncancel=event=>{event.preventDefault();dismiss()};
 }
-const clockPlayer=playback(el('toggleClock'),el('resetClock'),()=>count*tickMs,renderClock);
-tickButtons.forEach((button,i)=>button.onclick=()=>clockPlayer.seek((i+1)*tickMs));
-el('singleTick').onclick=()=>clockPlayer.play(tickMs);
-clockPlayer.seek(0);
 
 // The car is a separate vertex. Each road can be travelled in both directions.
 const start=12;
