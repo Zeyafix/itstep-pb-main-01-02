@@ -40,25 +40,15 @@
 .badges b{display:block;letter-spacing:-4px;font:900 49px/.88 Arial,sans-serif;margin-right:4px}
 .badges strong{font:900 21px/1 Arial,sans-serif;letter-spacing:-1px}
 .badges span{display:block;border-top:2px solid;font:700 11px/1.65 Arial,sans-serif;text-transform:uppercase;margin-top:4px}
-.model,.scene,.memory{font-size:15px;accent-color:var(--pen);font-variant-numeric:tabular-nums}
+.model,.scene{font-size:15px;accent-color:var(--pen);font-variant-numeric:tabular-nums}
 :is(.scene,.model) canvas{display:block;width:100%;height:auto;margin-inline:auto}
 .model-slot{max-width:680px;margin-inline:auto}
 .tools,.variants{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin-block:8px}
 .tools button,.variants button,.tools select{padding:6px 11px;min-height:36px;border-radius:5px;background:var(--paper);border:1px solid var(--line);font:inherit;color:var(--pen);transition:background .18s}
 .tools button:hover,.variants button:hover{background:var(--marker)}
 .variants button[aria-pressed=true]{background:var(--pen);color:var(--paper)}
-.memory output{font-weight:650;color:var(--pen)}
 .scene .clock-controls{justify-content:flex-end;margin-bottom:6px}
-.memory .tools{justify-content:space-between}
-.memory-bar,.shelf{display:flex;align-items:stretch;min-height:80px;margin-block:16px;border:2px dashed var(--quiet);border-radius:5px;overflow:hidden}
-.memory-bar{background:repeating-linear-gradient(90deg,transparent 0 calc(var(--unit) - 1px),var(--line) calc(var(--unit) - 1px) var(--unit))}
-.shelf{flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;border-color:var(--line);padding:9px}
-.memory button[data-gb]{background:var(--tile);font-weight:650;color:white;min-width:0;padding:8px;border-radius:4px;cursor:grab;box-shadow:inset 0 0 0 1px #fff6}
-.memory-bar button{flex:0 0 calc(var(--units) * var(--unit));padding:0;writing-mode:vertical-rl;white-space:nowrap;border-radius:0;font-size:clamp(11px,2.6vw,15px)}
-.memory .shelf button:disabled{opacity:.4;cursor:not-allowed}
-.memory .variants{gap:5px}.memory .variants button{padding-inline:8px}
-.memory .dragging{opacity:.45}
-@media(prefers-reduced-motion:reduce){:is(.model,.scene,.memory) *{transition:none}}
+@media(prefers-reduced-motion:reduce){:is(.model,.scene) *{transition:none}}
 
 .drawing{--image-width:600px}
 .drawing :is(.image-open,.image-detail)>svg{
@@ -122,7 +112,7 @@
 .drawing text{font:700 23px var(--hand);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:2px;stroke-linejoin:round}
 .badges div{filter:url(#graphite);background-image:repeating-linear-gradient(-38deg,transparent 0 3px,#1d2b3833 3px 3.8px),linear-gradient(130deg,#fff9,transparent 45%,#0001 60%,#fff6)}
 .scene[data-scene] canvas{filter:url(#graphite)}
-figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#pixel-lab){padding:0;border-radius:8px}
+figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#pixel-lab,>#ram-lab){padding:0;border-radius:8px}
 .workshop-stage{
   display:block;width:100%;cursor:zoom-in;
   position:relative;aspect-ratio:var(--workshop-ratio);overflow:hidden;border-radius:8px;
@@ -2604,19 +2594,190 @@ figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#p
       <h3 id="show-ram-volume">Объём</h3>
       <p>Представим, что студент сидит за столом и решает задачу в тетради. Для поиска дополнительной информации он кладёт на стол несколько учебников и тетрадь с конспектами. Затем достаёт разноцветные ручки, карандаши, линейку и точилку. Постепенно на столе перестаёт хватать места. У студента остаётся два варианта — убрать часть предметов на полку или придвинуть ещё один стол.</p>
       <p>В этой аналогии <strong>рабочий стол — это оперативная память (ОЗУ)</strong>, площадь стола — её объём, а предметы на столе — данные, загруженные в ОЗУ.</p>
-      <figure class="memory">
-        <div class="tools">
-          <div class="variants" role="group" aria-label="Объём ОЗУ в гигабайтах">
-            Объём ОЗУ, ГБ
-            <button type="button" aria-pressed="false" data-capacity="4">4</button>
-            <button type="button" aria-pressed="true" data-capacity="8">8</button>
-            <button type="button" aria-pressed="false" data-capacity="16">16</button>
-            <button type="button" aria-pressed="false" data-capacity="32">32</button>
-          </div>
-          <output aria-live="polite"></output>
+      <figure aria-label="Как программы занимают оперативную память">
+        <div id="ram-lab">
+          <template>
+            <style>
+              *{box-sizing:border-box}
+              :host{
+               display:block;container:ram / inline-size;border-radius:8px;
+               font:normal 15px/1.4 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;
+               text-align:left;letter-spacing:-.015em;overflow-wrap:normal;
+               --ink:light-dark(#152f40,#f4f6fc);--dim:light-dark(#4c6272,#a7b3c6);
+               --rule:light-dark(#cad6df,#ffffff24);--base:light-dark(#f6f8fa,#0c111b);
+               --teal:light-dark(#007057,#63e2c1);--surface:light-dark(#fff,#1b2433);
+               --hover:light-dark(#e1ebf3,#2d394b);--focus:light-dark(#1759ad,#9fe3ff);
+               --empty:light-dark(#e6edf1,#1b2b39);--frame:light-dark(#536779,#07121a);
+               color:var(--ink);background:var(--base);
+              }
+              h2,p{margin:0}
+              button{font:inherit;color:inherit;letter-spacing:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+              button:disabled{cursor:default;opacity:.37}
+              :focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+              [hidden]{display:none!important}
+              .icon{width:1.32em;height:1.32em;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
+              .simulation{position:relative;display:grid;gap:clamp(16px,3cqw,32px);padding:clamp(15px,2.7cqw,30px);font-size:clamp(14px,1.7cqw,18px)}
+              .line,.actions,.step,.summary,.key,.app,.dialog-head,.item,.total{display:flex;align-items:center}
+              .line,.summary,.dialog-head,.item{justify-content:space-between}
+              .square,.text-button,.remove{display:inline-flex;align-items:center;justify-content:center;gap:.55em;border-radius:.65em;min-height:2.8em;padding:0 .81em}
+              .square:hover,.text-button:enabled:hover,.remove:hover{background:var(--hover);color:var(--ink)}
+              .square{width:2.8em;padding:0;border:1px solid var(--rule);background:var(--surface)}
+              .summary{margin-bottom:clamp(14px,2.2cqw,25px);gap:.3em;position:relative}
+              .total{align-items:baseline;gap:.5em;white-space:nowrap;color:var(--dim);font-size:1.13em;font-weight:480}
+              .total b{font-size:1.93em;letter-spacing:-.055em;line-height:1.15;font-weight:620;color:var(--ink)}
+              .total #free{color:var(--teal)}
+              .board{position:relative;width:100%;aspect-ratio:2000/572;isolation:isolate;container-type:inline-size;filter:drop-shadow(0 .5em .7em light-dark(#112b451e,#01050a66))}
+              #pcb{display:block;width:100%;height:100%}
+              #cells{
+               --cols:32;position:absolute;inset:5.25% 2.2% 13.45%;display:grid;grid-template-columns:repeat(var(--cols),1fr);
+               grid-template-rows:repeat(8,1fr);gap:max(2px,.26cqw);background:var(--frame);
+               border-radius:0.185cqw;box-shadow:0 0 0 0.4cqw var(--frame),0 0 0 0.47cqw #020b10,0 0.1cqw 0 0.525cqw #93e1c14a,0 0 0 0.71cqw #053831;
+              }
+              .cell{
+               min-width:0;min-height:0;position:relative;background:linear-gradient(160deg,light-dark(#f3f7fa,#202e3b),light-dark(#dce6ee,#192633));
+               color:#577083;border-radius:0.345cqw;box-shadow:inset 0 0 0 1px #ffffff09;
+               transition:filter .14s,opacity .15s;cursor:default;
+              }
+              .cell:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+              .cell:not(.occupied):after{margin:auto;width:0.24cqw;height:0.24cqw;background:light-dark(#98adbd,#425464);border-radius:50%}
+              .occupied{
+               background:linear-gradient(160deg,color-mix(in srgb,var(--color),white 11%) 4%,var(--color) 52%,color-mix(in srgb,var(--color),black 8%));
+               box-shadow:inset 0 0.1cqw 0.04cqw #ffffff36,inset 0 -0.165cqw 0.04cqw #0b183130,inset 0 0 0 1px #ffffff20,0 0.06cqw 0.09cqw #0008;
+              }
+              .cell:focus-visible{outline:2px solid light-dark(#0d2631,white);outline-offset:1px;z-index:1}
+              .cell.dim{opacity:.36}
+              .cell.marked{filter:saturate(1.15)}
+              .cell.marked:after{box-shadow:inset 0 0 0 2px #ffffffb8}
+              @keyframes arrive{0%{transform:scale(.68);filter:brightness(1.65);opacity:.1}72%{transform:scale(1.06)}100%{transform:none}}
+              @keyframes release{0%{background:var(--last);transform:scale(.99)}60%{transform:scale(.83)}}
+              .cell.arrive{animation:arrive .32s both}
+              .cell.release{animation:release .33s both}
+              .key{position:absolute;left:50%;transform:translateX(-50%);gap:.64em;color:var(--dim);font-weight:480;white-space:nowrap}
+              .key i{width:1.13em;height:1.13em;border-radius:.26em;background:var(--empty);border:1px solid light-dark(#7d96a8,#445466)}
+              h2{font-size:1.54em;line-height:1.25;font-weight:620;letter-spacing:-.043em}
+              .line{margin-bottom:.42em;gap:.4em}
+              .text-button{font-size:1em;color:var(--dim);min-height:2.45em;padding:0 .66em;font-weight:480}
+              #clear{padding-right:.35em}
+              #list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--rule);padding-top:1.4em}
+              .row{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:1em;padding-inline:1.35cqw;min-width:0}
+              .row+.row{border-left:1px solid var(--rule)}
+              .row:first-child{padding-left:0}
+              .row:last-child{padding-right:0}
+              #system .icon{margin:0 .6em;color:var(--dim)}
+              .app{grid-column:1/-1;text-align:left;gap:.55em;min-width:0}
+              .app-art{width:2.5em;height:2.5em;flex:none;filter:drop-shadow(0 3px 4px #0003)}
+              .name{font-size:1.04em;font-weight:580;line-height:1.32;letter-spacing:-.035em}
+              .detail{color:var(--ink);font-size:1.02em;font-weight:510;line-height:1.25;white-space:nowrap;letter-spacing:-.035em}
+              .app:hover .name{color:light-dark(color-mix(in srgb,var(--color) 45%,#0e2331),var(--color))}
+              .actions{gap:.44em}
+              .step{border-radius:.77em;justify-content:center;width:2.5em;height:2.5em;background:var(--surface);box-shadow:inset 0 0 0 1px var(--rule),inset 0 1px 0 #ffffff08;transition:background .16s,transform .16s}
+              .step .icon{stroke-width:2.1}
+              .step:enabled:hover{background:var(--hover)}
+              .step.add:enabled:hover{background:var(--color);color:#081421}
+              .step:enabled:active{transform:scale(.93)}
+              #tooltip{position:absolute;z-index:3;pointer-events:none;background:light-dark(#fff,#243043);border:1px solid var(--rule);border-radius:.74em;padding:.68em .95em;font-size:14px;box-shadow:0 7px 28px #01071566;max-width:calc(100% - 12px)}
+              #tooltip strong{font-weight:580;display:block}
+              #tooltip span{display:block;margin-top:.2em;color:var(--dim)}
+              dialog{color:var(--ink);width:min(94vw,34em);max-height:90svh;border-radius:1.4em;background:light-dark(#fafcfd,#161f2e);border:1px solid var(--rule);box-shadow:0 24px 100px #02071099;padding:1.65em;overscroll-behavior:contain}
+              dialog::backdrop{background:#020813bc;backdrop-filter:blur(5px)}
+              .dialog-head{gap:.8em}
+              .dialog-head button{flex:none}
+              dialog p{line-height:1.6;color:var(--dim);margin-top:1.06em;text-wrap:pretty}
+              dialog strong{color:var(--ink);font-weight:590}
+              .items{margin-top:1em}
+              .item{padding:.65em .6em;gap:.6em;border-top:1px solid var(--rule)}
+              .item.chosen{background:light-dark(#e5eff7,#ffffff0b);border-radius:.6em;border-color:transparent}
+              .remove{background:light-dark(#d8e6f0,#29364a);font-size:.94em;flex:none}
+              .remove:hover{background:light-dark(#c4d9ea,#35465c)}
+              #close-app{display:flex;width:100%;margin-top:.8em;border:1px solid var(--rule)}
+              @container ram (max-width:940px){
+               .total{font-size:1em}
+               .total b{font-size:1.7em}
+               .key{font-size:.93em}
+               .row{padding-inline:1.08cqw}
+               .step{width:2.3em;height:2.3em}
+               .app-art{width:2.18em;height:2.18em}
+               .name{font-size:1em}
+               .detail{font-size:.98em}
+              }
+              @container ram (max-width:800px){
+               #list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:3cqw;padding-top:0;border:0}
+               #list .row{grid-template-columns:2.6em 1fr auto;grid-template-rows:1fr 1fr;min-height:4.7em;gap:0 .7em;padding:0;border:0;border-top:1px solid var(--rule)}
+               #system{grid-column:1/-1}
+               .app{grid-column:1/3;grid-row:1/-1;align-self:stretch;padding-bottom:1.4em;gap:.7em}
+               .app-art{width:2.6em;height:2.6em;transform:translateY(.7em)}
+               .name{font-size:1.08em}
+               .detail{grid-column:2;grid-row:2;align-self:start;font-size:.95em;color:var(--dim);pointer-events:none}
+               .row .actions,#system .icon{grid-column:3;grid-row:1/-1}
+               .step{width:2.65em;height:2.65em}
+              }
+              @container ram (max-width:650px){
+               .summary{display:grid;grid-template-columns:auto auto;row-gap:.65em;margin-bottom:12px}
+               .key{position:static;transform:none;grid-row:2;grid-column:1/-1;justify-self:center}
+               .total{font-size:clamp(12px,3.2cqw,15px);gap:.38em}
+               .total b{font-size:1.5em}
+               .line{margin-bottom:.35em}
+               h2{font-size:1.25em}
+               .line .actions{gap:.2em}
+               .text-button{font-size:.92em;padding:0 .46em}
+               dialog{padding:1.15em}
+              }
+              @container ram (max-width:575px){
+               #list{grid-template-columns:1fr}
+               .board{aspect-ratio:1000/572}
+               #cells{--cols:16;grid-template-rows:repeat(16,1fr);inset-inline:4.4%;gap:.48cqw;box-shadow:0 0 0 .82cqw var(--frame),0 0 0 1.23cqw #063a32}
+               .cell{border-radius:.6cqw}
+               .cell:not(.occupied):after{width:.55cqw;height:.55cqw}
+               .step{width:2.85em;height:2.85em}
+              }
+              @container ram (max-width:390px){
+               .simulation{padding:16px 10px 10px}
+               .total{display:grid;grid-template-columns:auto auto;gap:0 .3em}
+               .total b,.total span{grid-row:2}
+               .total:last-of-type{text-align:right;display:flex;flex-direction:column;align-items:end}
+               .text-button{font-size:12px}
+               #restart{font-size:0;min-height:32px;width:32px}
+               #restart .icon{font-size:14px}
+              }
+              @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+            </style>
+            <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+             <symbol id="reset" viewBox="0 0 24 24"><path d="M3.5 10a8.6 8.6 0 1 1 1.24 6.93M3.5 4.7V10h5.4"/></symbol>
+             <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+             <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+             <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+             <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1.5"/></symbol>
+            </svg>
+            <div class="simulation">
+             <section class="memory" aria-label="Карта памяти">
+              <div class="summary" aria-live="polite" aria-atomic="true">
+               <div class="total">Занято <b id="used"></b><span>из 32 ГБ</span></div>
+               <span class="key"><i></i>1 ячейка = 128 МБ</span>
+               <div class="total">Свободно <b id="free"></b></div>
+              </div>
+              <div class="board">
+               <svg id="pcb" aria-hidden="true"></svg>
+               <div id="cells" role="group" aria-label="256 ячеек по 128 МБ. Для перемещения используйте стрелки."></div>
+              </div>
+             </section>
+             <section class="programs" aria-labelledby="program-title">
+              <div class="line">
+               <h2 id="program-title">Программы</h2>
+               <div class="actions">
+                <button class="text-button" id="restart" title="Сбросить" aria-label="Сбросить"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg>Сбросить</button>
+                <button class="text-button" id="clear">Закрыть все</button>
+               </div>
+              </div>
+              <div id="list"></div>
+             </section>
+             <div id="tooltip" hidden role="status"></div>
+            </div>
+            <dialog aria-labelledby="title">
+             <div class="dialog-head"><h2 id="title"></h2><button id="dismiss" class="square" aria-label="Закрыть окно" autofocus><svg class="icon"><use href="#cross"/></svg></button></div>
+             <div id="content"></div>
+            </dialog>
+          </template>
         </div>
-        <div class="memory-bar" role="group" aria-label="Оперативная память"></div>
-        <div class="shelf" role="group" aria-label="На накопителе"></div>
       </figure>
 
       <p>При запуске программы её код и необходимые для работы данные загружаются в оперативную память. Чем больше объём ОЗУ, тем больше данных компьютер может одновременно хранить в ней и использовать.</p>
@@ -8793,65 +8954,347 @@ for(const figure of hardware){
 }
 </script>
 <script type="module">
-// The two drop areas also support a single tap or a keyboard click.
-const memory=document.querySelector('.memory');
-const ramBar=memory.querySelector('.memory-bar');
-const shelf=memory.querySelector('.shelf');
-const sizes=[...memory.querySelectorAll('[data-capacity]')];
-let capacity=+sizes.find(b=>b.ariaPressed==='true').dataset.capacity;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const size=block=>Number(block.dataset.gb);
-const occupied=()=>Array.from(ramBar.children).reduce((n,b)=>n+size(b),0);
-function updateMemory(){
-  while(occupied()>capacity)shelf.append(ramBar.lastChild);
-  const free=capacity-occupied();
-  ramBar.style.setProperty('--unit',100/capacity+'%');
-  memory.querySelector('output').value=`Свободно ${free} из ${capacity} ГБ`;
-  for(const block of memory.querySelectorAll('[data-gb]')){
-    block.disabled=block.parentElement===shelf&&size(block)>free;
-    block.draggable=!block.disabled;
+
+function setupRam(panel){
+  const $ = selector => panel.querySelector(selector);
+  const svgIcon = id => '<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>';
+
+  const host=panel.host;
+  const board=$('#pcb');
+  const columns=()=>Number(getComputedStyle($('#cells')).getPropertyValue('--cols'));
+  function drawBoard(){
+   const w=columns()===16?1000:2000;
+   if(board.viewBox.baseVal.width===w)return;
+   const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+   const notch=w/2+51;
+   board.setAttribute('viewBox','0 0 '+w+' 572');
+   const shape=`M12 2H${w-12}q10 0 10 10V78a10 10 0 0 0 0 20v289a10 10 0 0 0 0 20v113l-9 9v31l-6 6H${notch+8}v-22a8 8 0 0 0-16 0v22H17l-6-6v-31l-9-9V407a10 10 0 0 0 0-20V98a10 10 0 0 0 0-20V12Q2 2 12 2Z`;
+   const side=repeat(2,k=>'<g transform="'+(k?'translate('+w+' 0) scale(-1 1)':'')+'">'+
+     '<use href="#hole" x="16" y="15"/><use href="#hole" x="16" y="508"/>'+
+     repeat(3,j=>'<path d="M'+(9+j*5)+' 33v'+(22-j*2)+'l10 10v47l-10 10v90l9 9v55l-9 9v72l10 10v61l-10 10v43" fill="none" stroke="#62b890" stroke-width="1.45" opacity=".54"/>')+
+     repeat(12,i=>'<use href="#via" x="'+(i%2?26:9)+'" y="'+(130+i*20)+'"/>')+
+     [43,148,166,248,320,338,464].map(y=>'<use href="#cap" transform="translate(16 '+y+') rotate(90)"/>').join('')+'</g>');
+   board.innerHTML=`
+   <defs>
+    <linearGradient id="substrate" x2=".4" y2="1">
+     <stop stop-color="#217962"/><stop offset=".4" stop-color="#125449"/><stop offset="1" stop-color="#0c493e"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".25" y2="1">
+     <stop stop-color="#ca893e"/><stop offset=".14" stop-color="#ffdc8c"/><stop offset=".56" stop-color="#f1be60"/><stop offset=".9" stop-color="#d99738"/><stop offset="1" stop-color="#ffe186"/>
+    </linearGradient>
+    <linearGradient id="silver" x2="0" y2="1">
+     <stop stop-color="#ecf5e8"/><stop offset=".45" stop-color="#a6bbb3"/><stop offset="1" stop-color="#52635e"/>
+    </linearGradient>
+    <g id="hole"><circle r="8" fill="#113b30" stroke="#81b799"/><circle r="6.5" fill="url(#gold)"/><circle r="3.6" fill="#0b131d"/></g>
+    <g id="via"><circle r="2.35" fill="#9ec89d"/><circle r="1.37" fill="#083226"/></g>
+    <g id="cap">
+     <rect x="-8" y="-4" width="16" height="9" rx="1" fill="#082f29"/>
+     <rect x="-7.5" y="-4" width="15" height="7.5" rx="1" fill="url(#silver)"/>
+     <path d="M-4-4h8v8h-8z" fill="#977146"/><path d="M-4-3h8" stroke="#e3bd89" stroke-width="1.3"/>
+    </g>
+    <g id="ic">
+     ${repeat(6,i=>'<path stroke="url(#silver)" stroke-width="3" d="M'+(i*5-13)+' -11v22l.01 .01"/>')}
+     <rect x="-18" y="-8" width="36" height="16" rx="2" fill="#10221f" stroke="#092e23"/>
+     <rect x="-17" y="-7" width="34" height="13" rx="1.5" fill="#253536"/>
+     <circle cx="-13" cy="-3" r="1.6" fill="#52615f"/>
+    </g>
+   </defs>
+   <path d="${shape}" transform="translate(0 4)" fill="#04251e" stroke="#0a3028" stroke-width="2"/>
+   <path d="${shape}" fill="url(#substrate)" stroke="#4d9c7c" stroke-width="1.75"/>
+   ${side}
+   ${repeat(Math.floor((w-80)/61),i=>`<g transform="translate(${43+i*61} 0)">
+      <path d="M0 16h9l9-9h24l9 9h8M12 16l6-6h22l6 6" stroke="#8ac49c" opacity=".56" stroke-width="1.3" fill="none"/>
+      <use href="#via" x="2" y="9"/>${i%3===0?'<use href="#cap" x="30" y="10"/>':''}
+    </g>`)}
+   <g stroke="#4b9370" stroke-width="1.65" fill="none">
+    ${repeat((w-40)/10,i=>{
+     const x=24+i*10;
+     const turn= (i%8<4?1:-1)*(5+(i%4)*3);
+     return '<path d="M'+x+' 534v-'+(10+i%4*3)+'l'+turn+' -'+Math.abs(turn)+'V506"/>';
+    })}
+   </g>
+   ${repeat(Math.floor(w/80),i=>`<g transform="translate(${58+i*80} 516)"><use href="#via" x="-21" y="-4"/>
+     <use href="#via" x="21" y="1"/><use href="${i%4===1?'#ic':'#cap'}"/></g>`)}
+   <path d="M12 531H${w-12}" stroke="#082f2c" stroke-width="3"/>
+   ${repeat(Math.floor((w-34)/9.65),i=>{
+    const x=19+i*9.65;
+    if(x>notch-17 && x<notch+10)return '';
+    return '<path d="M'+x+' 563v-28l2-2h3.25l2 2v28Z" fill="url(#gold)" stroke="#ffe6a4" stroke-width=".45"/>';
+   })}
+   <path d="M18 566H${notch-8}m16 0H${w-18}" stroke="#0e362c" stroke-width="2"/>`;
   }
-}
-function transfer(block,dest){
-  if(block.parentElement===dest||block.disabled)return;
-  const before=block.getBoundingClientRect();
-  const focus=block===document.activeElement;
-  dest.append(block);
-  updateMemory();
-  if(focus)block.focus({preventScroll:true});
-  if(!reduced.matches){
-    const after=block.getBoundingClientRect();
-    block.animate([{opacity:.3,translate:`0 ${Math.sign(before.top-after.top)*18}px`},{opacity:1,translate:'0 0'}],{duration:220,easing:'ease-out'});
-  }
-}
-let dragged;
-[2,4,6,8,12].forEach((gb,i)=>{
-  const block=document.createElement('button');
-  block.type='button';
-  block.textContent=gb+' ГБ';
-  block.draggable=true;
-  block.dataset.gb=gb;
-  block.style.setProperty('--units',gb);
-  block.style.setProperty('--tile',['#186a82','#855078','#2d5a9d','#237057','#9a512d'][i]);
-  block.onclick=()=>transfer(block,block.parentElement===shelf?ramBar:shelf);
-  block.ondragstart=e=>{
-    dragged=block;
-    e.dataTransfer.setData('text/plain',block.textContent);
-    block.classList.add('dragging');
+  new ResizeObserver(drawBoard).observe(host);
+  drawBoard();
+
+  const art = {
+   system:`<g fill="none" stroke="#f2f7ff" stroke-width="5" stroke-linecap="round">
+     <circle cx="32" cy="32" r="15" stroke-width="8"/>
+     ${Array.from({length:8},(_,i)=>'<path transform="rotate('+i*45+' 32 32)" d="M32 11v4" stroke-width="8"/>').join('')}</g>
+     <circle cx="32" cy="32" r="10" fill="#526781"/><circle cx="32" cy="32" r="6" fill="#b7c6dc"/>`,
+   chat:`<path d="M50 23q6 3 6 12t-6 12l1 8-10-5q-13 2-19-7Z" fill="#1182ac"/>
+     <path d="M31 11c12 0 21 8 21 17S43 45 31 45q-4 0-7-1l-12 6 3-11Q9 35 9 28c0-9 10-17 22-17" fill="#fff"/>
+     <path d="M21 28h.1m9.5 0h.1m9.5 0h.1" stroke="#149cbc" stroke-linecap="round" stroke-width="5"/>`,
+   antivirus:`<path d="M32 8c6 5 13 7 21 8v12c0 14-8 23-21 29C19 51 11 42 11 28V16c8-1 15-3 21-8Z" fill="#f4fffb"/>
+     <path d="M32 14c5 4 11 6 16 6v8c0 11-6 18-16 23-10-5-16-12-16-23v-8c5 0 11-2 16-6Z" fill="#18885e"/>
+     <path d="M32 14c5 4 11 6 16 6v8c0 11-6 18-16 23Z" fill="#10664c"/>
+     <path d="m23 31 6 6 12-13" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+   browser:`<circle cx="32" cy="32" r="22" fill="#1662cf" stroke="white" stroke-width="3"/>
+     <g stroke="#c3e5ff" stroke-width="1.7">${Array.from({length:24},(_,i)=>'<path transform="rotate('+i*15+' 32 32)" d="M32 13v'+(i%3?2:4)+'"/>').join('')}</g>
+     <path d="m19 45 9-18 17-8-8 17z" fill="#ffffff"/>
+     <path d="m28 27 17-8-8 17z" fill="#ff685f"/><circle cx="32" cy="32" r="2.6" fill="#16397a"/>`,
+   game:`<path d="M32 20c-6 0-11-5-16 0-4 4-9 22-6 26 4 6 11-2 15-6h14c4 4 11 12 15 6 3-4-2-22-6-26-5-5-10 0-16 0Z" fill="#fff8ed" stroke="#fff" stroke-width="1.3"/>
+     <path d="M18 30h10m-5-5v10" stroke="#b95e22" stroke-width="4" stroke-linecap="round"/>
+     <circle cx="40" cy="32" r="2.7" fill="#ee7154"/><circle cx="46" cy="27" r="2.7" fill="#733d25"/>`
   };
-  block.ondragend=()=>{dragged=null;block.classList.remove('dragging')};
-  shelf.append(block);
-});
-for(const area of [ramBar,shelf]){
-  area.ondragover=e=>{if(dragged)e.preventDefault()};
-  area.ondrop=e=>{if(dragged){e.preventDefault();transfer(dragged,area)}};
+  function appIcon(app){
+   return `<svg class="app-art" viewBox="0 0 64 64" aria-hidden="true">
+     <defs><linearGradient id="bg-${app.id}" x2=".25" y2="1">
+      <stop stop-color="${app.light}"/><stop offset=".52" stop-color="${app.color}"/><stop offset="1" stop-color="${app.dark}"/>
+     </linearGradient></defs>
+     <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#bg-${app.id})" stroke="#ffffff50" stroke-width="1.2"/>
+     ${art[app.id]}</svg>`;
+  }
+
+  // Each instance owns a set of blocks. Freeing one never moves the others.
+  const apps=[
+   {id:'system',name:'Система',color:'#8c9eb8',light:'#b9c9dc',dark:'#586f8c',size:32,count:1},
+   {id:'browser',name:'Браузер',color:'#509dff',light:'#83ccff',dark:'#236bea',size:3,count:4,
+    unit:'Вкладка',object:'вкладку',data:'страницу, картинки и код сайта'},
+   {id:'chat',name:'Мессенджер',color:'#42cdef',light:'#8feaff',dark:'#109fce',size:1,count:2,
+    unit:'Чат',object:'чат',data:'сообщения, аватары и миниатюры вложений'},
+   {id:'game',name:'Игра',color:'#ffae53',light:'#ffce7d',dark:'#ea742e',size:32,count:1,
+    unit:'Окно',object:'окно игры',data:'карту уровня, звуки и модели персонажей'},
+   {id:'antivirus',name:'Антивирус',color:'#49d6a0',light:'#8bf2c2',dark:'#18a476',size:2,count:1,single:true,
+    unit:'Антивирус',object:'антивирус',data:'правила проверки и фрагменты проверяемых файлов'}
+  ];
+  const blocks=256, blockMB=128;
+  const cells=Array.from({length:blocks},(_,i)=>{
+   const cell=document.createElement('button');
+   cell.type='button';
+   cell.className='cell';
+   cell.tabIndex=i===0?0:-1;
+   cell.dataset.index=i;
+   $('#cells').append(cell);
+   return cell;
+  });
+  const plural=(n,forms)=>forms[n%100>=11&&n%100<=14?2:n%10===1?0:n%10>=2&&n%10<=4?1:2];
+  const blockCount=n=>n+' '+plural(n,['ячейка','ячейки','ячеек']);
+  const number=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  const mb=n=>number(n*blockMB)+' МБ';
+  const gb=n=>String(n*blockMB/1024).replace('.',',')+' ГБ';
+  const volume=n=>n>=8?gb(n):mb(n);
+  const instancesOf=app=>instances.filter(item=>item.app===app);
+  const label=item=>item.app.single||item.app===apps[0]?item.app.name:item.app.unit+' №'+item.num;
+  const $dialog=$('dialog'), tooltip=$('#tooltip');
+  const rows=new Map();
+  let instances=[], memory=Array(blocks).fill(null), current=0;
+
+  function create(app){
+   const slots=[];
+   for(let i=0;i<blocks&&slots.length<app.size;i++) if(!memory[i]) slots.push(i);
+   if(slots.length<app.size)return null;
+   const num=1+Math.max(0,...instancesOf(app).map(item=>item.num));
+   const item={app,num,slots};
+   instances.push(item);
+   for(const i of slots)memory[i]=item;
+   return item;
+  }
+  function start(){
+   instances=[];
+   memory.fill(null);
+   for(const app of apps)for(let i=0;i<app.count;i++)create(app);
+  }
+  function restore(list){
+   instances=list;
+   memory.fill(null);
+   for(const item of instances)for(const i of item.slots)memory[i]=item;
+  }
+  function render(animate=true){
+   hideTip();
+   const used=memory.filter(Boolean).length;
+   $('#used').textContent=gb(used);
+   $('#free').textContent=gb(blocks-used);
+   $('.summary').title='Занято '+mb(used)+' из '+mb(blocks)+'. Свободно '+mb(blocks-used)+'.';
+   $('#clear').disabled=instances.length===1;
+   let order=0;
+   cells.forEach((cell,i)=>{
+    const item=memory[i];
+    if(cell.owner===item)return;
+    const previous=cell.owner;
+    cell.owner=item;
+    cell.className=item?'cell occupied':'cell';
+    cell.style.setProperty('--color',item?.app.color||'');
+    cell.setAttribute('aria-label','Ячейка '+(i+1)+'. '+(item?item.app.name+(item.app===apps[0]||item.app.single?'':', '+label(item)):'Свободна'));
+    if(animate){
+     cell.style.setProperty('--last',previous?.app.color||'');
+     cell.style.animationDelay=Math.min(290,order++*17)+'ms';
+     cell.classList.add(item?'arrive':'release');
+    }
+   });
+   for(const [app,row] of rows){
+    const count=instancesOf(app).length;
+    row.querySelector('.detail').textContent=volume(app.size*count);
+    row.querySelector('.add').disabled=!!app.single&&count>0;
+    row.querySelector('.subtract').disabled=!count;
+   }
+  }
+  function add(app){
+   if(app.single&&instancesOf(app).length)return;
+   if(create(app)){
+    render();
+    return;
+   }
+   const available=memory.filter(item=>!item).length;
+   const button=rows.get(app).querySelector('.add');
+   showTip(button,'Недостаточно памяти','Освободите ещё '+volume(app.size-available)+'.');
+  }
+  function remove(items){
+   if(!items.length)return;
+   restore(instances.filter(item=>!items.includes(item)));
+   render();
+  }
+  function highlight(target){
+   cells.forEach((cell,i)=>{
+    const match=target&&(memory[i]===target||memory[i]?.app===target);
+    cell.classList.toggle('dim',Boolean(target&&memory[i]&&!match));
+    cell.classList.toggle('marked',Boolean(match));
+   });
+  }
+  function hideTip(){
+   tooltip.hidden=true;
+   highlight(null);
+  }
+  function showTip(el,title,details){
+   tooltip.innerHTML='<strong>'+title+'</strong><span>'+details+'</span>';
+   tooltip.hidden=false;
+   const box=el.getBoundingClientRect();
+   const bounds=$('.simulation').getBoundingClientRect();
+   const left=box.left-bounds.left+(box.width-tooltip.offsetWidth)/2;
+   tooltip.style.left=Math.max(6,Math.min(bounds.width-tooltip.offsetWidth-6,left))+'px';
+   const above=box.top-tooltip.offsetHeight-10;
+   tooltip.style.top=((above>Math.max(0,bounds.top)?above:box.bottom+10)-bounds.top)+'px';
+  }
+  function inspect(i){
+   const item=memory[i];
+   highlight(item);
+   const head='Ячейка №'+(i+1)+' · '+(item?item.app.name:'Свободна');
+   const description=!item?'Доступно '+mb(1):item.app===apps[0]?'Здесь работает система':(item.app.single?'':label(item)+' · ')+blockCount(item.app.size)+' · '+volume(item.app.size);
+   showTip(cells[i],head,description);
+  }
+  function focusCell(i){
+   cells[current].tabIndex=-1;
+   current=i;
+   cells[i].tabIndex=0;
+  }
+  cells.forEach((cell,i)=>{
+   cell.addEventListener('animationend',()=>cell.classList.remove('arrive','release'));
+   cell.addEventListener('focus',()=>{focusCell(i);if(cell.matches(':focus-visible'))inspect(i)});
+   cell.addEventListener('blur',hideTip);
+   cell.addEventListener('click',()=>{
+    focusCell(i);
+    const item=memory[i];
+    if(item)details(item.app,item,i);
+    else inspect(i);
+   });
+   cell.addEventListener('keydown',e=>{
+    const stride=columns();
+    const next={ArrowRight:i+1,ArrowLeft:i-1,ArrowUp:i-stride,ArrowDown:i+stride,Home:0,End:blocks-1}[e.key];
+    if(next===undefined)return;
+    e.preventDefault();
+    cells[Math.max(0,Math.min(blocks-1,next))].focus();
+   });
+  });
+
+  for(const app of apps){
+   const row=document.createElement('div');
+   row.className='row';
+   row.id=app.id;
+   row.style.setProperty('--color',app.color);
+   row.innerHTML=`<button class="app" aria-haspopup="dialog" aria-describedby="${app.id}-size">${appIcon(app)}<span class="name">${app.name}</span></button><span class="detail" id="${app.id}-size"></span>`;
+   row.querySelector('.app').onclick=()=>details(app);
+   row.onpointerenter=e=>{if(e.pointerType==='mouse'&&instancesOf(app).length)highlight(app)};
+   row.onpointerleave=hideTip;
+   $('#list').append(row);
+   if(app===apps[0]){
+    row.querySelector('.detail').textContent=gb(app.size);
+    row.insertAdjacentHTML('beforeend',svgIcon('lock'));
+    continue;
+   }
+   row.insertAdjacentHTML('beforeend',`<div class="actions"><button class="step subtract" aria-label="Закрыть ${app.object} · ${app.name}">${svgIcon('minus')}</button><button class="step add" aria-label="Открыть ${app.object} · ${app.name} · ${volume(app.size)}">${svgIcon('plus')}</button></div>`);
+   const more=row.querySelector('.add'),less=row.querySelector('.subtract');
+   more.onclick=()=>add(app);
+   less.onclick=()=>remove(instancesOf(app).slice(-1));
+   for(const button of [more,less]){
+    const explain=()=>showTip(button,(button===more?'Открыть ':'Закрыть ')+app.object,volume(app.size)+' · '+blockCount(app.size));
+    button.onpointerenter=e=>{if(e.pointerType==='mouse'&&!button.disabled)explain()};
+    button.onfocus=()=>{if(button.matches(':focus-visible'))explain()};
+    button.onblur=button.onpointerleave=()=>tooltip.hidden=true;
+   }
+   rows.set(app,row);
+  }
+
+  function openDialog(title,body){
+   hideTip();
+   $('#title').innerHTML=title;
+   $('#content').innerHTML=body;
+   $dialog.showModal();
+   $dialog.scrollTop=0;
+  }
+  function details(app,selected,index){
+   if(app===apps[0]){
+    openDialog(app.name,'<p>Система управляет памятью и распределяет её между программами. Для своей работы она тоже хранит в ОЗУ код и данные.</p><p>Здесь под систему отведены <strong>'+blockCount(app.size)+' по '+mb(1)+'</strong>. Эти '+gb(app.size)+' остаются занятыми, даже если закрыть все остальные программы.</p>');
+    return;
+   }
+   const items=instancesOf(app);
+   if(app.single){
+    openDialog(app.name,'<p>Антивирус хранит в ОЗУ '+app.data+'. В этой модели он занимает <strong>'+volume(app.size)+' ('+blockCount(app.size)+')</strong>.</p><button class="remove" id="close-app">'+(items.length?'Закрыть':'Запустить')+' антивирус</button>');
+    $('#close-app').onclick=()=>{$dialog.close();items.length?remove(items):add(app)};
+    return;
+   }
+   if(selected)items.sort((a,b)=>Number(b===selected)-Number(a===selected));
+   const context=selected?'Ячейку №'+(index+1)+' занимает «'+label(selected)+'». ':'';
+   openDialog(app.name,'<p>'+context+'Программа хранит в ОЗУ '+app.data+'.</p><p>В этой модели на '+app.object+' отводится <strong>'+volume(app.size)+' ('+blockCount(app.size)+')</strong>.</p><div class="items"></div>');
+   for(const item of items){
+    const line=document.createElement('div');
+    line.className='item'+(item===selected?' chosen':'');
+    line.innerHTML='<span>'+label(item)+' · '+volume(app.size)+'</span><button class="remove" aria-label="Закрыть '+app.object+' №'+item.num+'">Закрыть</button>';
+    line.querySelector('button').onclick=()=>{$dialog.close();remove([item])};
+    $('.items').append(line);
+   }
+   if(!items.length||items.length>1){
+    const action=document.createElement('button');
+    action.className='remove';
+    action.id='close-app';
+    action.textContent=items.length?'Закрыть программу':'Открыть '+app.object;
+    action.onclick=()=>{$dialog.close();items.length?remove(items):add(app)};
+    $('#content').append(action);
+   }
+  }
+  $('#dismiss').onclick=()=>$dialog.close();
+  $dialog.onclick=e=>{
+   const rect=$dialog.getBoundingClientRect();
+   if(e.target===$dialog&&(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom))$dialog.close();
+  };
+  $dialog.onclose=hideTip;
+  $('#clear').onclick=()=>{
+   restore([instances[0]]);
+   render();
+  };
+  $('#restart').onclick=()=>{
+   start();
+   render();
+  };
+  window.addEventListener('resize',hideTip);
+  host.closest('section').addEventListener('scroll',()=>{if(!tooltip.hidden)hideTip()},{passive:true});
+  host.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
+  start();
+  render(false);
 }
-sizes.forEach(b=>b.onclick=()=>{
-  capacity=+b.dataset.capacity;
-  sizes.forEach(item=>item.ariaPressed=String(b===item));
-  updateMemory();
-});
-updateMemory();
+const ramHost=document.getElementById('ram-lab');
+const ramPanel=ramHost.attachShadow({mode:'open'});
+ramPanel.append(ramHost.querySelector('template').content);
+setupRam(ramPanel);
 
 const icons={
 close:'M5 5l14 14M19 5L5 19',
