@@ -1672,26 +1672,7 @@ figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#p
                 .readout{flex-wrap:wrap}
                 .legend{gap:5px}
               }
-              dialog{
-                position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;
-                max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;
-                color:inherit;background:transparent;font:inherit
-              }
-              dialog[open]{display:flex}
-              dialog::backdrop{background:transparent}
-              .shade{position:fixed;inset:0;background:rgb(9 13 21 / 82%);backdrop-filter:blur(4px);cursor:zoom-out}
-              .focus-panel{
-                position:relative;container-type:inline-size;flex:none;margin:auto;overflow:hidden;
-                width:min(96vw,1700px,max(680px,175dvh - 260px));border-radius:14px;
-                background:var(--bg);box-shadow:0 16px 60px #0006
-              }
-              dialog.moving{overflow:clip}
-              /* The dialog keeps its final container width while the scene moves.
-                 Interpolate the board and controls in their own layout boxes. */
-              .moving .focus-panel{overflow:visible;background:transparent;box-shadow:none}
-              .moving .simulation{
-                position:absolute;overflow:hidden;background:var(--bg);box-shadow:0 16px 60px #0006
-              }
+              .focus-panel{width:min(96vw,1700px,max(680px,175dvh - 260px));}
               .moving :is(.stage,.controller){position:absolute;inset-inline:0;padding:0;display:block}
               .moving .stage{top:0}
               .moving .controller{bottom:0}
@@ -1763,10 +1744,6 @@ figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#p
                </div>
               </section>
             </div>
-            <dialog aria-label="Частота CPU и поиск кратчайшего пути">
-              <div class="shade"></div>
-              <div class="focus-panel"></div>
-            </dialog>
           </template>
         </div>
       </figure>
@@ -2403,7 +2380,7 @@ figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#p
                 display:block;container-type:inline-size;overflow:hidden;border-radius:8px;
                 font:normal 15px/1.3 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;
                 letter-spacing:-.015em;text-align:left;overflow-wrap:normal;
-                color:var(--text);background:var(--base);
+                color:var(--text);background:var(--base);--bg:var(--base);--ink:var(--text);
                 --text:light-dark(#152f40,#f4f6fd);--base:light-dark(#f6f7f9,#090e16);
                 --muted:light-dark(#526675,#b5bece);
                 --track:light-dark(#d6e0e8,#374155);
@@ -2414,7 +2391,6 @@ figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#p
               h2,p{margin:0}
               svg{display:block;width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
               .simulation{padding:clamp(14px,3cqw,42px)}
-              .clock-controls{justify-content:flex-end;margin-bottom:12px}
               button{cursor:pointer;touch-action:manipulation}
               .device,.clock,.stats{display:flex;align-items:center}
               .stats{justify-content:space-between}
@@ -2459,15 +2435,30 @@ figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#p
                 .simulation{padding:14px 9px}
                 .device p{white-space:normal;font-size:12px}
               }
+              .clock-controls{justify-content:center;margin-top:clamp(14px,2cqw,24px)}
+              .clock-controls button{width:40px;height:40px;border-radius:9px}
+              .focus-panel{width:min(96vw,1700px,max(680px,245dvh - 255px))}
+              .moving .simulation{padding:0}
+              .moving :is(.comparison,#cpu,#gpu,.device){display:contents}
+              .moving :is(.hardware,.device>div,.picture,.track,.stats,.clock-controls){
+                position:absolute;margin:0;white-space:nowrap
+              }
+              .moving .clock svg{display:block}
+              .moving .stats .word{display:inline}
+              .moving .device p{white-space:nowrap}
+              @media(max-height:500px) and (orientation:landscape){
+                .focus-panel{width:min(97vw,max(570px,300dvh - 360px))}
+                .focus-panel .simulation{padding:8px 12px}
+                .focus-panel .device{margin-bottom:6px}
+                .focus-panel .track{margin:6px 0 3px}
+                .focus-panel .clock-controls{margin-top:8px}
+                .focus-panel .clock-controls button{width:36px;height:36px}
+              }
             </style>
             <svg style="display:none" aria-hidden="true">
              <symbol id="watch" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M10 1.6h4M12 2v3m6.4 2.5 1.8-1.9M12 14V9.5"/></symbol>
             </svg>
             <div class="simulation">
-              <div class="clock-controls" role="group" aria-label="Воспроизведение">
-                <button type="button" id="restart" aria-label="Начать заново" title="Начать заново"></button>
-                <button type="button" id="toggle"></button>
-              </div>
               <div class="comparison">
                 <div role="group" id="cpu" aria-label="CPU">
                  <div class="device">
@@ -2493,6 +2484,13 @@ figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#p
                  <div class="track"><div class="fill"></div></div>
                  <div class="stats"><span><b>0</b> / 20 736<span class="word"> пикселей</span></span><strong>0 %</strong></div>
                 </div>
+              </div>
+              <div class="clock-controls" role="group" aria-label="Воспроизведение">
+                <button type="button" id="restart" aria-label="Начать заново" title="Начать заново"></button>
+                <button type="button" id="toggle"></button>
+                <button type="button" id="focus" title="Рассмотреть" aria-label="Рассмотреть" aria-haspopup="dialog" aria-expanded="false">
+                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+                </button>
               </div>
             </div>
           </template>
@@ -3664,6 +3662,34 @@ figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#p
     [[-3.3,5],[3.3,5],[0,-0.5]]
   ]
 </script>
+<template id="lab-focus">
+  <style>
+    dialog{
+      position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;
+      max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;
+      color:inherit;background:transparent;font:inherit
+    }
+    dialog[open]{display:flex}
+    dialog::backdrop{background:transparent}
+    .shade{position:fixed;inset:0;background:rgb(9 13 21 / 82%);backdrop-filter:blur(4px);cursor:zoom-out}
+    .focus-panel{
+      position:relative;container-type:inline-size;flex:none;margin:auto;overflow:hidden;
+      border-radius:14px;
+      background:var(--bg);box-shadow:0 16px 60px #0006
+    }
+    dialog.moving{overflow:clip}
+    /* The dialog keeps its final container width while the scene moves.
+       Interpolate the artwork and controls in their own layout boxes. */
+    .moving .focus-panel{overflow:visible;background:transparent;box-shadow:none}
+    .moving .simulation{
+      position:absolute;overflow:hidden;background:var(--bg);box-shadow:0 16px 60px #0006
+    }
+  </style>
+  <dialog>
+    <div class="shade"></div>
+    <div class="focus-panel"></div>
+  </dialog>
+</template>
 <template id="thermal-style">
   <style>
     :host{display:block;container-type:inline-size;border-radius:8px;overflow:hidden;color-scheme:dark;background:#06090d;color:#f7f8fb;font:normal 16px/1.25 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;text-align:left;overflow-wrap:normal;letter-spacing:-.015em;--orange:#ff783f;--muted:#a9b0be}
@@ -11856,21 +11882,12 @@ function setupPathfinding(root) {
    freq.style.setProperty('--pos',((ghz-1)*25)+'%');
    $('#speed').textContent=Math.round(ghz*10);
   };
-  // Keep one live scene in both views so the search clock and selection survive the move.
-  const scene=$('.simulation'),viewer=$('dialog'),panel=$('.focus-panel'),shade=$('.shade');
-  const focus=$('#focus'),corners=focus.querySelector('path'),expandIcon=corners.getAttribute('d');
-  let closing=false;
-  function focusControl(expanded){
-    label(focus,expanded?'Закрыть просмотр':'Рассмотреть');
-    focus.setAttribute('aria-expanded',String(expanded));
-    corners.setAttribute('d',expanded?'M6 6l12 12M18 6 6 18':expandIcon);
-    focus.focus({preventScroll:true});
-  }
   // Measure each layout before moving the live scene. The board keeps its
   // aspect ratio while the toolbar can change height or wrap to a second row.
   const stage=$('.stage'),controls=$('.controller');
-  const parts=[...stage.children,...controls.children];
-  const styles=[
+  const regions=[...stage.children,...controls.children].map(node=>[node,node.parentNode]);
+  const {viewer,isMoving}=setupLabFocus(root,regions,[
+    ['.stage,.controller','height'],
     ['.mark','fontSize paddingLeft paddingRight paddingTop paddingBottom gap'],
     ['.mark b','fontSize width height'],['.tools,.buttons,.legend,.legend span,.label','gap'],
     ['.state,.algorithm,.legend,.label,.readout,output,.value,.value small,#hint','fontSize'],
@@ -11878,13 +11895,34 @@ function setupPathfinding(root) {
     ['.buttons button','fontSize'],['.stat','paddingLeft'],['.value,.algorithm','marginTop'],
     ['.stats','paddingTop borderTopWidth borderLeftWidth'],
     ['.label svg,.ticks','width height opacity']
-  ].flatMap(([selector,props])=>[...root.querySelectorAll(selector)].map(node=>[node,props.split(' ')]));
+  ]);
+  const visible=observeLab(root.host,()=>{if(!viewer.open&&!visible())pause()});
+  reset();freq.oninput();
+  new ResizeObserver(()=>{if(!isMoving())resize()}).observe(host);
+}
+
+// Move the live scene so timers, canvas contents and focus survive both transitions.
+function setupLabFocus(root,parts,styleGroups){
+  root.prepend(document.getElementById('lab-focus').content.cloneNode(true));
+  const $=selector=>root.querySelector(selector);
+  const scene=$('.simulation'),viewer=$('dialog'),panel=$('.focus-panel'),shade=$('.shade');
+  const focus=$('#focus'),corners=focus.querySelector('path'),expandIcon=corners.getAttribute('d');
+  viewer.setAttribute('aria-label',root.host.closest('figure').getAttribute('aria-label'));
+  let closing=false;
+  function focusControl(expanded){
+    focus.title=expanded?'Закрыть просмотр':'Рассмотреть';
+    focus.setAttribute('aria-label',focus.title);
+    focus.setAttribute('aria-expanded',String(expanded));
+    corners.setAttribute('d',expanded?'M6 6l12 12M18 6 6 18':expandIcon);
+    focus.focus({preventScroll:true});
+  }
+  const styles=styleGroups.flatMap(([selector,props])=>
+    [...root.querySelectorAll(selector)].map(node=>[node,props.split(' ')]));
   function geometry(){
     const box=scene.getBoundingClientRect();
-    const rects=new Map([stage,controls].map(node=>[node,node.getBoundingClientRect()]));
-    const regions=parts.map(node=>{
-      const rect=node.getBoundingClientRect(),parent=rects.get(node.parentNode);
-      return {left:rect.left-parent.left,top:rect.top-parent.top-node.parentNode.clientTop,
+    const regions=parts.map(([node,container])=>{
+      const rect=node.getBoundingClientRect(),parent=container.getBoundingClientRect();
+      return {left:rect.left-parent.left,top:rect.top-parent.top-container.clientTop,
         width:rect.width,height:rect.height};
     });
     const values=styles.map(([node,props])=>{
@@ -11893,7 +11931,7 @@ function setupPathfinding(root) {
     });
     const page=root.host.closest('section').getBoundingClientRect();
     const top=Math.max(0,page.top-box.top),bottom=Math.max(0,box.bottom-page.bottom);
-    return {box,regions,values,stage:rects.get(stage).height,controls:rects.get(controls).height,
+    return {box,regions,values,
       clip:panel.contains(scene)?getComputedStyle(scene).clipPath:
         top||bottom?'inset('+top+'px 0 '+bottom+'px round 8px)':'none'};
   }
@@ -11927,9 +11965,7 @@ function setupPathfinding(root) {
     }
     animate(shade,{opacity:out?opacity:0},{opacity:out?0:1});
     animate(scene,frame(from,out),frame(to,!out));
-    animate(stage,{height:from.stage+'px'},{height:to.stage+'px'});
-    animate(controls,{height:from.controls+'px'},{height:to.controls+'px'});
-    parts.forEach((node,i)=>animate(node,bounds(from.regions[i]),bounds(to.regions[i])));
+    parts.forEach(([node],i)=>animate(node,bounds(from.regions[i]),bounds(to.regions[i])));
     styles.forEach(([node],i)=>animate(node,from.values[i],to.values[i]));
     transitions[0].onfinish=()=>{
       clearZoom();
@@ -11972,9 +12008,7 @@ function setupPathfinding(root) {
   });
   shade.onclick=dismiss;
   viewer.oncancel=event=>{event.preventDefault();dismiss()};
-  const visible=observeLab(root.host,()=>{if(!viewer.open&&!visible())pause()});
-  reset();freq.oninput();
-  new ResizeObserver(()=>{if(!transitions.length)resize()}).observe(host);
+  return {viewer,isMoving:()=>transitions.length>0};
 }
 
 function setupThermalView(root, refresh) {
@@ -12292,10 +12326,6 @@ function setupPixels(root) {
         ctx.fillStyle='white';
         for(let k=0;k<4;k++) ctx.fillRect((left+x+k)*size,y0,size-1,size);
       }
-      ctx.fillStyle='#060b1d4d';
-      for(let i=1;i<n;i++){
-        ctx.fillRect(i*tw*size,0,1,H*size);ctx.fillRect(0,i*th*size,W*size,1);
-      }
       if(n===1) {
         ctx.fillStyle='#080d1c30';
         for(let i=0;i<W*size;i+=size) ctx.fillRect(i,(y+1)*size,1,(H-y-1)*size);
@@ -12305,6 +12335,15 @@ function setupPixels(root) {
   }
   const cpu=makeLane('cpu',1),gpu=makeLane('gpu',4);
   root.prepend(document.getElementById('clock-controls-style').cloneNode(true));
+  const scene=$('.simulation');
+  const regions=[...root.querySelectorAll('.hardware,.device>div,.picture,.track,.stats,.clock-controls')]
+    .map(node=>[node,scene]);
+  const {viewer}=setupLabFocus(root,regions,[
+    ['.device h2,.device p,.clock,.stats,.stats .word','fontSize'],
+    ['.clock svg','width height marginRight opacity'],
+    ['.picture','borderRadius'],
+    ['.clock-controls button','width height']
+  ]);
   const toggle=$('#toggle'),restart=$('#restart');
   restart.innerHTML=icon('restart');
   let seconds=0,playing=false,start=0,frameId=0;
@@ -12325,7 +12364,7 @@ function setupPixels(root) {
   }
   function refresh(){
     cancelAnimationFrame(frameId);
-    if(!playing||!isVisible())return;
+    if(!playing||document.hidden||(!viewer.open&&!isVisible()))return;
     start=performance.now();
     frameId=requestAnimationFrame(tick);
   }
