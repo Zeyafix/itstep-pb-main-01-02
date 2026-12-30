@@ -104,7 +104,10 @@
 .drawing text{font:700 23px var(--hand);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:2px;stroke-linejoin:round}
 .badges div{filter:url(#graphite);background-image:repeating-linear-gradient(-38deg,transparent 0 3px,#1d2b3833 3px 3.8px),linear-gradient(130deg,#fff9,transparent 45%,#0001 60%,#fff6)}
 .scene[data-scene] canvas{filter:url(#graphite)}
-figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#pixel-lab,>#ram-lab){padding:0;border-radius:8px}
+figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#pixel-lab,>#ram-lab,>#hdd-mfm,>#hdd-read){padding:0;border-radius:8px}
+figure:has(>#hdd-read){
+  align-self:center;width:min(100%,max(300px,calc((var(--page-height) - 212px) * 800 / 620)))
+}
 .workshop-stage{
   display:block;width:100%;cursor:zoom-in;
   position:relative;aspect-ratio:var(--workshop-ratio);overflow:hidden;border-radius:8px;
@@ -2937,8 +2940,74 @@ figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#p
         <li><code>↑</code> — намагниченность в одном направлении (1).</li>
         <li><code>↓</code> — намагниченность в противоположном направлении (0).</li>
       </ul>
-      <figure class="scene" data-scene="magnet">
-        <canvas width="1200" height="640" role="img" aria-label="Намагниченность участков пластины"></canvas>
+      <figure aria-label="Намагниченность участков пластины и карта MFM">
+        <div id="hdd-mfm">
+          <template>
+            <style>
+              *{box-sizing:border-box}
+              :host{
+               display:block;color-scheme:dark;--bg:#0c192a;
+               font:normal 16px/1.35 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+               text-align:left;letter-spacing:normal;overflow-wrap:normal;
+               --up:#78b3ff;--down:#ff8084;--focus:#fff6be;--pad:5.55556%;
+               color:#edf5ff;background:var(--bg);border-radius:8px;overflow:hidden;
+              }
+              .simulation{container:hdd / inline-size}
+              .focus-panel{width:min(96vw,1500px,max(960px,165dvh - 140px))}
+              .focus-panel #scene{height:clamp(210px,min(37cqw,49dvh),520px)}
+              .focus-panel #map{height:clamp(84px,min(13cqw,16dvh),190px)}
+              @media(max-height:600px) and (min-width:561px){
+               .focus-panel .maparea{padding-block:12px}
+               .focus-panel .bits button{height:38px;font-size:22px}
+               .focus-panel #scene{height:clamp(138px,min(37cqw,100dvh - 215px),340px)}
+               .focus-panel #map{height:clamp(46px,14dvh,84px)}
+              }
+              button{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:10px;transition:background .15s,border-color .15s,transform .15s}
+              button:active{transform:translateY(1px)}
+              :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+              .world{position:relative;background:radial-gradient(ellipse at 50% 53%,#26405f70,transparent 73%),linear-gradient(180deg,#101e32,#0c192a)}
+              .world:before{position:absolute;content:"";inset:0;pointer-events:none;background-image:linear-gradient(90deg,#98cfff09 1px,transparent 1px),linear-gradient(#98cfff09 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(transparent,#000 36%,#000 66%,transparent 98%)}
+              h2{margin:0;position:relative;font-size:clamp(16px,2.4cqw,20px);font-weight:600;letter-spacing:-.015em}
+              .world h2{padding:18px var(--pad) 0}
+              .up{color:var(--up)}.down{color:var(--down)}
+              canvas{display:block;width:100%}
+              #scene{position:relative;height:clamp(185px,37cqw,380px);touch-action:pan-y}
+              .aligned{margin-inline:var(--pad)}
+              .bits{display:grid;grid-template-columns:repeat(8,1fr);position:relative}
+              .bits button{min-width:0;height:clamp(38px,6.5cqw,56px);margin:0 5%;width:90%;padding:0;font:600 clamp(20px,3.3cqw,30px)/1 Consolas,monospace;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:color-mix(in srgb,currentColor 8%,#0b192b);position:relative}
+              .bits button:hover{background:color-mix(in srgb,currentColor 19%,#0b192b);border-color:currentColor}
+              .bits button.selected{background:color-mix(in srgb,currentColor 20%,#0b192b);border-color:currentColor;box-shadow:0 0 14px color-mix(in srgb,currentColor 14%,transparent)}
+              .bits button.selected:after{content:"";width:0;height:0;border:5px solid transparent;border-bottom:0;border-top:6px solid currentColor;position:absolute;top:-11px;left:calc(50% - 5px)}
+              .maparea{background:#0c192a;padding:clamp(18px,3.6cqw,32px) var(--pad) 20px}
+              .maparea h2{margin-bottom:12px}
+              .micro{position:relative;isolation:isolate;cursor:crosshair;border-radius:9px;overflow:hidden}
+              #map{border-radius:9px;height:clamp(74px,13cqw,144px);background:#8b5842}
+              .micro:before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff34;border-radius:9px}
+              #marker{position:absolute;inset:0 auto 0 0;width:12.5%;border:2px solid white;box-shadow:0 0 0 1px #0006,inset 0 0 0 1px #0006;pointer-events:none}
+              @container hdd (max-width:480px){
+               .world h2{padding-top:14px}
+               .bits button{border-radius:6px;margin-inline:3%;width:94%}
+               .maparea{padding-bottom:14px}
+               .maparea h2{margin-bottom:8px}
+              }
+              @media(prefers-reduced-motion:reduce){button{transition:none}}
+            </style>
+            <div class="simulation">
+              <div class="world">
+                <h2>Разрез пластины</h2>
+                <canvas role="img" id="scene" aria-label="Стрелки показывают направление намагниченности восьми участков. Используйте кнопки ниже для изменения записи."></canvas>
+                <div id="bits" class="aligned bits" role="group" aria-label="Значения битов. Нажмите для перезаписи"></div>
+              </div>
+              <div class="maparea">
+                <h2>Карта MFM</h2>
+                <div class="micro" title="Нажмите на участок карты, чтобы выделить соответствующий бит">
+                  <canvas role="img" id="map" aria-label="Имитация контраста магнитно-силовой микроскопии. Показана та же дорожка, что и на разрезе."></canvas>
+                  <div id="marker"></div>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
       </figure>
       <p>Благодаря тому, что магнитный материал сохраняет направление намагниченности даже после отключения питания, данные продолжают храниться на жёстком диске.</p>
       <div class="checkpoint-note" id="storage-write" data-checkpoint>
@@ -2965,8 +3034,65 @@ figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#p
         <li><strong>Дорожки (Tracks)</strong> — концентрические окружности, вдоль которых записываются данные.</li>
         <li><strong>Секторы (Sectors)</strong> — отдельные участки дорожек, содержащие данные.</li>
       </ul>
-      <figure class="scene" data-scene="tracks">
-        <canvas width="1200" height="640" role="img" aria-label="Поиск дорожки и сектора"></canvas>
+      <figure aria-label="Как HDD считывает данные с выбранной дорожки и сектора">
+        <div id="hdd-read">
+          <template>
+            <style>
+              *{box-sizing:border-box}
+              :host{
+               display:block;color-scheme:dark;--bg:#08121f;
+               --ink:#edf5ff;--green:#66ebbb;--mono:Consolas,"Cascadia Mono",monospace;
+               font:normal 16px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+               color:var(--ink);text-align:left;letter-spacing:normal;overflow-wrap:normal;
+               border-radius:8px;overflow:hidden;
+              }
+              .simulation{
+               container:hdd-read / inline-size;padding:10px 1% 12px;
+               background:radial-gradient(ellipse at 50% 42%,#1a30467a,transparent 68%),var(--bg);
+              }
+              .focus-panel{width:min(96vw,1350px,max(340px,calc((100dvh - 188px) * 800 / 620)))}
+              .focus-panel aside{padding-block:10px 8px}
+              .focus-panel #sample{height:48px;margin-top:8px}
+              @media(max-height:425px){
+               .focus-panel .simulation{padding-block:4px}
+               .focus-panel aside{margin-top:2px;padding-block:5px}
+               .focus-panel #sample{height:34px;margin-top:4px}
+              }
+              canvas{display:block;width:100%}
+              #drive{aspect-ratio:800/620;touch-action:pan-y}
+              /* The visible case spans x = 10…790 in the 800-unit drawing. */
+              aside{margin:6px 1.25% 0;background:#101f31;border:1px solid #26394f;border-radius:18px;padding:16px 4% 12px;box-shadow:0 12px 40px #040b1329}
+              #drive:focus-visible{outline:2px solid #a3e8ff;outline-offset:2px;border-radius:6%}
+              .phase{display:flex;align-items:center;justify-content:space-between;font-size:16px;gap:14px;color:#a8bfd6}
+              .phase span{display:flex;align-items:center;gap:6px}
+              .phase span:before{content:"";height:8px;width:8px;border-radius:50%;background:currentColor;opacity:.55}
+              .phase i{flex:1;height:1px;background:#344b62}
+              .phase .on{font-weight:600;color:var(--ink)}
+              .phase .on:before{background:var(--green);box-shadow:0 0 9px #66ebbb88;opacity:1}
+              .phase .done{color:var(--green)}
+
+              #sample{margin-top:14px;height:64px;background:#081421;border:1px solid #455970;border-radius:7px}
+              #bits{display:grid;grid-template-columns:repeat(8,1fr);margin-top:5px;text-align:center;font:600 23px/1.3 var(--mono);color:#70869e}
+              #bits .one{color:#80b6ff}#bits .zero{color:#ff8585}
+              #bits .current{border-radius:5px;background:#28435b}
+              @container hdd-read (max-width:560px){
+               aside{padding:12px 3% 9px;border-radius:14px}
+               .phase{font-size:14px;gap:6px}
+               #sample{margin-top:10px;height:47px}
+               #bits{font-size:20px;margin-top:3px}
+              }
+              @container hdd-read (max-width:360px){.phase{font-size:12px;gap:4px}}
+            </style>
+            <div class="simulation">
+              <canvas id="drive" tabindex="0" role="button" aria-label="Вид сверху на открытый HDD. Голубое кольцо обозначает выбранную дорожку, золотой участок кольца — сектор, красная точка — магнитную головку. Выберите сектор щелчком или стрелками. Enter запускает чтение выбранного сектора."></canvas>
+              <aside aria-label="Чтение сектора">
+                <div class="phase"><span>Поиск</span><i></i><span>Ожидание</span><i></i><span>Чтение</span></div>
+                <canvas id="sample" role="img" aria-label="Увеличенный фрагмент выбранного сектора. Светлое поле соответствует единице, тёмное — нулю."></canvas>
+                <div id="bits" aria-label="Прочитанные биты"></div>
+              </aside>
+            </div>
+          </template>
+        </div>
       </figure>
       <p>Чтобы прочитать определённые данные, жёсткому диску необходимо:</p>
       <ol>
@@ -3808,6 +3934,22 @@ figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#p
     [[-3.3,5],[3.3,5],[0,-0.5]]
   ]
 </script>
+<template id="hdd-focus">
+  <style>
+    .simulation{position:relative;background:var(--bg)}
+    #focus{
+      position:absolute;top:10px;right:10px;z-index:1;display:grid;place-items:center;
+      width:36px;height:36px;padding:0;border:1px solid #657e95;border-radius:9px;
+      background:#14263aef;color:#edf5ff;cursor:pointer;touch-action:manipulation
+    }
+    #focus:hover{background:#294762}
+    #focus:focus-visible{outline:3px solid #fff6be;outline-offset:2px}
+    #focus svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <button type="button" id="focus" title="Рассмотреть" aria-label="Рассмотреть" aria-haspopup="dialog" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+  </button>
+</template>
 <template id="lab-focus">
   <style>
     .lab-viewer{
@@ -11885,16 +12027,765 @@ function createLibrary(T,RoundedBoxGeometry,renderer,ctx,width,height){
   };
 }
 
+// Perpendicular recording and a simulated magnetic force microscopy image.
+function setupHddMfm(panel){
+  setupLabFocus(panel,[],[]);
+  const $=id=>panel.getElementById(id),scene=$('scene'),ctx=scene.getContext('2d');
+  const base=document.createElement('canvas'),g=base.getContext('2d');
+  const bits=[1,0,1,1,0,1,0,0],clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+  const H=360;
+  let index=3,W,L,D,depth,ratioX,ratioY;
+  const colors=['--down','--up'].map(key=>getComputedStyle(panel.host).getPropertyValue(key).trim());
+  function rng(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)}
+  function poly(c,points,fill,stroke,width=1){
+   c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+   if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+   if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+  }
+  function grad(c,x,y,X,Y,...stops){
+   const f=c.createLinearGradient(x,y,X,Y);stops.forEach((s,i)=>f.addColorStop(i/(stops.length-1),s));return f
+  }
+  function resize(){
+   const {clientWidth:width,clientHeight:height}=scene;
+   if(!width||!height)return;
+   const dpr=Math.min(2.5,window.devicePixelRatio||1);
+   W=clamp(H*width/height,550,1510);L=W/18;D=(W-2*L)/8;depth=D*.32;
+   base.width=scene.width=Math.round(width*dpr);base.height=scene.height=Math.round(height*dpr);
+   ratioX=base.width/W;ratioY=base.height/H;
+   g.setTransform(ratioX,0,0,ratioY,0,0);
+   paintBase();paintSelection()
+  }
+  // Exterior field of a finite slab in two dimensions. Each surface interval
+  // contributes an integral of the logarithmic potential's gradient.
+  function fieldAt(x,y){
+   let u=0,v=0;
+   for(let i=0;i<8;i++){
+    let m=bits[i]?1:-1,a=x-i,b=a-1;
+    for(const z of [y,y+.74]){
+     u+=.5*m*Math.log((a*a+z*z)/(b*b+z*z));
+     v+=m*(Math.atan(a/z)-Math.atan(b/z));m=-m;
+    }
+   }
+   return [u,v]
+  }
+  function drawField(){
+   g.save();g.lineCap='round';
+   const fade=grad(g,0,0,0,158,'#a4dcff00','#a4dcff62','#bbe5ff99','#e5f4ffd9');
+   g.beginPath();g.rect(0,0,W,151);g.clip();
+   for(let i=0;i<8;i++){
+    const sign=bits[i]?1:-1;
+    for(const k of [.1,.28,.5,.72,.9]){
+     let x=i+k,y=.008,points=[],needle=null;
+     for(let j=0;j<320;j++){
+      const [fx,fy]=fieldAt(x,y),a=sign*.015/(Math.hypot(fx,fy)||1);
+      const px=L+x*D+depth*.45,py=151-y*117;
+      if(y<0||py<-4||px<0||px>W)break;
+      if(j===26&&(k===.28||k===.72))needle=[px,py,Math.atan2(-fy*117,fx*D)];
+      points.push([px,py]);x+=fx*a;y+=fy*a;
+     }
+     // Keep the left start of each connection regardless of polarity, plus both outer returns.
+     if(y<0&&x>=0&&x<i+k)continue;
+     poly(g,points,null,fade,1.25);
+     if(needle&&needle[1]>22){
+      g.save();g.translate(...needle.slice(0,2));g.rotate(needle[2]);poly(g,[[-5,-3.8],[5,0],[-5,3.8],[-3,0]],'#b5daeeac');g.restore();
+     }
+    }
+   }
+   g.restore()
+  }
+  // Grain faces are clipped Voronoi cells in the plane of the disk.
+  function surface(){
+   const rand=rng(575),n=W<800?6:9,step=D/n,h=step*.88,rows=Math.ceil(48/h),N=n*8;
+   const sites=Array.from({length:rows},(_,j)=>Array.from({length:N},(_,i)=>[(i+.14+.72*rand())*step,(j+.14+.72*rand())*48/rows]));
+   g.save();g.translate(L,174);g.transform(1,0,depth/48,-1,0,0);
+   g.fillStyle='#0c1829';g.fillRect(0,0,8*D,48);
+   for(let j=0;j<rows;j++)for(let i=0;i<N;i++){
+    const [cx,cy]=sites[j][i];let polygon=[[0,0],[8*D,0],[8*D,48],[0,48]];
+    for(let q=Math.max(0,j-2);q<=Math.min(rows-1,j+2);q++)for(let p=Math.max(0,i-2);p<=Math.min(N-1,i+2);p++){
+     if(p===i&&q===j)continue;
+     const [u,v]=sites[q][p],dx=u-cx,dy=v-cy,s=(u*u+v*v-cx*cx-cy*cy)/2;
+     let out=[];
+     for(let a=0;a<polygon.length;a++){
+      const A=polygon[a],B=polygon[(a+1)%polygon.length],da=A[0]*dx+A[1]*dy-s,db=B[0]*dx+B[1]*dy-s;
+      if(da<=0)out.push(A);
+      if((da<=0)!=(db<=0)){let t=da/(da-db);out.push([A[0]+t*(B[0]-A[0]),A[1]+t*(B[1]-A[1])])}
+     }
+     polygon=out;
+    }
+    const bit=bits[Math.floor(i/n)],lum=35+rand()*26;
+    const tint=(l)=>'hsl('+(bit?218:357)+' 61% '+l+'%)';
+    poly(g,polygon,grad(g,cx-step/2,cy,cx+step/2,cy+h*.55,tint(lum+11),tint(lum-3),tint(lum-9)),'#0a162b99',.75)
+   }
+   g.fillStyle=grad(g,0,0,0,48,'#ffffff28','#d3e7ff09','#081c3640');g.fillRect(0,0,8*D,48);
+   g.restore();
+   poly(g,[[L,174],[L+depth,126],[W-L+depth,126],[W-L,174],[L,174]],null,'#c9e6ff99',1.4)
+  }
+  function layer(y,h,tones,side){
+   const R=W-L;
+   g.fillStyle=grad(g,0,y,0,y+h,...tones);g.fillRect(L,y,8*D,h+.25);
+   poly(g,[[R,y],[R+depth,y-48],[R+depth,y+h-48],[R,y+h]],side);
+   poly(g,[[L,y],[R,y],[R+depth,y-48]],null,'#d8efff4d',1);
+  }
+  function arrow(x,bit){
+   const t=Math.min(.98,D/115);
+   g.save();g.translate(x,228);g.scale(t,bit?1:-1);
+   const pts=[[0,-39],[27,-9],[11,-9],[11,33],[-11,33],[-11,-9],[-27,-9]];
+   g.shadowColor='#010913cc';g.shadowOffsetY=4;g.shadowBlur=7;
+   poly(g,pts.map(([x,y])=>[x+2,y+(bit?4:-4)]),bit?'#164aa7':'#ad1f31');g.shadowColor='transparent';
+   g.shadowBlur=12;g.shadowColor=bit?'#3280ff9a':'#ff364a99';
+   poly(g,pts,grad(g,-23,0,23,0,...(bit?['#287aff','#c4e1ff','#6cafff','#2876ff']:['#ff3948','#ffc4c5','#ff676e','#ff3040'])),bit?'#d7edff':'#ffe1df',1.5);
+   g.shadowBlur=0;poly(g,[[0,-37],[25,-10],[10,-10],[10,32],[0,32]],'#10243914');
+   g.restore()
+  }
+  function paintBase(){
+   g.clearRect(0,0,W,H);
+
+   const R=W-L,rand=rng(783);
+   g.save();g.shadowColor='#030a15';g.shadowBlur=19;g.shadowOffsetY=12;
+   g.fillStyle='#07111e';g.fillRect(L,186,8*D,135);g.restore();
+   layer(302,20,['#5c7690','#2d465e','#22354a','#364b60'],'#162838');
+   layer(294,8,['#182738','#0f2234'],'#0c1927');
+   layer(281,13,['#a2bdd1','#627c96','#41586c'],'#33465c');
+   for(let i=0;i<1550;i++){
+    const x=L+rand()*8*D;
+    g.fillStyle=rand()>.5?'#fff2':'#0002';g.fillRect(x,282+rand()*37,Math.min(R-x,rand()*24),.5)
+   }
+   poly(g,[[R,174],[R+depth,126],[R+depth,233],[R,281]],grad(g,R,0,R+depth,0,...(bits[7]?['#173670','#0d1e44']:['#661625','#360f19'])));
+   for(let j=1;j<6;j++){
+    let x=R+depth*j/6,y=174-j*8;poly(g,[[x,y],[x,y+107]],null,'#040b1280',1.4)
+   }
+   for(let i=0;i<8;i++){
+    const b=bits[i],x=L+i*D;
+    const hue=b?218:357;
+    g.fillStyle=b?'#0c2861':'#62131d';g.fillRect(x,174,D+.1,107);
+    const n=W<800?6:9;
+    for(let j=0;j<n;j++){
+     const a=x+D*j/n,w=D/n,l=rand()*10+20;
+     const col=v=>'hsl('+hue+' 62% '+(v+l)+'%)';
+     g.fillStyle=grad(g,a,0,a+w,0,col(9),col(1),col(-5),col(-10));g.fillRect(a,174,w-.5,107);
+     for(let k=0;k<15;k++){
+      g.fillStyle=rand()>.5?'#ffffff0a':'#0000000e';g.fillRect(a+rand()*w,174+rand()*57,.75,rand()*47)
+     }
+    }
+    g.fillStyle=grad(g,0,174,0,281,'#06112370','#07142515','#06152647','#071425ab');g.fillRect(x,174,D,107);
+    if(i)poly(g,[[x,174],[x,281]],null,'#081528b3',1.8);
+    arrow(x+D*.5,b);
+   }
+   surface();
+   drawField();
+   for(let i=0;i<8;i++){
+    const x=L+(i+.5)*D;
+    poly(g,[[x,323],[x,342]],null,colors[bits[i]]+'72',1.25)
+   }
+  }
+  function paintSelection(){
+   ctx.setTransform(1,0,0,1,0,0);
+   // The field is drawn over transparency. Remove the previous frame before compositing.
+   ctx.clearRect(0,0,scene.width,scene.height);
+   ctx.drawImage(base,0,0);
+   ctx.setTransform(ratioX,0,0,ratioY,0,0);
+   const c=ctx,mid=L+(index+.5)*D;
+   c.save();c.fillStyle=colors[bits[index]]+'14';c.fillRect(mid-D/2,174,D,107);
+   c.strokeStyle=colors[bits[index]];c.lineWidth=2;c.strokeRect(mid-D/2+1,175,D-2,105);
+   c.restore()
+  }
+
+  // A qualitative MFM contrast model. Smooth the granular pattern at two
+  // scales to emphasize changes. The tone is not an absolute field measurement.
+  const mw=1440,mh=216,mp=$('map'),mc=mp.getContext('2d');
+  mp.width=mw;mp.height=mh;
+  const img=mc.createImageData(mw,mh),raw=new Float32Array(mw*mh),small=raw.slice(),large=raw.slice(),tmp=raw.slice();
+  function blur(src,out,rx,ry){
+   for(let y=0;y<mh;y++){
+    let row=y*mw,sum=0;
+    for(let i=-rx;i<=rx;i++)sum+=src[row+Math.max(0,i)];
+    for(let x=0;x<mw;x++){
+     tmp[row+x]=sum/(2*rx+1);
+     sum+=src[row+Math.min(mw-1,x+rx+1)]-src[row+Math.max(0,x-rx)]
+    }
+   }
+   for(let x=0;x<mw;x++){
+    let sum=0;
+    for(let i=-ry;i<=ry;i++)sum+=tmp[x+mw*Math.max(0,i)];
+    for(let y=0;y<mh;y++){
+     out[y*mw+x]=sum/(2*ry+1);
+     sum+=tmp[x+mw*Math.min(mh-1,y+ry+1)]-tmp[x+mw*Math.max(0,y-ry)]
+    }
+   }
+  }
+  function mapImage(){
+   const rand=rng(777),bitWidth=mw/bits.length;
+   let drift=0;
+   for(let y=0;y<mh;y++){
+    drift=drift*.87+3*(rand()-.5);
+    for(let x=0;x<mw;x++){
+     const s=Math.sin(y*.086+x*.018)*4+drift+Math.sin(y*.21)*2+(rand()-.5)*14;
+     const a=clamp(x+s,0,mw-1);
+     const b=bits[Math.floor(a/bitWidth)];
+     raw[y*mw+x]=(2*b-1)*(.74+rand()*.52)
+    }
+   }
+   blur(raw,small,10,5);blur(small,small,9,5);blur(small,small,7,3);
+   blur(small,large,75,41);blur(large,large,59,35);
+   const ramp=[[18,10,17],[43,22,25],[86,42,31],[144,71,39],[197,108,52],[240,162,81],[255,213,143],[255,241,203]];
+   for(let y=0;y<mh;y++){
+    let line=(rand()-.5)*.051;
+    for(let x=0;x<mw;x++){
+     const i=y*mw+x;
+     const v=small[i]-.58*large[i];
+     const texture=(rand()+rand()-1)*.123+line+Math.sin(x*.17+Math.cos(y*.13))*Math.sin(y*.23)*.024;
+     let level=clamp(.5+v*.55+texture,0,.9999)*7,k=Math.floor(level);
+     for(let a=0;a<3;a++)img.data[4*i+a]=ramp[k][a]+(ramp[k+1][a]-ramp[k][a])*(level-k);
+     img.data[4*i+3]=255
+    }
+   }
+   mc.putImageData(img,0,0)
+  }
+  const buttons=bits.map((_,i)=>{
+   const b=document.createElement('button');b.type='button';b.onclick=()=>flip(i);$('bits').append(b);return b
+  });
+  function updateBits(){
+   buttons.forEach((b,i)=>{
+    b.textContent=bits[i];b.className=bits[i]?'up':'down';
+    b.setAttribute('aria-label','Бит '+(i+1)+', '+bits[i]+', намагниченность '+(bits[i]?'вверх':'вниз')+'. Изменить на '+(1-bits[i]));
+    b.title='Изменить бит '+(i+1)+' на '+(1-bits[i]);
+   });
+   mapImage();
+   if(W)paintBase();
+   select(index)
+  }
+  function select(i){
+   index=i;
+   buttons.forEach((b,j)=>{b.classList.toggle('selected',i===j);b.setAttribute('aria-current',i===j?'true':'false')});
+   $('marker').style.left=i*12.5+'%';
+   if(W)paintSelection()
+  }
+  function flip(i){
+   bits[i]=1-bits[i];index=i;updateBits()
+  }
+  function cellAt(e){
+   const rect=scene.getBoundingClientRect();
+   return Math.floor(((e.clientX-rect.left)/rect.width*W-L)/D)
+  }
+  scene.onpointermove=e=>{
+   const i=cellAt(e),y=e.offsetY/scene.clientHeight*H;
+   scene.style.cursor=(i>=0&&i<8&&y>=174&&y<=281)?'pointer':'default'
+  };
+  scene.onclick=e=>{
+   const i=cellAt(e),y=e.offsetY/scene.clientHeight*H;
+   if(i>=0&&i<8&&y>=174&&y<=281)flip(i)
+  };
+  mp.parentElement.onclick=e=>{
+   const r=mp.getBoundingClientRect();select(clamp(Math.floor((e.clientX-r.left)*8/r.width),0,7))
+  };
+  panel.addEventListener('keydown',e=>{
+   if(e.target.id==='focus'||e.ctrlKey||e.altKey||e.metaKey)return;
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();select((index+(e.key==='ArrowRight'?1:-1)+bits.length)%bits.length);
+    if(buttons.includes(panel.activeElement))buttons[index].focus()
+   }
+  });
+  updateBits();
+  new ResizeObserver(resize).observe(scene);
+}
+function mountHddLab(id,setup){
+  const host=document.getElementById(id);
+  const panel=host.attachShadow({mode:'open'});
+  panel.append(host.querySelector('template').content);
+  panel.querySelector('.simulation').prepend(document.getElementById('hdd-focus').content.cloneNode(true));
+  setup(panel);
+}
+mountHddLab('hdd-mfm',setupHddMfm);
+
+// Sector selection, head positioning and a synchronized eight-bit sample.
+function setupHddRead(panel){
+  setupLabFocus(panel,[],[
+    ['.simulation','paddingTop paddingRight paddingBottom paddingLeft'],
+    ['aside','marginTop paddingTop paddingRight paddingBottom paddingLeft borderRadius'],
+    ['.phase','fontSize gap'],
+    ['#sample','height marginTop'],
+    ['#bits','fontSize marginTop']
+  ]);
+  const focusPanel=panel.querySelector('.focus-panel');
+  const $=id=>panel.getElementById(id),canvas=$('drive'),ctx=canvas.getContext('2d');
+  const {PI,cos,sin,acos,atan2,hypot,abs,min,max,floor}=Math,TAU=2*PI;
+  const mod=(x,a)=>((x%a)+a)%a,clamp=(x,a=0,b=1)=>max(a,min(b,x)),ease=t=>t*t*t*(10+t*(6*t-15));
+  const cx=304,cy=310,px=631,py=441,arm=326,dist=hypot(px-cx,py-cy),bearing=atan2(py-cy,px-cx);
+  const tracks=7,sectors=12,step=TAU/sectors,pitch=24,radius=t=>245-t*pitch,outer=257;
+  // Intersection of the head's circular path and the requested data track.
+  function actuator(t){
+   const r=radius(t);
+   return bearing+PI+acos(clamp((dist*dist+arm*arm-r*r)/(2*dist*arm),-1,1))
+  }
+  function tip(angle){
+   const x=px+arm*cos(angle),y=py+arm*sin(angle);
+   return {x,y,az:atan2(y-cy,x-cx),r:hypot(x-cx,y-cy)}
+  }
+  const target={track:2,sector:6};
+  let angle=actuator(6),rotation=3.63-(target.sector+.5)*step,hover=null;
+  let c=ctx,scale=1;
+  function randGen(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)}
+  function stops(gradient,colors){
+   colors.forEach((s,i)=>gradient.addColorStop(i/(colors.length-1),s));return gradient
+  }
+  function lin(x,y,X,Y,...colors){return stops(c.createLinearGradient(x,y,X,Y),colors)}
+  function radial(x,y,r,...colors){return stops(c.createRadialGradient(x,y,0,x,y,r),colors)}
+  function lathe(x,y,colors,a=.2){return stops(c.createConicGradient(a,x,y),[...colors,colors[0]])}
+  function paint(fill,edge,w=1,path){
+   if(fill){c.fillStyle=fill;path?c.fill(path):c.fill()}
+   if(edge){c.strokeStyle=edge;c.lineWidth=w;path?c.stroke(path):c.stroke()}
+  }
+  function shape(d,fill,edge,w){paint(fill,edge,w,new Path2D(d))}
+  function rect(x,y,w,h,r,fill,edge,sw){
+   c.beginPath();c.roundRect(x,y,w,h,r);paint(fill,edge,sw)
+  }
+  function disk(x,y,r,fill,edge,w){
+   c.beginPath();c.arc(x,y,r,0,TAU);paint(fill,edge,w)
+  }
+  function arc(x,y,r,a,b,edge,w=1){c.beginPath();c.arc(x,y,r,a,b);paint(null,edge,w)}
+  function line(points,stroke,w=1){
+   c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));paint(null,stroke,w)
+  }
+  function sector(r1,r2,a,b,fill,stroke,w){
+   c.beginPath();c.arc(0,0,r2,a,b);c.arc(0,0,r1,b,a,true);c.closePath();paint(fill,stroke,w)
+  }
+  function shadow(blur,x=0,y=0,color='#000c'){
+   c.shadowBlur=blur*scale;c.shadowColor=color;c.shadowOffsetX=x*scale;c.shadowOffsetY=y*scale
+  }
+  function clean(){shadow(0,0,0,'transparent')}
+  const silver=['#566679','#e7f4fc','#8896a4','#44505e','#bac8db','#f9ffff','#8793a0','#414c5a','#a7b6c5','#6d7a86','#f5fcff','#8f9dab'];
+  const black=['#1d2835','#56626e','#131e2a','#364452','#1a212a','#647382','#222d39','#47525e'];
+  function screw(x,y,r,dark=false,twist=0){
+   c.save();c.translate(x,y);c.rotate(twist);
+   disk(0,1,r*1.18,'#03080d','#66747c',.7);
+   disk(0,0,r,lathe(0,0,dark?black:silver),'#111c26',.9);
+   disk(0,0,r*.76,null,dark?'#151d25':'#576575',.9);
+   c.beginPath();
+   for(let i=0;i<12;i++){
+    const a=i*PI/6,d=i%2?r*.32:r*.55;
+    c.lineTo(d*cos(a),d*sin(a))
+   }
+   c.closePath();c.lineJoin='round';paint('#080e15',dark?'#000a':'#d4e3ef',r*.08);c.restore()
+  }
+  function brushed(x,y,w,h,seed,n){
+   const random=randGen(seed);
+   for(let i=0;i<n;i++){
+    const a=random();
+    c.fillStyle=random()>.45?'#ffffff13':'#050a1718';
+    c.fillRect(x+w*a,y+h*random(),(w-w*a)*random(),.45)
+   }
+  }
+  function hub(){
+   disk(0,0,84,'#18232b','#aebec8',1);
+   disk(0,0,81,lathe(0,0,silver),'#0d141d',2);
+   disk(0,0,76,lathe(0,0,black),'#f7ffff',1);
+   disk(0,0,71,lathe(0,0,silver,-.35),'#0c121a',1);
+   for(let i=36;i<70;i+=1.1)disk(0,0,i,null,i%3>1.3?'#14233132':'#ffffff3b',.42);
+   disk(0,0,39,lathe(0,0,black),'#425969',2);
+   disk(0,0,35,lathe(0,0,silver,1.3),'#e4f7ff',1);
+   disk(0,0,30,lathe(0,0,silver),'#353e49',1.4);
+   disk(0,0,13,'#141f30','#edfaff',1.25);
+   disk(0,0,9,radial(-3,-3,13,'#0a111a','#1c2a38','#536777'));
+   for(let j=0;j<6;j++){
+    const a=TAU*j/6+.14;
+    screw(55*cos(a),55*sin(a),7.7,true,a);
+    disk(64*cos(a+.45),64*sin(a+.45),2.35,'#0b1b27','#c7d3dd',.75)
+   }
+  }
+
+  function chassis(){
+   const wall=lin(0,9,0,611,'#7c8995','#293641','#455463','#1e2934','#182430','#61727e');
+   shadow(12,0,6,'#0009');
+   rect(10,10,780,600,37,'#0b0e14');clean();
+   rect(11,7,778,600,35,wall,'#788896',1);
+   rect(14,10,772,594,32,lin(0,0,800,610,'#34404b','#17222f','#25313b','#111c27'),'#0b131c',2);
+   rect(22,18,756,576,25,'#0c141d','#394959',2);
+   rect(26,22,748,568,21,lin(250,0,740,590,'#141e29','#080e16','#25313d','#0b121d'),'#05090f',3);
+   const random=randGen(73);
+   for(let i=0;i<14000;i++){
+    c.fillStyle=random()>.5?'#fff1':'#0002';c.fillRect(30+740*random(),23+560*random(),1,.7)
+   }
+   // Cast mounting ribs around the circular recess.
+   for(const d of [
+    'M33 132V45Q33 30 50 30H195L156 54 84 125Z',
+    'M31 540V452L74 483 160 560 193 582H54Q32 582 32 558Z',
+    'M444 30H737Q765 30 765 57V123H558Z',
+    'M766 213V381L716 394 659 340 608 264 588 213Z',
+    'M442 582L520 523 550 487 598 487 650 582Z'
+   ]){
+    shape(d,lin(80,30,737,570,'#2a3946','#354250','#1c2736'),'#53606b',1.25);
+    shape(d,null,'#070e1770',4)
+   }
+   disk(cx,cy,285,'#040910','#4c5863',3);
+   disk(cx,cy,279,lathe(cx,cy,black),'#04070a',3);
+   disk(cx,cy,275,'#030508','#1a222c',3);
+   for(const [i,[x,y]] of [[41,38],[40,570],[754,41],[757,569],[756,314],[52,90],[54,518],[507,55],[511,561],[588,303]].entries()){
+    disk(x,y,17,'#1b2836','#526273',1);
+    screw(x,y,10.5,true,i*.41)
+   }
+   // Amber flex cable, socket, contacts and preamp.
+   shadow(8,4,6);
+   rect(689,163,64,126,8,'#09121b','#4c5b6e',2);
+   clean();
+   rect(697,169,49,113,5,lin(695,170,745,266,'#522004','#e7912e','#9b420d','#612309'),'#100902',2);
+   const flex='M709 225L708 307Q707 339 681 356L615 403 633 444 722 372Q748 354 747 315L745 220Z';
+   shadow(10,5,5);shape(flex,lin(645,415,746,219,'#501c04','#b44e0c','#f09927','#9c3904','#dd7610','#743109'),'#52240e',2);clean();
+   for(let i=0;i<10;i++){
+    let v=i*3.4;
+    shape('M'+(711+v)+' 228V311 Q'+(711+v)+' '+(338+v*.5)+' '+(678+v)+' '+(360+v*.5)+' L'+(619+v*.4)+' '+(404+v*1.2),null,i%3?'#ffe2958a':'#632606a9',.85)
+   }
+   for(let i=0;i<11;i++)rect(701+3.75*i,171,2.35,17,1,'#ffdc7b');
+   rect(693,184,57,12,2,'#111720','#697886',1);
+   rect(706,201,31,33,2,'#151e26','#775331',1);
+   for(let i=0;i<7;i++)for(let x of [702,737])rect(x,204+i*4,4,1.6,.4,'#f4d792');
+   for(let i=0;i<3;i++)rect(711+i*8,239,5,10,1,lin(0,239,0,249,'#f4f2cf','#572a10','#eee2b7'));
+   // Base of the voice-coil motor.
+   const baseplate='M555 491L603 397Q652 373 686 405L761 447Q779 541 646 584L596 563Z';
+   shadow(9,3,4);shape(baseplate,lathe(662,499,silver),'#09121b',3);clean();
+   shape('M584 494L625 410L754 466Q741 547 637 573Z','#10161d','#0c1118',3);
+  }
+  function platter(){
+   c.save();c.translate(cx,cy);
+   disk(0,0,270,lathe(0,0,silver),'#020609',2);
+   disk(0,0,267,lathe(0,0,['#34485f','#8b9eaf','#35495c','#1e2e41','#394c62','#7b91a8','#52687a','#283b52','#5a6f83','#bdcbd7','#4d6276','#203144','#435463','#718699','#3b4a60','#223448'],.28),'#1f2837',1.4);
+   disk(0,0,266,radial(0,0,266,'#061324aa','#1e374977','#0d1f3255','#030e2160'));
+   let random=randGen(1234);
+   for(let i=85;i<267;i+=.36){
+    disk(0,0,i,null,random()<.5?'#0a13263f':'#d5eeff29',random()*.47+.1)
+   }
+   for(let i=0;i<500;i++){
+    const a=random()*TAU;
+    arc(0,0,90+random()*169,a,a+random()*.8,'#cbecff14',.5)
+   }
+   disk(0,0,265,null,'#c6d7e350',.85);
+   disk(0,0,262,null,'#041b32a1',2);
+   disk(0,0,86,null,'#d6e9ff7a',.85);
+   c.restore()
+  }
+  function armParts(){
+   // Local x axis runs from the bearing to the sensor. All cutouts rotate with it.
+   c.save();c.translate(px,py);c.rotate(angle);
+   const coil='M-12 -28L-108 -53Q-137 -3 -111 54L-12 28Z M-47 -13L-103 -34Q-116 0 -101 35L-47 13Z';
+   c.save();c.fillStyle='#2b1c14';c.fill(new Path2D(coil),'evenodd');c.restore();
+   for(let i=0;i<11;i++){
+    let x=110-i*.95,y=50-i*1.45;
+    shape('M-23 '+(-24+i)+' L-'+x+' -'+y+' Q-'+(x+27-i)+' 0 -'+x+' '+y+' L-23 '+(24-i),null,i%2?'#ffb44b':'#ae4d1b',1.45)
+   }
+   const beam='M-32 -25L-14 -41Q-1 -45 32 -38L208 -14L217 -9V9L208 14L32 38Q-2 45 -14 41L-32 25Z';
+   const voids=' M55 -17Q47 -16 48 0Q47 17 55 17L100 10Q117 0 100 -10Z M128 -10Q117 0 128 10L167 5Q179 0 167 -5Z';
+   const frame=new Path2D(beam+voids);
+   c.save();shadow(10,-9,3,'#000c');
+   c.fillStyle='#172430';c.fill(frame,'evenodd');c.restore();
+   c.save();c.translate(0,3.5);c.fillStyle='#3b4956';c.fill(frame,'evenodd');c.restore();
+   c.fillStyle=lin(60,-30,65,31,'#748594','#e7f0fa','#a3b3bf','#f7ffff','#94a3af','#465b70');
+   c.fill(frame,'evenodd');
+   c.save();c.clip(frame,'evenodd');brushed(-38,-41,262,82,698,650);c.restore();
+   shape(beam,null,'#e1effa',1.35);shape(voids,null,'#485765',2.4);
+   line([[32,-34],[203,-12],[205,-8]],'#ffffffb0',1.9);
+   line([[36,34],[201,12]],'#1f344cb8',2);
+   for(let i=0;i<4;i++)line([[-23,39+i],[18,43+i],[218,15+i],[251,12+i],[282,9+i],[316,3+i]],i%2?'#dc822c':'#734014',1.22);
+   const leaf='M196 -12L243 -13L270 -8L310 -5L322 -8L322 8L310 5L270 8L243 13L196 12Z';
+   shadow(4,-4,1);shape(leaf,lin(215,-13,215,13,'#8197a8','#d2e1e9','#f5f7fc','#91a0ac','#4c5969'),'#172534',1.3);clean();
+   rect(187,-13,47,26,3,lin(189,-11,229,7,'#929da8','#f1f5fb','#9fa9b4'),'#516272',1.25);
+   for(let x of [206,245,264]){
+    disk(x,0,x===206?8:3.3,'#455b6e','#f1faff',1.2);
+    disk(x,0,x===206?4.7:1.7,'#121b25')
+   }
+   line([[236,-9],[260,-5],[306,-3]],'#354e65',1);line([[236,9],[260,5],[306,3]],'#354e65',1);
+   rect(309,-8,20,16,2,'#1e2835','#d3dbe6',1.4);
+   rect(316,-6,12,12,1.2,'#b9772d','#ffdda0',1);
+   c.restore();
+   disk(px,py,40,'#0f1925','#d7e5f4',1.3);
+   disk(px,py,37,lathe(px,py,silver),'#162634',1);
+   disk(px,py,32,lathe(px,py,black),'#d4e5f4',.9);
+   disk(px,py,25,lathe(px,py,silver,.58),'#131b21',2);
+   screw(px,py,16,true,.24);
+   for(let i=0;i<3;i++){
+    const a=i*TAU/3+.48;disk(px+21*cos(a),py+21*sin(a),2.4,'#273643','#dae2ed',.7)
+   }
+  }
+  function magnet(){
+   const cover='M605 530L631 498Q708 492 720 423L754 432Q773 522 659 570L620 569Z';
+   shadow(7,0,4);shape(cover,lin(653,474,735,549,'#526678','#a7bbc7','#526372','#d4e1ea','#68798b'),'#0c131b',2.5);clean();
+   shape('M622 531Q720 511 737 430L753 434Q743 536 641 558Z',lin(642,493,722,539,'#8393a3','#ebf5f9','#8196aa'),'#46596c',1);
+   shape('M658 529Q709 512 731 464',null,'#2a435484',2);
+   screw(635,548,10,true);screw(743,446,9,true,.47);
+  }
+  function texture(w,h,draw){
+   const buffer=document.createElement('canvas');
+   buffer.width=Math.ceil(w*scale);buffer.height=Math.ceil(h*scale);
+   c=buffer.getContext('2d');c.scale(scale,scale);draw();c=ctx;return buffer
+  }
+  let plate,center;
+  function resize(){
+   if(!canvas.clientWidth)return;
+   // Render once at the viewer's target resolution and reuse the textures throughout the zoom.
+   const width=max(canvas.clientWidth,focusPanel.clientWidth);
+   const nextScale=clamp(width/800*(window.devicePixelRatio||1)*1.4,1.5,3);
+   if(plate&&scale>=nextScale){drawSample();return}
+   scale=nextScale;
+   plate=texture(800,620,()=>{chassis();platter()});
+   center=texture(172,172,()=>{c.translate(86,86);hub()});
+   canvas.width=plate.width;canvas.height=plate.height;
+   ctx.setTransform(scale,0,0,scale,0,0);
+   draw();drawSample()
+  }
+
+  function lettering(str,x,y,size,color,weight=600){
+   c.fillStyle=color;c.font=weight+' '+size+'px "Segoe UI",sans-serif';
+   c.textAlign='center';c.textBaseline='middle';c.fillText(str,x,y)
+  }
+  function drawTracks(){
+   const r=radius(target.track);
+   c.save();c.translate(cx,cy);
+   // Only the illuminated ring is one track. Sector boundaries are a teaching overlay.
+   for(let i=0;i<=tracks;i++){
+    disk(0,0,outer-i*pitch,null,'#0814238f',2.6);
+    disk(0,0,outer-i*pitch,null,'#cfebff9e',1)
+   }
+   for(let j=0;j<sectors;j++){
+    const a=rotation+j*step;
+    for(let i=0;i<tracks;i++){
+     const t=radius(i),b=a+step;
+     if((i+j)%2===0)sector(t-11,t+11,a,b,'#14283c20');
+     arc(0,0,t,a+.025,b-.025,'#c4e6ff2b',.8)
+    }
+    line([[89*cos(a),89*sin(a)],[257*cos(a),257*sin(a)]],'#102234b0',3);
+    line([[89*cos(a),89*sin(a)],[257*cos(a),257*sin(a)]],'#e3f5ffad',1.05);
+    for(let n=0;n<10;n++){
+     const b=a+n*step/10;
+     line([[(n?261:258)*cos(b),(n?261:258)*sin(b)],[265*cos(b),265*sin(b)]],n?'#e0f3ff80':'#f5fbff',n?.8:1.8)
+    }
+   }
+   shadow(12,0,0,'#16c7ff99');disk(0,0,r,null,'#0e8ab9c7',22);clean();
+   disk(0,0,r+11,null,'#76e7ff',1.8);disk(0,0,r-11,null,'#76e7ff',1.8);
+   for(let j=0;j<sectors;j++){
+    const a=rotation+j*step,mid=a+step/2,active=j===target.sector;
+    if(active)continue;
+    line([[(r-11)*cos(a),(r-11)*sin(a)],[(r+11)*cos(a),(r+11)*sin(a)]],'#bff5ff',1.3);
+    shadow(2,0,1,'#04213b');
+    lettering(j+1,r*cos(mid),r*sin(mid),18,'#f4fdff',700);clean()
+   }
+   if(hover&&(hover.track!==target.track||hover.sector!==target.sector)){
+    const a=rotation+hover.sector*step,t=radius(hover.track);
+    sector(t-11,t+11,a,a+step,'#fff1','#ffffff',2)
+   }
+   // Indicate the clockwise sense of rotation, separately from head movement.
+   const a=-2.31;
+   arc(0,0,276,a-.28,a+.22,'#e3f5ff',2.6);
+   c.save();c.rotate(a+.22);shape('M270 0L276 13L282 0Z','#e3f5ff');c.restore();
+   c.rotate(rotation);c.drawImage(center,-86,-86,center.width/scale,center.height/scale);c.restore()
+  }
+  // The address overlay stays legible even when the suspension covers the sector.
+  function highlightSector(){
+   const r=radius(target.track),a=rotation+target.sector*step,b=a+step,mid=(a+b)/2;
+   c.save();c.translate(cx,cy);
+   shadow(9,0,0,'#ffac256b');
+   sector(r-11.7,r+11.7,a,b,'#ffbb3cd9','#ffe9ac',1.8);clean();
+   if(fraction>0)sector(r-10.6,r+10.6,b-step*fraction,b,'#fff0a076');
+   lettering(target.sector+1,r*cos(mid),r*sin(mid),18,'#281904',750);
+   if(phase==='read'){
+    for(let k=0;k<8;k++){
+     const theta=b-step*(k+.5)/8;
+     disk((r-16)*cos(theta),(r-16)*sin(theta),2.7,k<bitCount?'#abffe3':'#192838','#f9dfaa',.85)
+    }
+   }
+   c.restore()
+  }
+  function draw(){
+   if(!plate)return;
+   c.clearRect(0,0,800,620);
+   c.drawImage(plate,0,0,plate.width/scale,plate.height/scale);
+   drawTracks();
+   if(phase==='seek'||phase==='idle'&&Math.abs(angle-actuator(target.track))>.001){
+    c.save();c.setLineDash([4,6]);
+    arc(px,py,arm,min(angle,actuator(target.track)),max(angle,actuator(target.track)),'#fff6ecce',2.2);
+    c.restore()
+   }
+   armParts();magnet();highlightSector();
+   const h=tip(angle);
+   const reading=phase==='read';
+   // The marker follows the slider. It remains fixed during rotational latency and reading.
+   disk(h.x,h.y,reading?31:24,radial(h.x,h.y,reading?31:24,'#ff243dbb','#ff122955','#ff183700'));
+   disk(h.x,h.y,11,'#a01d34','#221420',1);
+   disk(h.x,h.y,8.7,'#ff364e','#fff4ee',2.4);
+   if(reading)disk(h.x,h.y,4,'#fff7d8');
+  }
+  const sample=$('sample'),sc=sample.getContext('2d'),source=document.createElement('canvas');
+  source.width=864;source.height=132;
+  const pixels=source.getContext('2d'),nodes=[];
+  for(let i=0;i<8;i++){
+   const n=document.createElement('span');$('bits').append(n);nodes.push(n)
+  }
+  let word='';
+  function makeSample(){
+   const addr=target.track*sectors+target.sector;
+   const value=(addr*107+42)%256;
+   word=value.toString(2).padStart(8,'0');
+   const random=randGen(103+addr),image=pixels.createImageData(864,132);
+   let drift=0;
+   for(let y=0;y<132;y++){
+    drift=.8*drift+random()*3-1.5;
+    for(let x=0;x<864;x++){
+     const u=clamp((x+.5+drift+sin(y*.14+x*.09)*2.5)/108,0,7.99);
+     const n=Math.round(u),d=clamp((u-n)*6+.5);
+     const level=+word[max(0,n-1)]*(1-d)+word[min(7,n)]*d;
+     const noise=(random()+random()-1)*43+sin(.21*y)*3,t=(y*864+x)*4;
+     image.data[t]=65+level*182+noise;
+     image.data[t+1]=33+level*152+noise;
+     image.data[t+2]=32+level*70+noise;
+     image.data[t+3]=255;
+    }
+   }
+   pixels.putImageData(image,0,0)
+  }
+  function drawSample(){
+   const dpr=min(3,window.devicePixelRatio||1),w=sample.clientWidth,h=sample.clientHeight;
+   if(!w||!h)return;
+   if(sample.width!==Math.round(w*dpr)||sample.height!==Math.round(h*dpr)){
+    sample.width=Math.round(w*dpr);sample.height=Math.round(h*dpr)
+   }
+   sc.setTransform(sample.width/w,0,0,sample.height/h,0,0);
+   sc.drawImage(source,0,0,w,h);
+   sc.fillStyle='#04122455';sc.fillRect(w*fraction,0,w*(1-fraction),h);
+   for(let k=1;k<8;k++){
+    sc.fillStyle='#0a0e16b3';sc.fillRect(w*k/8-1,0,2,h);
+    sc.fillStyle='#eafaff42';sc.fillRect(w*k/8,0,1,h)
+   }
+   if(phase==='read'){
+    const x=fraction*w;sc.shadowColor='#ff1838';sc.shadowBlur=6;
+    sc.fillStyle='#ff334e';sc.fillRect(x-2,0,4,h);sc.fillStyle='#fff1f3';sc.fillRect(x-1,0,2,h);
+    sc.shadowBlur=0;sc.beginPath();sc.moveTo(x-6,0);sc.lineTo(x+6,0);sc.lineTo(x,9);sc.fill()
+   }
+  }
+  const phases=[...panel.querySelectorAll('.phase span')];
+  const speed=2;
+  let phase='idle',fraction=0,bitCount=-1,elapsed=0,plan=null;
+  let frame=0,last=null;
+  function showBits(){
+   const n=Math.min(8,Math.floor(fraction*8+1e-8));
+   if(n===bitCount)return;
+   bitCount=n;
+   nodes.forEach((node,i)=>{
+    node.textContent=i<n?word[i]:'·';
+    node.className=i<n?(word[i]==='1'?'one':'zero'):'';
+    if(i===n-1&&n<8)node.classList.add('current')
+   });
+   $('bits').setAttribute('aria-label',n?'Прочитано '+word.slice(0,n).split('').join(' '):'Ожидание данных')
+  }
+  function info(){
+   const i=['seek','wait','read','done'].indexOf(phase);
+   phases.forEach((e,j)=>{e.className=j===i?'on':j<i?'done':''});
+   showBits()
+  }
+
+  // One time coordinate owns both the mechanics and the data reveal.
+  // Rotation stays continuous. The demonstration clock slows down for the read.
+  const omega=TAU/8.6,readTime=2.65,slow=step/readTime;
+  function start(){
+   last=null;hover=null;elapsed=0;fraction=0;bitCount=-1;
+   const dest=actuator(target.track),delta=abs(dest-angle);
+   const seek=delta<1e-6?0:.65+delta*1.95;
+   const leading=rotation+(target.sector+1)*step;
+   let turn=mod(tip(dest).az-leading-omega*seek,TAU);
+   if(turn>TAU-1e-6)turn=0;
+   // The target may have passed during the seek. Wait for its next leading edge.
+   const ramp=min(.63,2*turn/(omega+slow));
+   const coast=max(0,(turn-(omega+slow)*ramp/2)/omega);
+   const arrival=seek+coast+ramp;
+   plan={dest,origin:angle,rotation,seek,ramp,coast,arrival,advance:omega*seek+turn};
+   phase=seek?'seek':arrival?'wait':'read';
+   makeSample();info();draw();drawSample();
+   syncPlayback()
+  }
+  function advance(){
+   const p=plan,t=elapsed;
+   let next;
+   if(t<p.seek){
+    angle=p.origin+(p.dest-p.origin)*ease(t/p.seek);
+    rotation=p.rotation+omega*t;next='seek'
+   }else{
+    angle=p.dest;
+    if(t<p.arrival){
+     const d=max(0,t-p.seek-p.coast);
+     rotation=p.rotation+omega*t-(p.ramp?(omega-slow)*d*d/(2*p.ramp):0);next='wait'
+    }else{
+     fraction=clamp((t-p.arrival)/readTime);
+     rotation=p.rotation+p.advance+step*fraction;
+     next=fraction===1?'done':'read'
+    }
+   }
+   rotation=mod(rotation,TAU);
+   if(phase!==next){phase=next;info()}
+   showBits();draw();drawSample()
+  }
+  function tick(time){
+   if(last!==null)elapsed+=min(.075,(time-last)/1000)*speed;
+   last=time;
+   advance();
+   if(phase!=='done')frame=requestAnimationFrame(tick)
+  }
+  function hit(e){
+   const box=canvas.getBoundingClientRect(),x=(e.clientX-box.left)*800/box.width-cx,y=(e.clientY-box.top)*620/box.height-cy;
+   const r=hypot(x,y);
+   if(r>outer||r<=outer-tracks*pitch)return null;
+   return {track:floor((outer-r)/pitch),sector:floor(mod(atan2(y,x)-rotation,TAU)/step)}
+  }
+  canvas.addEventListener('pointermove',e=>{
+   const a=hit(e);
+   canvas.style.cursor=a?'pointer':'default';
+   if(e.pointerType==='touch'||(phase!=='idle'&&phase!=='done'))return;
+   if(hover?.sector===a?.sector&&hover?.track===a?.track)return;
+   hover=a;draw()
+  });
+  canvas.addEventListener('pointerleave',()=>{if(hover){hover=null;draw()}});
+  canvas.addEventListener('click',e=>{
+   const a=hit(e);
+   if(!a)return;
+   Object.assign(target,a);
+   start()
+  });
+  canvas.addEventListener('keydown',e=>{
+   if(e.ctrlKey||e.altKey||e.metaKey)return;
+   switch(e.key){
+    case 'ArrowUp':target.track=mod(target.track-1,tracks);break;
+    case 'ArrowDown':target.track=mod(target.track+1,tracks);break;
+    case 'ArrowLeft':target.sector=mod(target.sector-1,sectors);break;
+    case 'ArrowRight':target.sector=mod(target.sector+1,sectors);break;
+    case 'Enter':case ' ':break;
+    default:return
+   }
+   e.preventDefault();start()
+  });
+  // Preserve the current read when the notebook hides the sheet.
+  let visible=false;
+  function syncPlayback(){
+   cancelAnimationFrame(frame);
+   last=null;
+   if(visible&&!document.hidden&&phase!=='idle'&&phase!=='done')frame=requestAnimationFrame(tick)
+  }
+  new IntersectionObserver(([entry])=>{
+   visible=entry.isIntersecting;
+   syncPlayback()
+  }).observe(panel.querySelector('.simulation'));
+  document.addEventListener('visibilitychange',syncPlayback);
+  makeSample();info();
+  const observer=new ResizeObserver(resize);
+  observer.observe(canvas);
+  observer.observe(sample);
+}
+mountHddLab('hdd-read',setupHddRead);
+
 // Pencil illustrations use a 600 × 320 drawing surface.
 {
-const {sin,cos,PI,floor,min,max}=Math;
+const {PI,floor,min,max}=Math;
 const tau=2*PI;
 const clamp=x=>max(0,min(1,x));
 const smooth=x=>clamp(x)**2*(3-2*clamp(x));
 const mix=(a,b,t)=>a+(b-a)*t;
 const times=(n,fn)=>{for(let i=0;i<n;i++)fn(i)};
 const blue='#307ab1',red='#e96743',gold='#e6a033',steel='#8c9fae',navy='#263e55';
-const durations={magnet:8,write:16,read:8,tracks:8};
+const durations={write:16,read:8};
 function illustration(figure){
   const canvas=figure.querySelector('canvas'),g=canvas.getContext('2d');
   const kind=figure.dataset.scene,duration=durations[kind];
@@ -11966,35 +12857,6 @@ function illustration(figure){
   }
   function disk(t){
     const bits=[1,0,1,1,0,0,1,0];
-    if(kind==='tracks'){
-      const x=199,y=162,shift=windowAt(t,.38,.49,.86,.97);
-      const angle=(t*2%1)*tau;
-      spot(x,y,139,steel);spot(x,y,130,navy);
-      times(6,i=>arc(x,y,40+16*i,0,tau,14,'#99b4c4'));
-      const r=72+16*shift;
-      fade(1-shift,()=>arc(x,y,72,0,tau,14,blue));
-      fade(shift,()=>arc(x,y,88,0,tau,14,blue));
-      times(16,i=>{
-        const a=angle+tau*i/16;
-        stroke(navy,2,[x+32*cos(a),y+32*sin(a)],[x+129*cos(a),y+129*sin(a)]);
-      });
-      fade(1-shift,()=>arc(x,y,72,angle+.02,angle+tau/16-.02,13,gold));
-      fade(shift,()=>arc(x,y,88,angle+.02,angle+tau/16-.02,13,gold));
-      spot(x,y,26,'#cad9de');spot(x,y,9,navy);
-      times(6,i=>spot(x+18*cos(angle+i*tau/6),y+18*sin(angle+i*tau/6),2.6,steel));
-      // The arm pivots about the spindle on the right and keeps a constant length.
-      const arm=Math.hypot(392-x-72,272-y),pivot=Math.hypot(392-x,272-y);
-      const a=Math.atan2(272-y,392-x)-Math.acos((r*r+pivot*pivot-arm*arm)/(2*r*pivot));
-      const hx=x+r*cos(a),hy=y+r*sin(a);
-      stroke(steel,17,[392,272],[hx,hy]);
-      times(5,i=>spot(mix(392,hx,.13+i*.155),mix(272,hy,.13+i*.155),5-i*.6,navy));
-      spot(392,272,21,navy);spot(392,272,10,steel);
-      spot(hx,hy,7,red);
-      for(const [i,name,color] of [[0,'Дорожка',blue],[1,'Сектор',gold],[2,'Головка',red]]){
-        spot(397,77+i*48,8,color);label(name,418,77+i*48,22,ink,'left');
-      }
-      return;
-    }
     const read=kind==='read',write=kind==='write';
     const field=v=>'rgb('+[mix(48,233,v),mix(122,103,v),mix(177,67,v)].join(',')+')';
     const left=57,cell=61,centre=i=>left+28+i*cell;
@@ -12007,20 +12869,6 @@ function illustration(figure){
     const position=(index+(index<7?phase(fraction,.62,1):0))*(1-returning);
     const pos=centre(position),active=windowAt(u,.012,.04,.832,.864);
     const bit=back?1-bits[index]:bits[index];
-    if(kind==='magnet'){
-      times(8,i=>{
-        const x=centre(i),v=bits[i],dir=v?1:-1;
-        g.save();g.translate(x,138);
-        rect(-18,-58,36,59,field(v),4);rect(-18,0,36,58,field(1-v),4);
-        label(v?'N':'S',0,-43,18,'white');label(v?'S':'N',0,43,18,'white');
-        stroke('white',3,[0,24*dir],[0,-24*dir],[-7,-14*dir]);
-        stroke('white',3,[0,-24*dir],[7,-14*dir]);
-        g.restore();
-        label(v,x,238,25,field(v));
-      });
-      fade(active,()=>{g.strokeStyle=gold;g.lineWidth=3;g.strokeRect(pos-23,74,46,130)});
-      return;
-    }
     rect(37,169,526,112,steel,10);
     times(8,i=>{
       const x=left+i*cell;
