@@ -103,7 +103,6 @@
 #pc-sketch,#computer-diagram{background:light-dark(#faf8f0,var(--sheet))}
 .drawing text{font:700 23px var(--hand);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:2px;stroke-linejoin:round}
 .badges div{filter:url(#graphite);background-image:repeating-linear-gradient(-38deg,transparent 0 3px,#1d2b3833 3px 3.8px),linear-gradient(130deg,#fff9,transparent 45%,#0001 60%,#fff6)}
-.scene[data-scene] canvas{filter:url(#graphite)}
 figure:has(>.workshop-slot,>#cpu-ticks,>#frequency,>#cpu-heat,>#tower-cooler,>#pixel-lab,>#ram-lab,>#hdd-mfm,>#hdd-read){padding:0;border-radius:8px}
 figure:has(>#hdd-read){
   align-self:center;width:min(100%,max(300px,calc((var(--page-height) - 212px) * 800 / 620)))
@@ -3014,17 +3013,11 @@ figure:has(>#hdd-read){
         <button type="button" class="complete" aria-controls="show-storage-write" aria-expanded="false"><span>Как происходит запись данных? <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <p id="show-storage-write">В магнитной головке находится миниатюрный <strong>электромагнит</strong>. Когда через него проходит электрический ток, вокруг него возникает магнитное поле, которое изменяет направление намагниченности определённого участка пластины.</p>
-      <figure class="scene" data-scene="write">
-        <canvas width="1200" height="640" role="img" aria-label="Запись битов магнитной головкой"></canvas>
-      </figure>
       <p>Изменяя направление электрического тока, можно изменять направление магнитного поля и таким образом записывать последовательности нулей и единиц.</p>
       <div class="checkpoint-note" id="storage-read" data-checkpoint>
         <button type="button" class="complete" aria-controls="show-storage-read" aria-expanded="false"><span>Как происходит чтение данных? <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <p id="show-storage-read">В магнитной головке также находится специальный <strong>датчик, чувствительный к магнитному полю</strong>. Когда пластина вращается под головкой, датчик реагирует на изменения магнитного поля и преобразует их в электрические сигналы.</p>
-      <figure class="scene" data-scene="read">
-        <canvas width="1200" height="640" role="img" aria-label="Чтение битов и изменение сигнала"></canvas>
-      </figure>
       <p>Контроллер обрабатывает эти сигналы и восстанавливает исходную последовательность нулей и единиц.</p>
       <div class="checkpoint-note" id="storage-seek" data-checkpoint>
         <button type="button" class="complete" aria-controls="show-storage-seek" aria-expanded="false"><span>Как головка находит нужные данные? <svg class="down"><use href="#arrow"/></svg></span></button>
@@ -12775,178 +12768,6 @@ function setupHddRead(panel){
   observer.observe(sample);
 }
 mountHddLab('hdd-read',setupHddRead);
-
-// Pencil illustrations use a 600 × 320 drawing surface.
-{
-const {PI,floor,min,max}=Math;
-const tau=2*PI;
-const clamp=x=>max(0,min(1,x));
-const smooth=x=>clamp(x)**2*(3-2*clamp(x));
-const mix=(a,b,t)=>a+(b-a)*t;
-const times=(n,fn)=>{for(let i=0;i<n;i++)fn(i)};
-const blue='#307ab1',red='#e96743',gold='#e6a033',steel='#8c9fae',navy='#263e55';
-const durations={write:16,read:8};
-function illustration(figure){
-  const canvas=figure.querySelector('canvas'),g=canvas.getContext('2d');
-  const kind=figure.dataset.scene,duration=durations[kind];
-  let ink,paper,pen,line,elapsed=0,last=0,frame=0;
-  g.scale(2,2);
-  g.lineCap='round';
-  g.lineJoin='round';
-  // Fixed pencil grain. Reuse the same strokes on every frame to avoid flicker.
-  const tile=document.createElement('canvas');
-  tile.width=tile.height=96;
-  const pencil=tile.getContext('2d');
-  for(let n=-96;n<192;n+=6){
-    pencil.strokeStyle=n%12?'#11223544':'#fff9';
-    pencil.lineWidth=.85;
-    pencil.beginPath();pencil.moveTo(n,0);pencil.lineTo(n-96,96);pencil.stroke();
-  }
-  for(let i=1;i<1750;i++){
-    pencil.fillStyle=i%3?'#f9f2df55':'#26334342';
-    pencil.fillRect(i*71%97,i*i*23%101,1.4,1);
-  }
-  const graphite=g.createPattern(tile,'repeat');
-  function wash(color,shade){
-    g.fillStyle=color;g.fill();
-    g.fillStyle=shade;g.fill();
-    g.fillStyle=graphite;g.fill();
-    g.strokeStyle='#263a45de';g.lineWidth=.93;g.stroke();
-  }
-  function rect(x,y,w,h,color,r=0){
-    if(w<=0||h<=0)return;
-    g.beginPath();g.roundRect(x,y,w,h,r);
-    const shadow=g.createLinearGradient(x,y,x+w*.14,y+h);
-    shadow.addColorStop(0,'#fff7');shadow.addColorStop(.43,'#fff0');shadow.addColorStop(1,'#13294450');
-    wash(color,shadow);
-  }
-  function spot(x,y,r,color){
-    g.beginPath();g.arc(x,y,r,0,tau);
-    if(r<2){g.fillStyle=color;g.fill();return}
-    const depth=g.createRadialGradient(x-r*.39,y-r*.39,0,x,y,r);
-    depth.addColorStop(0,'#fff9');depth.addColorStop(.57,'#fff1');depth.addColorStop(1,'#16253766');
-    wash(color,depth);
-  }
-  function stroke(color,w,...points){
-    g.save();
-    g.beginPath();
-    points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
-    if(w>4){g.lineWidth=w+1.3;g.strokeStyle='#233743';g.stroke()}
-    g.lineWidth=w;g.strokeStyle=color;g.stroke();
-    g.translate(-.4,-.65);g.strokeStyle=w>4?'#ffffff60':'#2437463d';g.lineWidth=max(.55,w*.21);g.stroke();
-    g.restore();
-  }
-  function arc(x,y,r,a,b,w,color){
-    g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.arc(x,y,r,a,b);g.stroke();
-    g.lineWidth=w;g.strokeStyle=graphite;g.stroke();
-  }
-  function label(s,x,y,sz=20,color=ink,align='center'){
-    g.font='700 '+(sz*1.13)+'px Caveat, "Segoe Print", cursive';
-    g.textAlign=align;g.textBaseline='middle';g.fillStyle=color;g.fillText(s,x,y);
-  }
-
-  function arrow(x,y,to,color){
-    const dir=Math.sign(to-x);
-    stroke(color,3,[x,y],[to,y],[to-9*dir,y-7]);stroke(color,3,[to,y],[to-9*dir,y+7]);
-  }
-  function phase(t,start,end){return smooth((t-start)/(end-start))}
-  function windowAt(t,a,b,c,d){return phase(t,a,b)-phase(t,c,d)}
-  function fade(alpha,draw){
-    if(alpha<=0)return;
-    g.save();g.globalAlpha*=alpha;draw();g.restore();
-  }
-  function disk(t){
-    const bits=[1,0,1,1,0,0,1,0];
-    const read=kind==='read',write=kind==='write';
-    const field=v=>'rgb('+[mix(48,233,v),mix(122,103,v),mix(177,67,v)].join(',')+')';
-    const left=57,cell=61,centre=i=>left+28+i*cell;
-    // The write head makes a second pass with the complementary pattern.
-    const pass=write?(t*2)%2:t,back=pass>=1;
-    const u=pass-floor(pass);
-    const cursor=8*clamp((u-.035)/.815);
-    const index=min(7,floor(cursor)),fraction=cursor-index;
-    const returning=phase(u,.862,.99);
-    const position=(index+(index<7?phase(fraction,.62,1):0))*(1-returning);
-    const pos=centre(position),active=windowAt(u,.012,.04,.832,.864);
-    const bit=back?1-bits[index]:bits[index];
-    rect(37,169,526,112,steel,10);
-    times(8,i=>{
-      const x=left+i*cell;
-      const change=phase(cursor-i,.08,.54);
-      const value=write?mix(back?bits[i]:1-bits[i],back?1-bits[i]:bits[i],change):bits[i];
-      rect(x,181,cell-4,87,field(value),5);
-      g.save();g.translate(centre(i),224);g.rotate((1-value)*PI);
-      stroke('white',4,[0,20],[0,-20],[-11,-8]);stroke('white',4,[0,-20],[11,-8]);g.restore();
-      label(Math.round(value),centre(i),300,22);
-    });
-    if(read){
-      label('Сигнал датчика',300,22,21,pen);
-      for(const [state,y] of [[0,103],[1,56]]){
-        stroke(line,1,[left,y],[543,y]);label(state,27,y,17);
-      }
-      fade(1-returning,()=>{
-        let previous=103;
-        times(8,i=>{
-          const amount=clamp(cursor-i);
-          if(!amount)return;
-          const y=bits[i]?56:103,x=left+i*cell;
-          stroke(field(bits[i]),3,[x,previous],[x,mix(previous,y,phase(amount,0,.18))],[x+cell*phase(amount,.18,1),mix(previous,y,phase(amount,0,.18))]);
-          previous=y;
-        });
-      });
-    }else if(write){
-      label('Ток',157,44,22);label('Магнитное поле',409,44,22);
-      stroke(steel,3,[97,85],[219,85]);
-      fade(active,()=>{
-        const color=bit?red:blue;
-        if(bit)arrow(97,85,219,color);else arrow(219,85,97,color);
-        times(4,i=>spot(104+((cursor*(bit?1:-1)+i/4+9)%1)*109,85,4,color));
-        const a=bit?106:68,b=bit?68:106;
-        times(3,i=>{
-          const x=373+36*i;
-          stroke(color,3,[x,a],[x,b],[x-7,b+(bit?9:-9)]);
-          stroke(color,3,[x,b],[x+7,b+(bit?9:-9)]);
-        });
-      });
-    }
-    if(write||read){
-      rect(pos-24,131,48,26,navy,4);rect(pos-11,157,22,11,gold,2);
-      if(write)fade(active,()=>times(3,i=>arc(pos,169,8+i*6,0,PI,2,bit?red:blue)));
-      if(read)fade(active,()=>stroke(field(bit),2,[pos,130],[pos,115]));
-    }
-    fade(active,()=>{
-      g.strokeStyle=gold;g.lineWidth=4;g.strokeRect(pos-29,180,57,90);
-    });
-  }
-
-  function draw(){
-    const t=elapsed/duration;
-    g.clearRect(0,0,600,320);
-    g.save();disk(t);g.restore();
-  }
-  function palette(){
-    const style=getComputedStyle(figure);
-    [ink,paper,pen,line]=['--ink','--sheet','--pen','--line'].map(k=>style.getPropertyValue(k));
-    draw();
-  }
-  function tick(now){
-    if(last)elapsed=(elapsed+min(100,now-last)/1000)%duration;
-    last=now;draw();
-    frame=requestAnimationFrame(tick);
-  }
-  scenePlayback(figure,canvas,{
-    play(){frame=requestAnimationFrame(tick)},
-    pause(){cancelAnimationFrame(frame);last=0},
-    reset(){elapsed=0;draw()}
-  });
-  new MutationObserver(palette).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  document.fonts.ready.then(draw);
-  palette();
-}
-document.querySelectorAll('.scene[data-scene]').forEach(illustration);
-}
-
-
 
 'use strict';
 // Keep the processor and cooling experiments isolated from the notebook.
