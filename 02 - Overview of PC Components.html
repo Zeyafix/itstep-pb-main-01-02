@@ -1113,7 +1113,7 @@ figure:has(>#hdd-read){
         </div>
       </form>
       <div class="checkpoint-note" id="computer-definition" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-computer-definition" aria-expanded="false"><span>Давайте определим, что же такое компьютер <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-computer-definition" aria-expanded="false"><span>Дать определение компьютеру <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <aside class="note definition" id="show-computer-definition">
         <h3><span>Определение</span></h3>
@@ -1266,16 +1266,16 @@ figure:has(>#hdd-read){
       </figure>
 
       </aside>
-      <p>Применим это определение к устройствам из вопроса.</p>
+      <p>Исходя из определения получается, что:</p>
       <ul>
-        <li><strong>RAM</strong> не является компьютером, поскольку хранит данные, но не исполняет программные инструкции.</li>
+        <li><strong>RAM</strong> не компьютер, так как хранит данные, но не исполняет программные инструкции.</li>
         <li>Обычный <strong>блок питания (PSU)</strong> без цифрового управления не является компьютером. Он преобразует электрическую энергию за счёт работы электрической схемы и не исполняет программных инструкций.</li>
-        <li><strong>LED-матрица</strong> не является компьютером, поскольку отображает информацию, но не исполняет программные инструкции.</li>
-        <li><strong>Wi-Fi-антенна</strong> не является компьютером, поскольку обеспечивает приём и передачу радиосигналов, но не исполняет программные инструкции.</li>
+        <li><strong>LED-матрица</strong> не компьютер, поскольку отображает информацию, но не исполняет программные инструкции.</li>
+        <li><strong>Wi-Fi-антенна</strong> не является компьютером, так как обеспечивает приём и передачу радиосигналов, но не исполняет программные инструкции.</li>
       </ul>
-      <p>Мы настолько часто пользуемся компьютерами, что даже не задумываемся о том, как они устроены. Нам, разработчикам программного обеспечения, знание устройства компьютера помогает писать программы, которые эффективно используют его ресурсы. Для начала разберём компоненты персонального компьютера.</p>
+      <p>Как видно, не каждое электронное устройство является компьютером. При этом каждый компьютер может значительно отличаться от другого не только компонентами, но и подходами в программировании. Поэтому прежде чем приступать к созданию программ, хорошо бы сперва изучить то устройство, для которого собираешься программировать.</p>
       <div class="checkpoint-note" id="computer-personal" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-computer-personal" aria-expanded="false"><span>Что такое персональный компьютер? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-computer-personal" aria-expanded="false"><span>Дать определение ПК <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <aside class="note definition" id="show-computer-personal">
         <h3><span>Определение</span></h3>
@@ -1286,9 +1286,18 @@ figure:has(>#hdd-read){
           </svg>
         </figure>
       </aside>
-      <p>Разберём каждый компонент отдельно.</p>
+      <p>Основные компоненты ПК:</p>
+      <ul>
+        <li>CPU</li>
+        <li>Система охлаждения процессора</li>
+        <li>GPU и видеокарта</li>
+        <li>RAM</li>
+        <li>Накопители</li>
+        <li>PSU</li>
+        <li>Материнская плата</li>
+      </ul>
       <div class="checkpoint-note" id="computer-finish" data-checkpoint>
-        <button type="button" class="complete"><span>Перейдём к CPU <svg><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete"><span>Перейти к CPU <svg><use href="#arrow"/></svg></span></button>
       </div>
     </section>
 
@@ -1298,8 +1307,11 @@ figure:has(>#hdd-read){
 
         <canvas data-view="solid" width="1080" height="640" tabindex="0" aria-label="CPU Vector X8. Вращайте модель мышью или стрелками клавиатуры"></canvas>
       </figure>
-      <p><strong>CPU</strong> (Central Processing Unit), или <strong>центральный процессор</strong>, — основной вычислительный компонент компьютера. Он исполняет программные инструкции, выполняет вычисления и управляет работой компьютера.</p>
-      <p>CPU обладает многими характеристиками, но выделим только некоторые из них.</p>
+      <aside class="note definition">
+        <h3><span>Определение</span></h3>
+        <p><strong>CPU</strong> (Central Processing Unit), или <strong>центральный процессор</strong>, — основной вычислительный компонент компьютера. Он исполняет программные инструкции, выполняет вычисления и управляет работой компьютера.</p>
+      </aside>
+      <p>CPU обладает многими характеристиками. Ниже некоторые из них.</p>
       <div class="table-wrap">
         <table aria-label="CPU — Характеристика">
           <thead><tr><th scope="col">Характеристика</th><th scope="col">Определение</th><th scope="col">Единица измерения</th></tr></thead>
@@ -1312,7 +1324,7 @@ figure:has(>#hdd-read){
         </table>
       </div>
       <div class="checkpoint-note" id="cpu-clock" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-cpu-clock" aria-expanded="false"><span>Зачем процессору тактовая частота? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-cpu-clock" aria-expanded="false"><span>Разобрать тактовую частоту <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-cpu-clock">Тактовая частота</h3>
@@ -1324,30 +1336,19 @@ figure:has(>#hdd-read){
         <p>В современных процессорах длительность такта обычно составляет доли наносекунды. Например, у процессора с тактовой частотой 4 ГГц один такт длится 0,25 наносекунды. Если предположить, что человек моргает за 100 миллисекунд, то за одно моргание у такого процессора проходит <strong>400 миллионов тактов</strong>.</p>
       </aside>
       <p>Процессор выполняет команды, которые указывают ему, какое действие нужно выполнить. Такие команды называются <strong>инструкциями</strong>.</p>
-      <p>Например, для вычисления выражения <code>7 + 9</code> представим следующую упрощённую последовательность инструкций:</p>
-      <ol>
-        <li>Получить число 7 из памяти.</li>
-        <li>Получить число 9 из памяти.</li>
-        <li>Вычислить сумму двух чисел.</li>
-        <li>Записать результат в память.</li>
-      </ol>
-      <p>Допустим, наш условный процессор способен выполнить эти <strong>четыре инструкции за три такта</strong>.</p>
+      <p>Предположим, есть инструкция <code>MOV A, 5</code>. Она означает «записать число 5 в регистр <code>A</code>». <strong>Регистр</strong> — это небольшая ячейка памяти внутри процессора.</p>
+      <p>Эта инструкция может выполняться <strong>3 такта</strong>.</p>
       <div class="table-wrap">
-        <table aria-label="Тактовая частота — Такт">
-          <thead><tr><th scope="col">Такт</th><th scope="col">Выполняемые действия</th></tr></thead>
+        <table aria-label="Выполнение инструкции MOV A, 5 по тактам">
+          <thead><tr><th scope="col">Такт</th><th scope="col">Что делает процессор</th></tr></thead>
           <tbody>
-            <tr><th scope="row">1-й</th><td>Получить числа 7 и 9 одновременно</td></tr>
-            <tr><th scope="row">2-й</th><td>Вычислить сумму</td></tr>
-            <tr><th scope="row">3-й</th><td>Записать результат в память</td></tr>
+            <tr><th scope="row">1-й</th><td>Считывает из памяти инструкцию <code>MOV A, 5</code>.</td></tr>
+            <tr><th scope="row">2-й</th><td>Расшифровывает инструкцию и определяет, какое число и в какой регистр нужно записать.</td></tr>
+            <tr><th scope="row">3-й</th><td>Записывает число 5 в регистр <code>A</code>.</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Важно понимать, что <strong>1 такт ≠ 1 инструкция</strong>. Это значит:</p>
-      <ul>
-        <li>За один такт процессор может выполнить несколько инструкций.</li>
-        <li>Выполнение одной инструкции может занимать несколько тактов.</li>
-        <li>Несколько инструкций могут выполняться параллельно, находясь на разных этапах выполнения.</li>
-      </ul>
+      <p>Программы состоят из множества подобных инструкций, некоторые из которых могут идти друг за другом.</p>
       <figure aria-label="Такты и инструкции процессора">
         <div class="processor-lab" id="cpu-ticks">
           <template>
@@ -1549,7 +1550,6 @@ figure:has(>#hdd-read){
         <p>Например, если тактовая частота процессора составляет <strong>1 ГГц</strong>, то за одну секунду происходит 1 миллиард тактов, а длительность одного такта составляет 1 наносекунду. Если же тактовая частота процессора составляет <strong>5 ГГц</strong>, то за одну секунду происходит 5 миллиардов тактов, а длительность одного такта составляет 0,2 наносекунды.</p>
       </aside>
       <p><strong>Чем выше тактовая частота, тем меньше времени занимает один такт</strong>. Следовательно, при прочих равных условиях процессор может выполнить больше инструкций за одну секунду, а значит, затратить меньше времени на выполнение одной и той же задачи.</p>
-      <p>Сравните время поиска кратчайшего маршрута в интерактивном блоке ниже, двигая ползунок частоты.</p>
       <figure aria-label="Частота CPU и поиск кратчайшего пути">
         <div class="processor-lab" id="frequency">
           <template>
@@ -1733,7 +1733,7 @@ figure:has(>#hdd-read){
         </div>
       </figure>
       <div class="checkpoint-note" id="cpu-cores" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-cpu-cores" aria-expanded="false"><span>Перейдём к ядрам <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-cpu-cores" aria-expanded="false"><span>Разобрать количество ядер <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-cpu-cores">Ядро</h3>
@@ -1745,10 +1745,7 @@ figure:has(>#hdd-read){
           <canvas width="1200" height="720" aria-hidden="true"></canvas>
         </button>
       </figure>
-      <div class="checkpoint-note" id="cpu-parallel" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-cpu-parallel" aria-expanded="false"><span>А что, если в мастерской будут работать трое? <svg class="down"><use href="#arrow"/></svg></span></button>
-      </div>
-      <p id="show-cpu-parallel">Первый рабочий принимает новый заказ и разгружает машину. В это же время второй изготавливает шестерни для предыдущего заказа из заготовок, которые уже есть на складе. Эти задачи можно выполнять <strong>параллельно</strong>.</p>
+      <p id="show-cpu-parallel">А теперь представим, что в мастерской работают три человека. Первый рабочий принимает новый заказ и разгружает машину. В это же время второй изготавливает шестерни для предыдущего заказа из заготовок, которые уже есть на складе. Эти задачи можно выполнять <strong>параллельно</strong>.</p>
       <figure class="scene" id="parallel-workshop" aria-label="Параллельная работа в мастерской">
         <button type="button" class="workshop-stage" aria-haspopup="dialog" aria-description="Первый рабочий принимает заказ и разгружает машину. Второй изготавливает шестерни. Третий ждёт у упаковочного стола, затем забирает готовую партию со станка, упаковывает и отправляет её.">
           <canvas width="1200" height="720"></canvas>
@@ -1761,14 +1758,14 @@ figure:has(>#hdd-read){
         <h3><span>Определение</span></h3>
         <p><strong>Ядро (Core)</strong> — это часть процессора, способная самостоятельно получать, расшифровывать и выполнять инструкции.</p>
       </aside>
-      <p>Чем больше ядер, тем больше задач процессор может выполнять параллельно. Однако, как мы уже могли заметить, для выполнения некоторых задач необходимо дождаться результата других. В таких случаях дополнительные ядра могут оставаться незадействованными.</p>
+      <p>Чем больше ядер, тем больше задач процессор может выполнять параллельно. Однако для выполнения некоторых задач необходимо дождаться результата других. В таких случаях дополнительные ядра могут оставаться незадействованными.</p>
       <p>Именно поэтому <strong>удвоение числа ядер не гарантирует удвоения производительности</strong>.</p>
       <div class="checkpoint-note" id="cpu-threads" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-cpu-threads" aria-expanded="false"><span>Перейдём к потокам <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-cpu-threads" aria-expanded="false"><span>Разобрать потоки <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-cpu-threads">Поток</h3>
-      <p>Вернёмся к нашей мастерской. Представим, что у нас два рабочих, которые работают параллельно.</p>
+      <p>Представим, что два рабочих выполняют задачи параллельно.</p>
       <figure class="scene" id="threads-workshop" aria-label="Два рабочих у станков">
         <button type="button" class="workshop-stage" aria-haspopup="dialog" aria-description="Вверху первый рабочий ждёт, пока станок нарежет зубья, затем упаковывает шестерни. Внизу второй во время нарезки упаковывает предыдущую партию и возвращается за готовой.">
           <canvas width="1200" height="1320"></canvas>
@@ -1813,7 +1810,7 @@ figure:has(>#hdd-read){
       <p>Однако два потока одного ядра используют <strong>общие вычислительные ресурсы</strong>. Поэтому процессор с 4 ядрами и 8 потоками не равнозначен процессору с 8 полноценными ядрами.</p>
       <p>Важно также учитывать, что <strong>количество аппаратных потоков не ограничивает количество программных потоков</strong>. Например, на процессоре с 4 ядрами и 8 аппаратными потоками можно запустить больше 8 программных потоков. Операционная система может распределять между ними время процессора, поочерёдно предоставляя им возможность выполнять инструкции.</p>
       <div class="checkpoint-note" id="cpu-tdp" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-cpu-tdp" aria-expanded="false"><span>Перейдём к TDP <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-cpu-tdp" aria-expanded="false"><span>Разобрать TDP <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-cpu-tdp">TDP</h3>
@@ -1929,7 +1926,7 @@ figure:has(>#hdd-read){
       </aside>
       <p>Одним из наиболее распространённых решений является установка процессорного кулера.</p>
       <div class="checkpoint-note" id="cpu-review" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-cpu-review" aria-expanded="false"><span>Закрепим знания <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-cpu-review" aria-expanded="false"><span>Закрепить знания <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr id="show-cpu-review">
       <form class="note question" id="check-cpu" data-checkpoint>
@@ -2047,7 +2044,7 @@ figure:has(>#hdd-read){
         </div>
       </form>
       <div class="checkpoint-note" id="cpu-finish" data-checkpoint>
-        <button type="button" class="complete"><span>Перейдём к охлаждению процессора <svg><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete"><span>Перейти к системе охлаждения процессора <svg><use href="#arrow"/></svg></span></button>
       </div>
     </section>
 
@@ -2063,7 +2060,7 @@ figure:has(>#hdd-read){
         <li><strong>Жидкостное охлаждение</strong> (Liquid Cooling).</li>
       </ul>
       <div class="checkpoint-note" id="cooling-air" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-cooling-air" aria-expanded="false"><span>Как работает воздушное охлаждение? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-cooling-air" aria-expanded="false"><span>Разобрать воздушное охлаждение <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-cooling-air">Воздушное охлаждение</h3>
@@ -2077,7 +2074,7 @@ figure:has(>#hdd-read){
         <li><strong>Вентилятор (Fan)</strong> — устройство, которое создаёт поток воздуха, ускоряя процесс охлаждения радиатора.</li>
       </ul>
       <div class="checkpoint-note" id="cooling-heatsink" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-cooling-heatsink" aria-expanded="false"><span>Почему нельзя просто направить вентилятор на процессор? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-cooling-heatsink" aria-expanded="false"><span>Разобрать, зачем нужен радиатор <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <p id="show-cooling-heatsink">Дело в том, что площадь поверхности процессора достаточно мала, а количество выделяемого им тепла велико. Чем больше <strong>площадь контакта с воздухом</strong>, тем эффективнее при прочих равных условиях происходит теплообмен.</p>
       <figure aria-label="Вентилятор и радиатор">
@@ -2230,7 +2227,7 @@ figure:has(>#hdd-read){
       <p>Внутри каждой такой трубки находится небольшое количество жидкости, обычно воды, под пониженным давлением. Благодаря этому жидкость может кипеть при температуре значительно ниже 100 °C.</p>
       <p>Вентилятор, в свою очередь, постоянно заменяет нагретый воздух между рёбрами радиатора более холодным.</p>
       <div class="checkpoint-note" id="cooling-liquid" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-cooling-liquid" aria-expanded="false"><span>Как работает жидкостное охлаждение? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-cooling-liquid" aria-expanded="false"><span>Разобрать жидкостное охлаждение <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h4 id="show-cooling-liquid">Жидкостное охлаждение</h4>
@@ -2257,7 +2254,7 @@ figure:has(>#hdd-read){
         <li>Охлаждённая жидкость возвращается к водоблоку, и цикл повторяется.</li>
       </ol>
       <div class="checkpoint-note" id="cooling-selection" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-cooling-selection" aria-expanded="false"><span>Как понять, какую систему охлаждения использовать? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-cooling-selection" aria-expanded="false"><span>Разобрать выбор системы охлаждения <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h4 id="show-cooling-selection">Как выбрать систему охлаждения</h4>
@@ -2270,7 +2267,7 @@ figure:has(>#hdd-read){
         <li>Если тепловыделение процессора высокое (от 180 Вт) и он долго работает под высокой нагрузкой, выбираем <strong>жидкостное охлаждение</strong>.</li>
       </ul>
       <div class="checkpoint-note" id="cooling-review" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-cooling-review" aria-expanded="false"><span>Закрепим знания <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-cooling-review" aria-expanded="false"><span>Закрепить знания <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr id="show-cooling-review">
       <form class="note question" id="check-cooling" data-checkpoint>
@@ -2322,7 +2319,7 @@ figure:has(>#hdd-read){
         </div>
       </form>
       <div class="checkpoint-note" id="cooling-finish" data-checkpoint>
-        <button type="button" class="complete"><span>Перейдём к GPU и видеокарте <svg><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete"><span>Перейти к GPU и видеокарте <svg><use href="#arrow"/></svg></span></button>
       </div>
     </section>
 
@@ -2336,7 +2333,7 @@ figure:has(>#hdd-read){
       <p>Чтобы понять, насколько это много, представим, что перед нами огромный лист бумаги в клетку, где каждая клетка — это один пиксель. Наша задача — вручную раскрасить каждую клетку в соответствующий цвет. Если на закрашивание одной клетки у нас будет уходить всего одна секунда, то на создание одного изображения потребуется <strong>24 дня непрерывной работы</strong> без сна, еды и отдыха.</p>
       <p>А теперь представим, что наша игра работает со скоростью <strong>60 кадров в секунду</strong> (FPS — Frames Per Second). Каждую секунду компьютеру необходимо формировать 60 таких изображений. То, на что у нас ушло бы <strong>почти 4 года</strong> непрерывной работы, компьютер выполняет <strong>за одну секунду</strong>.</p>
       <div class="checkpoint-note" id="graphics-gpu" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-graphics-gpu" aria-expanded="false"><span>Но какой компонент компьютера отвечает за выполнение такого количества вычислений? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-graphics-gpu" aria-expanded="false"><span>Дать определение GPU <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-graphics-gpu">GPU</h3>
@@ -2345,7 +2342,7 @@ figure:has(>#hdd-read){
         <p><strong>GPU (Graphics Processing Unit)</strong> — графический процессор, предназначенный для обработки графики и выполнения большого количества однотипных вычислений параллельно.</p>
       </aside>
       <div class="checkpoint-note" id="graphics-parallel" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-graphics-parallel" aria-expanded="false"><span>Зачем компьютеру нужен ещё один процессор? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-graphics-parallel" aria-expanded="false"><span>Сравнить CPU и GPU <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <p id="show-graphics-parallel">Вернёмся к нашему листу в клетку. Допустим, нам нужно раскрасить пейзаж по образцу. Пока один человек рисует солнце, другой может раскрашивать озеро. Ведь цвет каждой клетки уже известен, и ждать, пока сосед закончит свою часть, не нужно. Так же можно обрабатывать и пиксели изображения — <strong>параллельно</strong>.</p>
       <p>Поручим CPU и GPU раскрасить по одной копии пейзажа и запустим оба процессора одновременно. Какую часть картинки успеет раскрасить CPU к тому моменту, когда GPU закончит работу?</p>
@@ -2484,7 +2481,7 @@ figure:has(>#hdd-read){
         <li>Обработка больших объёмов данных.</li>
       </ul>
       <div class="checkpoint-note" id="graphics-card" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-graphics-card" aria-expanded="false"><span>А тогда что такое видеокарта? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-graphics-card" aria-expanded="false"><span>Разобрать устройство видеокарты <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-graphics-card">Видеокарта (Graphics Card)</h3>
@@ -2504,11 +2501,11 @@ figure:has(>#hdd-read){
       </ul>
       <p>Таким образом, <strong>GPU</strong> — один из основных компонентов видеокарты, а <strong>видеокарта</strong> — полноценное устройство.</p>
       <div class="checkpoint-note" id="graphics-integrated" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-graphics-integrated" aria-expanded="false"><span>Всегда ли компьютеру нужна видеокарта? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-graphics-integrated" aria-expanded="false"><span>Сравнить встроенную и дискретную графику <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <p id="show-graphics-integrated">Некоторые компьютеры способны выводить изображение на монитор даже без отдельной видеокарты. Если графический процессор встроен в CPU, это <strong>интегрированная графика (iGPU — Integrated GPU)</strong>. Если он расположен на отдельной видеокарте, это <strong>дискретная графика (dGPU — Discrete GPU)</strong>.</p>
       <div class="checkpoint-note" id="graphics-review" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-graphics-review" aria-expanded="false"><span>Закрепим знания <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-graphics-review" aria-expanded="false"><span>Закрепить знания <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr id="show-graphics-review">
       <form class="note question" id="check-gpu" data-checkpoint>
@@ -2544,7 +2541,7 @@ figure:has(>#hdd-read){
         </div>
       </form>
       <div class="checkpoint-note" id="graphics-finish" data-checkpoint>
-        <button type="button" class="complete"><span>Перейдём к RAM <svg><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete"><span>Перейти к RAM <svg><use href="#arrow"/></svg></span></button>
       </div>
     </section>
 
@@ -2575,7 +2572,7 @@ figure:has(>#hdd-read){
         </table>
       </div>
       <div class="checkpoint-note" id="ram-volume" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-ram-volume" aria-expanded="false"><span>Подробнее про объём <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-ram-volume" aria-expanded="false"><span>Разобрать объём оперативной памяти <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-ram-volume">Объём</h3>
@@ -2788,7 +2785,7 @@ figure:has(>#hdd-read){
       <p>Если свободного места в ОЗУ не хватает, операционная система может временно перенести часть редко используемых данных <strong>на накопитель</strong> (SSD или HDD). Это похоже на то, как студент убирает на полку учебники, которые ему пока не нужны.</p>
       <p>Если какой-либо учебник снова понадобится, студенту придётся потратить время на то, чтобы достать его с полки. Аналогично компьютеру потребуется дополнительное время, чтобы вернуть данные с накопителя в оперативную память. Поэтому при нехватке ОЗУ компьютер может начать работать медленнее.</p>
       <div class="checkpoint-note" id="ram-ddr" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-ram-ddr" aria-expanded="false"><span>Что такое DDR? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-ram-ddr" aria-expanded="false"><span>Разобрать поколения DDR <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-ram-ddr">Поколение DDR</h3>
@@ -2810,7 +2807,7 @@ figure:has(>#hdd-read){
         </table>
       </div>
       <div class="checkpoint-note" id="ram-timings" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-ram-timings" aria-expanded="false"><span>Что такое тайминги? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-ram-timings" aria-expanded="false"><span>Разобрать тайминги <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-ram-timings">Тайминги</h3>
@@ -2850,7 +2847,7 @@ figure:has(>#hdd-read){
       </div>
       <p>Чаще всего при покупке оперативной памяти обращают внимание на первый тайминг — <strong>CL (CAS Latency)</strong>.</p>
       <div class="checkpoint-note" id="ram-review" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-ram-review" aria-expanded="false"><span>Закрепим знания <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-ram-review" aria-expanded="false"><span>Закрепить знания <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr id="show-ram-review">
       <form class="note question" id="check-ram" data-checkpoint>
@@ -2870,7 +2867,7 @@ figure:has(>#hdd-read){
         </div>
       </form>
       <div class="checkpoint-note" id="ram-finish" data-checkpoint>
-        <button type="button" class="complete"><span>Перейдём к накопителям <svg><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete"><span>Перейти к накопителям <svg><use href="#arrow"/></svg></span></button>
       </div>
     </section>
 
@@ -2908,7 +2905,7 @@ figure:has(>#hdd-read){
       </ul>
       <p>Оба устройства выполняют одну и ту же задачу, однако отличаются принципом хранения данных, конструкцией и производительностью.</p>
       <div class="checkpoint-note" id="storage-hdd" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-storage-hdd" aria-expanded="false"><span>Что такое HDD? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-storage-hdd" aria-expanded="false"><span>Разобрать устройство HDD <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-storage-hdd">HDD</h3>
@@ -3010,17 +3007,17 @@ figure:has(>#hdd-read){
       </figure>
       <p>Благодаря тому, что магнитный материал сохраняет направление намагниченности даже после отключения питания, данные продолжают храниться на жёстком диске.</p>
       <div class="checkpoint-note" id="storage-write" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-storage-write" aria-expanded="false"><span>Как происходит запись данных? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-storage-write" aria-expanded="false"><span>Разобрать запись данных на HDD <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <p id="show-storage-write">В магнитной головке находится миниатюрный <strong>электромагнит</strong>. Когда через него проходит электрический ток, вокруг него возникает магнитное поле, которое изменяет направление намагниченности определённого участка пластины.</p>
       <p>Изменяя направление электрического тока, можно изменять направление магнитного поля и таким образом записывать последовательности нулей и единиц.</p>
       <div class="checkpoint-note" id="storage-read" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-storage-read" aria-expanded="false"><span>Как происходит чтение данных? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-storage-read" aria-expanded="false"><span>Разобрать чтение данных с HDD <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <p id="show-storage-read">В магнитной головке также находится специальный <strong>датчик, чувствительный к магнитному полю</strong>. Когда пластина вращается под головкой, датчик реагирует на изменения магнитного поля и преобразует их в электрические сигналы.</p>
       <p>Контроллер обрабатывает эти сигналы и восстанавливает исходную последовательность нулей и единиц.</p>
       <div class="checkpoint-note" id="storage-seek" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-storage-seek" aria-expanded="false"><span>Как головка находит нужные данные? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-storage-seek" aria-expanded="false"><span>Разобрать поиск данных на HDD <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <p id="show-storage-seek">На поверхности пластины выделяют дорожки и секторы.</p>
       <ul>
@@ -3096,7 +3093,7 @@ figure:has(>#hdd-read){
       </ol>
       <p>Во время нормальной работы магнитная головка <strong>не касается поверхности пластины</strong>. Она буквально парит над ней на расстоянии нескольких нанометров. Именно поэтому сильный удар по работающему HDD может привести к контакту головки с пластиной, повреждению её поверхности и потере данных.</p>
       <div class="checkpoint-note" id="storage-hdd-traits" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-storage-hdd-traits" aria-expanded="false"><span>Какие преимущества и недостатки? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-storage-hdd-traits" aria-expanded="false"><span>Разобрать преимущества и недостатки HDD <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <aside class="note right" id="show-storage-hdd-traits">
         <h3><span>Преимущества</span></h3>
@@ -3107,7 +3104,7 @@ figure:has(>#hdd-read){
         <ul><li>Относительно низкая скорость чтения и записи.</li><li>Большое время доступа к данным.</li><li>Наличие движущихся механических частей.</li><li>Чувствительность к ударам и вибрациям.</li><li>Шум во время работы.</li></ul>
       </aside>
       <div class="checkpoint-note" id="storage-ssd" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-storage-ssd" aria-expanded="false"><span>Что такое SSD? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-storage-ssd" aria-expanded="false"><span>Разобрать устройство SSD <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-storage-ssd">SSD</h3>
@@ -3134,7 +3131,7 @@ figure:has(>#hdd-read){
       <p>В современных компьютерах чаще всего встречаются два варианта исполнения SSD — <strong>2,5″ SATA SSD</strong> и <strong>M.2 NVMe SSD</strong>.</p>
       <p>Первый обычно подключается с помощью кабелей, а второй устанавливается непосредственно в разъём на материнской плате и обеспечивает более высокую скорость передачи данных.</p>
       <div class="checkpoint-note" id="storage-ssd-traits" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-storage-ssd-traits" aria-expanded="false"><span>Какие преимущества и недостатки? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-storage-ssd-traits" aria-expanded="false"><span>Разобрать преимущества и недостатки SSD <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <aside class="note right" id="show-storage-ssd-traits">
         <h3><span>Преимущества</span></h3>
@@ -3145,7 +3142,7 @@ figure:has(>#hdd-read){
         <ul><li>Более высокая стоимость хранения одного гигабайта данных.</li><li>Ограниченный ресурс перезаписи ячеек флеш-памяти.</li></ul>
       </aside>
       <div class="checkpoint-note" id="storage-review" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-storage-review" aria-expanded="false"><span>Закрепим знания <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-storage-review" aria-expanded="false"><span>Закрепить знания <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr id="show-storage-review">
       <form class="note question" id="check-storage" data-checkpoint>
@@ -3167,7 +3164,7 @@ figure:has(>#hdd-read){
         </div>
       </form>
       <div class="checkpoint-note" id="storage-finish" data-checkpoint>
-        <button type="button" class="complete"><span>Перейдём к PSU <svg><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete"><span>Перейти к PSU <svg><use href="#arrow"/></svg></span></button>
       </div>
     </section>
 
@@ -3200,7 +3197,7 @@ figure:has(>#hdd-read){
       </ul>
       <p>Некоторые компоненты получают питание непосредственно от блока питания, а другие — через материнскую плату.</p>
       <div class="checkpoint-note" id="psu-power" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-psu-power" aria-expanded="false"><span>Как выбрать блок питания? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-psu-power" aria-expanded="false"><span>Разобрать мощность блока питания <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <p id="show-psu-power">При выборе блока питания важно учитывать его <strong>мощность</strong>, <strong>КПД</strong> и наличие <strong>разъёмов</strong> для подключения компонентов компьютера.</p>
       <hr>
@@ -3216,7 +3213,7 @@ figure:has(>#hdd-read){
         <p>Это означает, что блок питания способен обеспечить компоненты компьютера суммарной мощностью <strong>до 750 Вт</strong>. Фактическая выходная мощность зависит от потребностей компонентов компьютера.</p>
       </aside>
       <div class="checkpoint-note" id="psu-efficiency" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-psu-efficiency" aria-expanded="false"><span>Что такое КПД? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-psu-efficiency" aria-expanded="false"><span>Разобрать КПД блока питания <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-psu-efficiency">Коэффициент полезного действия (КПД)</h3>
@@ -3260,7 +3257,7 @@ figure:has(>#hdd-read){
         <p>Из них 750 Вт получат компоненты компьютера, а оставшиеся 187,5 Вт составят потери при преобразовании энергии.</p>
       </aside>
       <div class="checkpoint-note" id="psu-certification" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-psu-certification" aria-expanded="false"><span>А что за 80+? <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-psu-certification" aria-expanded="false"><span>Разобрать сертификацию 80 PLUS <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-psu-certification">Сертификация 80 PLUS</h3>
@@ -3301,7 +3298,7 @@ figure:has(>#hdd-read){
         <p>Сертификат 80 PLUS характеризует <strong>энергоэффективность</strong> блока питания. Сам по себе он не гарантирует качество комплектующих, надёжность блока питания и наличие всех необходимых механизмов защиты.</p>
       </aside>
       <div class="checkpoint-note" id="psu-example" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-psu-example" aria-expanded="false"><span>Перейдём к примеру подбора блока питания <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-psu-example" aria-expanded="false"><span>Перейти к примеру подбора блока питания <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr>
       <h3 id="show-psu-example">Пример подбора блока питания</h3>
@@ -3335,7 +3332,7 @@ figure:has(>#hdd-read){
       <p>450 × 1,3 = <strong>585 Вт</strong>.</p>
       <p>В этом случае нам подойдёт блок питания на <strong>600 Вт</strong>. Если в будущем мы планируем заменить компоненты на более производительные и требовательные к питанию, можно выбрать блок питания на <strong>750 Вт</strong>.</p>
       <div class="checkpoint-note" id="psu-review" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-psu-review" aria-expanded="false"><span>Закрепим знания <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-psu-review" aria-expanded="false"><span>Закрепить знания <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr id="show-psu-review">
       <form class="note question" id="check-psu" data-checkpoint>
@@ -3374,7 +3371,7 @@ figure:has(>#hdd-read){
         </div>
       </form>
       <div class="checkpoint-note" id="psu-finish" data-checkpoint>
-        <button type="button" class="complete"><span>Перейдём к материнской плате <svg><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete"><span>Перейти к материнской плате <svg><use href="#arrow"/></svg></span></button>
       </div>
     </section>
 
@@ -3564,7 +3561,7 @@ figure:has(>#hdd-read){
         <p>При установке двух модулей оперативной памяти обычно рекомендуется использовать слоты <strong>A2 и B2</strong>. Точный порядок установки можно узнать из руководства к материнской плате.</p>
       </aside>
       <div class="checkpoint-note" id="motherboard-review" data-checkpoint>
-        <button type="button" class="complete" aria-controls="show-motherboard-review" aria-expanded="false"><span>Закрепим знания <svg class="down"><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete" aria-controls="show-motherboard-review" aria-expanded="false"><span>Закрепить знания <svg class="down"><use href="#arrow"/></svg></span></button>
       </div>
       <hr id="show-motherboard-review">
       <form class="note question" id="check-motherboard" data-checkpoint>
@@ -3584,7 +3581,7 @@ figure:has(>#hdd-read){
         </div>
       </form>
       <div class="checkpoint-note" id="motherboard-finish" data-checkpoint>
-        <button type="button" class="complete"><span>Подведём итоги <svg><use href="#arrow"/></svg></span></button>
+        <button type="button" class="complete"><span>Подвести итоги <svg><use href="#arrow"/></svg></span></button>
       </div>
     </section>
 
